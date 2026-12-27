@@ -28,7 +28,15 @@ function wavePath(i: number) {
 
 const PATHS = Array.from({ length: LINES }, (_, i) => wavePath(i));
 
-export default function Waves({ className = "" }: { className?: string }) {
+export default function Waves({
+  className = "",
+  color = "#8A94A6",
+  opacity = 0.28,
+}: {
+  className?: string;
+  color?: string;
+  opacity?: number;
+}) {
   // Identifiants uniques : le fond est rendu deux fois (desktop et mobile), dont une masquée.
   const uid = useId().replace(/:/g, "");
   const fadeId = `waves-fade-${uid}`;
@@ -54,7 +62,7 @@ export default function Waves({ className = "" }: { className?: string }) {
         </mask>
       </defs>
       <g mask={`url(#${maskId})`}>
-        <g className="waves-drift" fill="none" stroke="#8A94A6" strokeWidth={0.8} strokeOpacity={0.28}>
+        <g className="waves-drift" fill="none" stroke={color} strokeWidth={0.8} strokeOpacity={opacity}>
           {PATHS.map((d, i) => <path key={i} d={d} />)}
         </g>
       </g>
