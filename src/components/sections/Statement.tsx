@@ -29,7 +29,7 @@ function Word({ word, index, progress }: { word: string; index: number; progress
 /* Tuile à deux faces : recto = le risque, verso = ce que j'apporte. Elle se retourne en 3D. */
 function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index: number; flipped: boolean; onToggle?: () => void }) {
   return (
-    <div className="[perspective:1200px] h-[19.5rem]">
+    <div className="[perspective:1200px] h-[13rem] sm:h-[16.5rem]">
       <div
         className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
@@ -39,7 +39,7 @@ function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index:
           type="button"
           onClick={onToggle}
           tabIndex={flipped ? -1 : 0}
-          className="absolute inset-0 rounded-[1.5rem] border border-paper/25 bg-paper/[0.06] p-6 flex flex-col text-left [backface-visibility:hidden]"
+          className="absolute inset-0 rounded-[1.5rem] border border-paper/25 bg-paper/[0.06] p-5 flex flex-col text-left [backface-visibility:hidden]"
         >
           <div className="flex items-center justify-between text-sm font-semibold text-paper/60">
             <span className="tabular">Risque {pad(index + 1)}</span>
@@ -48,11 +48,11 @@ function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index:
               <span className="relative w-3 h-3 rounded-full bg-paper" />
             </span>
           </div>
-          <p className="mt-auto display text-xl xl:text-2xl leading-[1.05] text-paper">{pillar.risk}</p>
+          <p className="mt-auto display text-lg xl:text-xl leading-[1.05] text-paper">{pillar.risk}</p>
         </button>
 
         {/* Verso : traité */}
-        <div className="absolute inset-0 rounded-[1.5rem] bg-paper text-ink p-6 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <div className="absolute inset-0 rounded-[1.5rem] bg-paper text-ink p-5 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <div className="flex items-center justify-between text-sm font-semibold">
             <span className="text-muted tabular">Traité {pad(index + 1)}</span>
             <span className="grid place-items-center w-6 h-6 rounded-full bg-accent text-paper">
@@ -61,8 +61,8 @@ function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index:
               </svg>
             </span>
           </div>
-          <p className="mt-5 display text-lg xl:text-xl leading-[1.08]">{pillar.need}</p>
-          <p className="mt-3 text-sm leading-snug text-ink/75">{pillar.proof}</p>
+          <p className="mt-4 display text-base xl:text-lg leading-[1.08]">{pillar.need}</p>
+          <p className="mt-2 text-[0.8rem] leading-snug text-ink/75">{pillar.proof}</p>
           <button
             onClick={() => focusItem(pillar.target)}
             tabIndex={flipped ? 0 : -1}
@@ -95,10 +95,12 @@ function MobileFlipTile({ pillar, index }: { pillar: Pillar; index: number }) {
 
 export default function Statement() {
   const reduce = useReducedMotion();
-  const headlineRef = useRef<HTMLHeadingElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress: headlineProgress } = useScroll({ target: headlineRef, offset: ["start 0.9", "end 0.45"] });
+  // L'accroche existe en version desktop et mobile : chacune suit son propre défilement.
+  const desktopHeadline = useRef<HTMLHeadingElement>(null);
+  const mobileHeadline  = useRef<HTMLHeadingElement>(null);
+  const { scrollYProgress: desktopProgress } = useScroll({ target: desktopHeadline, offset: ["start 0.9", "end 0.45"] });
+  const { scrollYProgress: mobileProgress }  = useScroll({ target: mobileHeadline,  offset: ["start 0.9", "end 0.45"] });
 
   // Balayage : la ligne de scan traverse la rangée de tuiles, chaque tuile se retourne à son passage.
   const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] });
@@ -110,10 +112,10 @@ export default function Statement() {
     if (!reduce) setTreated(Math.min(N, Math.floor(v * N + 0.5)));
   });
 
-  const intro = (
+  const intro = (headlineRef: React.RefObject<HTMLHeadingElement>, headlineProgress: MotionValue<number>) => (
     <>
       <Kicker tone="accent">Ce que je fais</Kicker>
-      <h2 ref={headlineRef} className="mt-8 display text-[clamp(2.2rem,5vw,4.5rem)] max-w-5xl">
+      <h2 ref={headlineRef} className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)] max-w-4xl">
         <span className="sr-only">{HEADLINE}</span>
         <span aria-hidden>
           {WORDS.map((w, i) =>
@@ -121,7 +123,7 @@ export default function Statement() {
           )}
         </span>
       </h2>
-      <p className="mt-8 text-lg md:text-xl leading-snug text-paper/85 max-w-2xl">
+      <p className="mt-4 text-base md:text-lg leading-snug text-paper/85 max-w-2xl">
         Consultante GRC, j&apos;accompagne les organisations de l&apos;analyse de risques à la
         mise en conformité, avec un socle technique acquis en SOC, en architecture Zero Trust
         et en développement.
@@ -131,20 +133,20 @@ export default function Statement() {
 
   return (
     <Block id="apport" tone="accent" overlap className="shadow-[0_-30px_60px_-30px_rgba(14,23,38,0.35)]">
-      <Container className="pt-24 md:pt-36 flex flex-col items-center text-center">{intro}</Container>
+      {/* Desktop : accroche, texte et cartes sur un seul écran épinglé ; le défilement retourne les cartes */}
+      <div ref={pinRef} className="relative hidden lg:block h-[230vh]">
+        <div className="sticky top-0 h-screen flex flex-col justify-center pt-16">
+          <Container className="w-full flex flex-col items-center text-center">
+            {intro(desktopHeadline, desktopProgress)}
 
-      {/* Desktop : la rangée de tuiles reste en place pendant que la ligne de scan la traverse */}
-      <div ref={pinRef} className="relative hidden lg:block h-[220vh]">
-        <div className="sticky top-0 h-screen flex flex-col justify-center">
-          <Container className="w-full">
-            <div className="flex items-end justify-between mb-8">
-              <p className="display text-2xl">Cinq risques. Cinq réponses.</p>
+            <div className="mt-8 w-full flex items-end justify-between">
+              <p className="display text-xl">Cinq risques. Cinq réponses.</p>
               <p aria-live="polite" className="text-paper/80 tabular">
                 Risques traités : <span className="font-semibold text-paper">{treated}/{N}</span>
               </p>
             </div>
 
-            <div className="relative">
+            <div className="relative mt-4 w-full text-left">
               <div className="grid grid-cols-5 gap-4">
                 {pillars.map((p, k) => <FlipTile key={p.id} pillar={p} index={k} flipped={k < treated} />)}
               </div>
@@ -152,20 +154,17 @@ export default function Statement() {
               <motion.div
                 aria-hidden
                 style={{ left: scanLeft, opacity: scanOpacity }}
-                className="pointer-events-none absolute -top-6 -bottom-6 w-px -translate-x-1/2 bg-paper shadow-[0_0_24px_6px_rgba(255,255,255,0.55)]"
+                className="pointer-events-none absolute -top-4 -bottom-4 w-px -translate-x-1/2 bg-paper shadow-[0_0_24px_6px_rgba(255,255,255,0.55)]"
               />
-            </div>
-
-            <div className="mt-10 flex justify-center">
-              <Pill href="#experience" variant="light">Mon parcours</Pill>
             </div>
           </Container>
         </div>
       </div>
 
       {/* Mobile / tablette : tuiles empilées, retournées à leur apparition */}
-      <Container className="lg:hidden pt-14 pb-24">
-        <p className="display text-2xl text-center">Cinq risques. Cinq réponses.</p>
+      <Container className="lg:hidden pt-24 pb-24">
+        <div className="flex flex-col items-center text-center">{intro(mobileHeadline, mobileProgress)}</div>
+        <p className="mt-12 display text-2xl text-center">Cinq risques. Cinq réponses.</p>
         <div className="mt-8 grid sm:grid-cols-2 gap-4">
           {pillars.map((p, k) => <MobileFlipTile key={p.id} pillar={p} index={k} />)}
         </div>
