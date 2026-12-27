@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Joelison Joanna",
   },
   description:
-    "Portfolio de Joanna Joelison Voninjohary, consultante GRC junior chez DATAPROTECT et ingénieure d'État en cybersécurité basée à Rabat, Maroc. Gouvernance, risques et conformité SI : ISO 27001, DNSSI, EBIOS RM, audit SSI.",
+    "Portfolio de Joanna Joelison Voninjohary, consultante GRC junior chez DATAPROTECT et ingénieure d'État en cybersécurité basée à Casablanca, Maroc. Gouvernance, risques et conformité SI : ISO 27001, DNSSI, EBIOS RM, audit SSI.",
   keywords: [
     "Joanna Joelison",
     "cybersécurité",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     "sécurité de l'information",
     "SOC",
     "Zero Trust",
-    "Rabat Maroc",
+    "Casablanca Maroc",
   ],
   authors: [{ name: "Joelison Joanna Voninjohary" }],
   creator: "Joelison Joanna Voninjohary",
@@ -76,7 +76,7 @@ const jsonLd = {
   email: contact.email,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Rabat",
+    addressLocality: "Casablanca",
     addressCountry: "MA",
   },
   sameAs: [contact.linkedin, contact.github],

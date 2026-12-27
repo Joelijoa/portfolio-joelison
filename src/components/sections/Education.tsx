@@ -1,53 +1,81 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { education, languages } from "@/lib/data";
 import type { Education as EducationItem } from "@/lib/data";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 
-/* Sceau circulaire du diplôme, texte disposé sur le pourtour. */
+const degree = education.find((e) => e.status === "Obtenu")!;
+const course = education.find((e) => e.status === "En cours")!;
+
+/* Sceau du diplôme, texte sur le pourtour, en rotation lente. */
 function Seal({ item }: { item: EducationItem }) {
   const ring = `${item.title} · ${item.school} · ${item.period} · `;
   return (
-    <svg viewBox="0 0 200 200" className="w-40 h-40 md:w-48 md:h-48 shrink-0" role="img" aria-label={`${item.title}, ${item.school}, ${item.period}`}>
-      <defs>
-        <path id="seal-ring" d="M 100 100 m -78 0 a 78 78 0 1 1 156 0 a 78 78 0 1 1 -156 0" />
-      </defs>
-      <circle cx={100} cy={100} r={96} fill="none" stroke="#0E1726" strokeWidth={1.5} />
-      <circle cx={100} cy={100} r={64} fill="none" stroke="#0E1726" strokeWidth={1} strokeDasharray="2 3" />
-      <text fontSize={11.5} fontWeight={600} letterSpacing={1.2} fill="#0E1726">
-        <textPath href="#seal-ring" textLength={485} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
-      </text>
-      <text x={100} y={92} textAnchor="middle" fontSize={30} fontWeight={800} fill="#9E1F45" style={{ fontStretch: "125%" }}>
-        {item.period}
-      </text>
-      <text x={100} y={116} textAnchor="middle" fontSize={10.5} fill="#5A6A82">Ingénieure</text>
-      <text x={100} y={130} textAnchor="middle" fontSize={10.5} fill="#5A6A82">d&apos;État</text>
-    </svg>
+    <div className="relative w-44 h-44 md:w-56 md:h-56 shrink-0">
+      <svg viewBox="0 0 200 200" className="spin-slow absolute inset-0 w-full h-full" aria-hidden>
+        <defs>
+          <path id="seal-ring" d="M 100 100 m -82 0 a 82 82 0 1 1 164 0 a 82 82 0 1 1 -164 0" />
+        </defs>
+        <circle cx={100} cy={100} r={98} fill="none" stroke="rgba(255,255,255,0.35)" />
+        <text fontSize={11.5} fontWeight={700} letterSpacing={1.4} fill="#FFFFFF">
+          <textPath href="#seal-ring" textLength={510} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
+        </text>
+      </svg>
+      <div className="absolute inset-[22%] rounded-full bg-accent grid place-items-center text-center text-paper">
+        <div>
+          <p className="display text-4xl md:text-5xl leading-none">{item.period}</p>
+          <p className="mt-1 text-[0.65rem] md:text-xs font-semibold uppercase tracking-wide text-paper/80">Diplômée</p>
+        </div>
+      </div>
+    </div>
   );
 }
 
-/* Anneau de progression d'une formation en cours. */
-function ProgressRing({ value }: { value: number }) {
-  const r = 70;
-  const c = 2 * Math.PI * r;
+/* Compteur qui monte jusqu'à la valeur quand il apparaît à l'écran. */
+function useCountUp(target: number, active: boolean) {
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    if (reduce) { setValue(target); return; }
+    const controls = animate(0, target, { duration: 1.4, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => setValue(Math.round(v)) });
+    return () => controls.stop();
+  }, [active, target, reduce]);
+  return value;
+}
+
+function CourseCard({ item }: { item: EducationItem }) {
+  const ref    = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const value  = useCountUp(item.progress ?? 0, inView);
+
   return (
-    <svg viewBox="0 0 180 180" className="w-40 h-40 md:w-48 md:h-48 shrink-0" role="img" aria-label={`Progression : ${value} %`}>
-      <circle cx={90} cy={90} r={r} fill="none" stroke="#E1E6ED" strokeWidth={12} />
-      <circle
-        cx={90}
-        cy={90}
-        r={r}
-        fill="none"
-        stroke="#D89A1E"
-        strokeWidth={12}
-        strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - value / 100)}
-        transform="rotate(-90 90 90)"
-      />
-      <text x={90} y={96} textAnchor="middle" fontSize={34} fontWeight={800} fill="#0E1726" style={{ fontStretch: "125%" }}>
-        {value}%
-      </text>
-      <text x={90} y={118} textAnchor="middle" fontSize={11} fill="#5A6A82">réalisés</text>
-    </svg>
+    <div ref={ref} className="rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
+      <p className="self-start rounded-full bg-moderate/15 text-[#8A5A00] px-3 py-1 text-sm font-semibold">En cours</p>
+      <p className="mt-8 display text-[clamp(5rem,11vw,9rem)] leading-none tabular">
+        {value}<span className="text-moderate">%</span>
+      </p>
+      <div
+        role="progressbar"
+        aria-valuenow={item.progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Progression de la formation"
+        className="mt-6 h-3 rounded-full bg-line overflow-hidden"
+      >
+        <motion.div
+          className="h-full rounded-full bg-moderate"
+          initial={{ width: 0 }}
+          animate={{ width: inView ? `${item.progress}%` : 0 }}
+          transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }}
+        />
+      </div>
+      <h3 className="mt-8 display text-3xl md:text-4xl">{item.title}</h3>
+      <p className="mt-3 text-ink/80">{item.specialty}</p>
+      <p className="mt-auto pt-6 text-sm text-muted">{item.school}, {item.period}</p>
+    </div>
   );
 }
 
@@ -61,35 +89,49 @@ export default function Education() {
             <h2 className="mt-4 display text-[clamp(3rem,8vw,7rem)]">Les bases<br />et la suite.</h2>
           </div>
           <p className="text-muted max-w-xs md:text-right">
-            Un socle d&apos;ingénieure, complété par une formation continue centrée sur la conformité.
+            Un diplôme d&apos;ingénieure en cybersécurité, et une formation continue pour aller plus loin en conformité.
           </p>
         </div>
 
-        <div className="mt-16 grid md:grid-cols-2 gap-8 md:gap-10 max-w-5xl mx-auto">
-          {education.map((item, i) => (
-            <article
-              key={item.id}
-              className={`rounded-[2rem] bg-paper p-8 md:p-10 shadow-[0_30px_60px_-35px_rgba(14,23,38,0.4)] transition-transform duration-500 hover:rotate-0 ${
-                i % 2 === 0 ? "md:-rotate-2" : "md:rotate-2 md:mt-10"
-              }`}
-            >
-              {item.progress !== undefined ? <ProgressRing value={item.progress} /> : <Seal item={item} />}
-              <p className={`mt-8 text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-accent"}`}>
-                {item.status}, {item.period}
-              </p>
-              <h3 className="mt-2 display text-3xl md:text-4xl">{item.title}</h3>
-              <p className="mt-3 text-ink/85">{item.specialty}</p>
-              <p className="text-muted">{item.school}</p>
-            </article>
-          ))}
+        <div className="mt-16 grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
+          {/* Diplôme : grand panneau sombre */}
+          <article className="relative rounded-[2rem] bg-ink text-paper p-8 md:p-12 overflow-hidden flex flex-col">
+            <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-paper/[0.06] select-none">
+              ISMAGI
+            </span>
+            <div className="relative flex flex-col sm:flex-row sm:items-center gap-8 md:gap-10">
+              <Seal item={degree} />
+              <div>
+                <p className="text-sm font-semibold text-paper/60">Obtenu en {degree.period}</p>
+                <h3 className="mt-2 display text-4xl md:text-5xl">{degree.title}</h3>
+              </div>
+            </div>
+            <dl className="relative mt-12 grid sm:grid-cols-2 gap-6 border-t border-paper/15 pt-8">
+              <div>
+                <dt className="text-sm text-paper/60">Spécialité</dt>
+                <dd className="mt-1 text-xl font-semibold">{degree.specialty}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-paper/60">École</dt>
+                <dd className="mt-1 text-xl font-semibold">{degree.school}</dd>
+              </div>
+            </dl>
+          </article>
+
+          {/* Formation en cours : compteur animé */}
+          <CourseCard item={course} />
         </div>
 
-        <div className="mt-16 flex flex-wrap justify-center items-baseline gap-x-10 gap-y-3">
-          <p className="font-semibold">Langues</p>
-          {languages.map(([lang, lvl]) => (
-            <p key={lang}>
-              {lang} <span className="text-muted">{lvl}</span>
-            </p>
+        {/* Langues */}
+        <div className="mt-6 grid sm:grid-cols-3 gap-6">
+          {languages.map(([lang, lvl], i) => (
+            <div
+              key={lang}
+              className={`rounded-[2rem] p-7 flex items-end justify-between gap-4 ${i === 0 ? "bg-accent text-paper" : "bg-paper"}`}
+            >
+              <p className="display text-4xl">{lang}</p>
+              <p className={`text-sm font-semibold ${i === 0 ? "text-paper/80" : "text-muted"}`}>{lvl}</p>
+            </div>
           ))}
         </div>
       </Container>

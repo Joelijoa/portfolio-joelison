@@ -81,7 +81,7 @@ export const profile = {
   currentRole: "Consultante sécurité SI Junior — DATAPROTECT",
   frameworks: "ISO 27001 · DNSSI · EBIOS RM",
   degree: "Ingénieure d'État — Cybersécurité & Cloud Computing",
-  location: "Rabat, Maroc",
+  location: "Casablanca, Maroc",
 };
 
 export const experiences: Experience[] = [
@@ -449,5 +449,5 @@ export const contact = {
   email: "joannajoelison.pro@gmail.com",
   linkedin: "https://linkedin.com/in/joanna-joelison",
   github: "https://github.com/Joelijoa",
-  location: "Rabat, Maroc",
+  location: "Casablanca, Maroc",
 };

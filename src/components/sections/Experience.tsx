@@ -13,6 +13,9 @@ const MISSIONS = [...experiences].reverse();
 const N = MISSIONS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/* La carte fait ~22rem de large utile ; une lettre condensée occupe ~0,52 em. */
+const phaseSize = (word: string) => `${Math.min(5.5, 21 / (word.length * 0.54)).toFixed(2)}rem`;
+
 /* Carte fixe à gauche : reprend la mission en cours de lecture. */
 function StickyCard({ mission, index }: { mission: Mission; index: number }) {
   return (
@@ -30,7 +33,10 @@ function StickyCard({ mission, index }: { mission: Mission; index: number }) {
           className="relative flex-1 flex flex-col"
         >
           <p className="text-sm font-semibold text-paper/70 tabular">{mission.period}</p>
-          <p className="mt-4 display text-[clamp(3rem,5.5vw,5.5rem)] break-words">{mission.phase}</p>
+          {/* Taille calculée sur la longueur du mot : « Développement » tient sur une ligne sans être coupé */}
+          <p className="mt-4 display whitespace-nowrap" style={{ fontSize: phaseSize(mission.phase) }}>
+            {mission.phase}
+          </p>
           <p className="mt-3 text-lg text-paper/85">{mission.company}</p>
           {mission.current && (
             <p className="mt-4 self-start rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">En poste</p>
