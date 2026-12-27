@@ -94,6 +94,62 @@ function ProjectDrawer({ project, onClose, onNavigate }: { project: Project; onC
   );
 }
 
+/* ── Carrousel mobile ─────────────────────────────────────── */
+/* La carte au centre est « active » : son illustration s'anime comme au survol sur ordinateur. */
+function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const count = projects.length + 1; // + carte « Parlons-en »
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const items = Array.from(row.children) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(items.indexOf(e.target as HTMLElement)); }),
+      { root: row, threshold: 0.6 }
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const goTo = (i: number) => {
+    const el = rowRef.current?.children[i] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  };
+
+  const item = (i: number) =>
+    `w-[82%] sm:w-[60%] shrink-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+      active === i ? "pv-on scale-100 opacity-100" : "scale-[0.94] opacity-60"
+    }`;
+
+  return (
+    <>
+      <div ref={rowRef} className="snap-row mt-10 flex gap-4 overflow-x-auto px-5 md:px-10 pb-4">
+        {projects.map((p, i) => (
+          <div key={p.id} className={item(i)}>
+            <ProjectCard project={p} index={i} onOpen={() => onOpen(p)} />
+          </div>
+        ))}
+        <div className={item(projects.length)}><MoreCard /></div>
+      </div>
+      {/* Position dans le carrousel */}
+      <div className="mt-4 flex justify-center gap-1.5" role="tablist" aria-label="Projets">
+        {Array.from({ length: count }).map((_, i) => (
+          <button
+            key={i}
+            role="tab"
+            aria-selected={active === i}
+            aria-label={i < projects.length ? projects[i].title : "Parlons-en"}
+            onClick={() => goTo(i)}
+            className={`h-1.5 rounded-full transition-all duration-300 ${active === i ? "w-6 bg-accent" : "w-1.5 bg-line"}`}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
 /* ── Carte projet ─────────────────────────────────────────── */
 /* Teinte de la zone d'illustration selon le type de projet. */
 const TINT: Record<Project["category"], string> = {
@@ -218,14 +274,7 @@ export default function Projects() {
       {/* Mobile / tablette : carrousel natif */}
       <div className="lg:hidden py-24">
         <Container>{header}</Container>
-        <div className="snap-row mt-10 flex gap-5 overflow-x-auto px-5 md:px-10 pb-4">
-          {projects.map((p, i) => (
-            <div key={p.id} className="w-[82%] sm:w-[60%] shrink-0">
-              <ProjectCard project={p} index={i} onOpen={() => setOpen(p)} />
-            </div>
-          ))}
-          <div className="w-[82%] sm:w-[60%] shrink-0"><MoreCard /></div>
-        </div>
+        <MobileCarousel onOpen={setOpen} />
       </div>
 
       <AnimatePresence>

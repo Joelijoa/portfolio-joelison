@@ -56,7 +56,8 @@ function useCasablancaTime() {
 }
 
 /* Tampon encreur blanc rectangulaire : double cadre, mention en haut et en bas, libellé au centre. */
-function Stamp({ stamp, spin, className = "" }: { stamp: (typeof STAMPS)[number]; spin?: MotionValue<number>; className?: string }) {
+function Stamp({ stamp, spin, hit, className = "" }: { stamp: (typeof STAMPS)[number]; spin?: MotionValue<number>; hit?: number; className?: string }) {
+  const reduce = useReducedMotion();
   const still = useMotionValue(0);
   const rotate = useTransform(spin ?? still, (r) => r + stamp.rot);
   return (
@@ -64,6 +65,13 @@ function Stamp({ stamp, spin, className = "" }: { stamp: (typeof STAMPS)[number]
       aria-hidden
       style={{ rotate }}
       whileHover={{ scale: 1.06, rotate: 0 }}
+      // Mobile : le tampon « frappe » l'écran à son apparition (hit = ordre d'arrivée).
+      {...(hit !== undefined && !reduce && {
+        initial: { scale: 1.6, opacity: 0 },
+        whileInView: { scale: 1, opacity: 1 },
+        viewport: { once: true, amount: 0.6 },
+        transition: { delay: hit * 0.18, type: "spring", stiffness: 420, damping: 18 },
+      })}
       className={`cursor-default text-paper/90 border-[3px] border-current rounded-md p-1 ${className || "relative"}`}
     >
       <div className="border border-current rounded-[0.2rem] px-5 py-2.5 text-center">
@@ -147,7 +155,7 @@ export default function Footer() {
             {STAMPS.map((st) => <Stamp key={st.text} stamp={st} spin={spin} className={`absolute ${st.pos}`} />)}
           </div>
           <div className="lg:hidden md:col-span-3 flex flex-wrap justify-center gap-4 py-2">
-            {STAMPS.map((st, i) => <Stamp key={st.text} stamp={st} className={i === 1 ? "relative mt-5" : "relative"} />)}
+            {STAMPS.map((st, i) => <Stamp key={st.text} stamp={st} hit={i} className={i === 1 ? "relative mt-5" : "relative"} />)}
           </div>
         </div>
 

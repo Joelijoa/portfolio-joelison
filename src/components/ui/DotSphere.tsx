@@ -43,6 +43,8 @@ export default function DotSphere({ className = "" }: { className?: string }) {
     let rotY = 0;
     let tiltX = -0.35, tiltTarget = -0.35;
     let spinBoost = 0, spinTarget = 0;
+    let kick = 0; // élan donné par le défilement (utile au doigt, sans souris)
+    let lastScroll = window.scrollY;
     let raf = 0;
     let visible = true;
 
@@ -79,6 +81,13 @@ export default function DotSphere({ className = "" }: { className?: string }) {
       spinTarget = Math.max(-0.5, Math.min(0.5, nx)) * 0.012;
     };
     const onLeave = () => { tiltTarget = -0.35; spinTarget = 0; };
+    const onScroll = () => {
+      const d = window.scrollY - lastScroll;
+      lastScroll = window.scrollY;
+      kick = Math.max(-0.06, Math.min(0.06, kick + d * 0.0006));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     // Écoute sur la fenêtre : la sphère peut être placée derrière du contenu.
     window.addEventListener("pointermove", onMove);
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -92,7 +101,8 @@ export default function DotSphere({ className = "" }: { className?: string }) {
 
       tiltX += (tiltTarget - tiltX) * 0.05;
       spinBoost += (spinTarget - spinBoost) * 0.05;
-      if (!reduce) rotY += 0.0022 + spinBoost;
+      kick *= 0.94;
+      if (!reduce) rotY += 0.0022 + spinBoost + kick;
 
       // Cycle de vie des risques
       for (let i = risks.length - 1; i >= 0; i--) {
@@ -171,6 +181,7 @@ export default function DotSphere({ className = "" }: { className?: string }) {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);

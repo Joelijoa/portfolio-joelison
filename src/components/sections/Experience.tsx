@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, MotionValue } from "framer-motion";
 import { experiences } from "@/lib/data";
 import type { Experience as Mission } from "@/lib/data";
 import { onFocusItem } from "@/lib/focus";
@@ -181,6 +181,62 @@ function Timeline({ active, onPick }: { active: number; onPick: (i: number) => v
 /* ── Section ──────────────────────────────────────────────── */
 const RANGE: [number, number] = [0.05, 0.9];
 
+/* Mobile : les missions s'empilent les unes sur les autres en défilant (cartes collantes),
+   chacune arrive en pivotant comme une face du cube. */
+function MobileMission({ mission: m, order }: { mission: (typeof MISSIONS)[number]; order: number }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const base = 88 + order * 12; // décalage pour laisser voir le haut des cartes précédentes
+  const [top, setTop] = useState(base);
+
+  // Une carte plus haute que l'écran colle plus haut, pour qu'on puisse en lire la fin.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setTop(Math.min(base, window.innerHeight - el.offsetHeight - 16));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+  }, [base]);
+
+  const i = MISSIONS.indexOf(m);
+  const f = faceOf(i);
+  return (
+    <motion.article
+      ref={ref}
+      id={`mission-${m.id}`}
+      style={{ top, transformPerspective: 900 }}
+      initial={reduce ? false : { rotateX: -24, y: 40, opacity: 0 }}
+      whileInView={{ rotateX: 0, y: 0, opacity: 1 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+      className={`sticky origin-bottom overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-7 shadow-[0_-20px_40px_-25px_rgba(14,23,38,0.55)]`}
+    >
+      <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
+        <span className="absolute -right-2 -bottom-4 display text-7xl leading-none text-paper/[0.07] whitespace-nowrap">{m.phase}</span>
+      </span>
+      <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className={`rounded-full ${f.soft} px-3 py-1 font-semibold tabular`}>{pad(i + 1)} · {m.phase}</span>
+          <span className={f.muted}>{m.period}</span>
+          {m.current && <span className="rounded-full bg-paper text-accent px-3 py-1 font-semibold">En poste</span>}
+        </div>
+        <h3 className="mt-5 display text-2xl">{m.role}</h3>
+        <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
+        <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>
+        {m.note && <p className={`mt-4 rounded-2xl ${f.soft} p-4 font-medium`}>{m.note}</p>}
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {m.stack.slice(0, 6).map((s) => (
+            <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
+          ))}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -237,36 +293,12 @@ export default function Experience() {
       </div>
 
       {/* Mobile / tablette : les faces empilées, sans 3D */}
-      <div className="lg:hidden relative overflow-hidden">
+      <div className="lg:hidden relative overflow-clip">
         <Waves />
         <Container className="relative py-24">
           {header}
-          <div className="mt-10 space-y-5">
-            {[...MISSIONS].reverse().map((m) => {
-              const i = MISSIONS.indexOf(m);
-              const f = faceOf(i);
-              return (
-                <article key={m.id} id={`mission-${m.id}`} className={`relative overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-7`}>
-                  <span aria-hidden className="absolute -right-2 -bottom-4 display text-7xl leading-none text-paper/[0.07] whitespace-nowrap">{m.phase}</span>
-                  <div className="relative">
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className={`rounded-full ${f.soft} px-3 py-1 font-semibold tabular`}>{pad(i + 1)} · {m.phase}</span>
-                      <span className={f.muted}>{m.period}</span>
-                      {m.current && <span className="rounded-full bg-paper text-accent px-3 py-1 font-semibold">En poste</span>}
-                    </div>
-                    <h3 className="mt-5 display text-2xl">{m.role}</h3>
-                    <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
-                    <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>
-                    {m.note && <p className={`mt-4 rounded-2xl ${f.soft} p-4 font-medium`}>{m.note}</p>}
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {m.stack.slice(0, 6).map((s) => (
-                        <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="mt-10 space-y-6">
+            {[...MISSIONS].reverse().map((m, k) => <MobileMission key={m.id} mission={m} order={k} />)}
           </div>
         </Container>
       </div>

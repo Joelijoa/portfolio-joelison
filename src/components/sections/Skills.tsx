@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences, projects, skillGroups } from "@/lib/data";
 import type { SkillGroup } from "@/lib/data";
 import { focusItem, openContact } from "@/lib/focus";
@@ -53,6 +53,56 @@ function DomainDetail({ group, index }: { group: SkillGroup; index: number }) {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/* Mobile : petit cadran qui se remplit jusqu'au rang du domaine, puis le contenu arrive en cascade. */
+function MobileDomain({ group, index }: { group: SkillGroup; index: number }) {
+  const reduce = useReducedMotion();
+  const share = (index + 1) / N;
+  const fade = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.4 },
+    transition: { delay, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] as const },
+  });
+  return (
+    <div>
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 48 48" className="w-14 h-14 -rotate-90 shrink-0" aria-hidden>
+          <circle cx={24} cy={24} r={20} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={3} />
+          <motion.circle
+            cx={24} cy={24} r={20} fill="none" stroke="#9E1F45" strokeWidth={3} strokeLinecap="round"
+            initial={{ pathLength: reduce ? share : 0 }}
+            whileInView={{ pathLength: share }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+          />
+        </svg>
+        <p className="text-sm font-semibold text-paper/60 tabular">{pad(index + 1)} / {pad(N)}</p>
+      </div>
+      <motion.h3 {...fade(0.1)} className="mt-4 display text-3xl md:text-4xl">{group.category}</motion.h3>
+      <motion.p {...fade(0.18)} className="mt-4 text-lg text-paper/80 leading-snug max-w-lg">{group.summary}</motion.p>
+      <ul className="mt-6 space-y-2 max-w-lg">
+        {group.practice.map((line, k) => (
+          <motion.li key={line} {...fade(0.25 + k * 0.08)} className="relative pl-6 leading-snug text-paper/90">
+            <span aria-hidden className="absolute left-0 top-[0.45em] w-2.5 h-2.5 rounded-full bg-accent" />
+            {line}
+          </motion.li>
+        ))}
+      </ul>
+      <motion.div {...fade(0.35)} className="mt-6 flex flex-wrap gap-2">
+        {group.evidence.map((id) => (
+          <button
+            key={id}
+            onClick={() => focusItem(id)}
+            className="rounded-full border border-paper/25 px-3.5 py-1.5 text-sm text-paper/90 active:bg-paper active:text-ink transition-colors"
+          >
+            {LABELS.get(id)}
+          </button>
+        ))}
+      </motion.div>
     </div>
   );
 }
@@ -168,7 +218,7 @@ export default function Skills() {
         <Kicker tone="ink">Expertise</Kicker>
         {title}
         <div className="mt-12 space-y-14">
-          {skillGroups.map((g, i) => <DomainDetail key={g.category} group={g} index={i} />)}
+          {skillGroups.map((g, i) => <MobileDomain key={g.category} group={g} index={i} />)}
         </div>
         <div className="mt-14"><Pill onClick={openContact} variant="light">Me contacter</Pill></div>
       </Container>
