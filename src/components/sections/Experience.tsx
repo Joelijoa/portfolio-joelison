@@ -66,7 +66,7 @@ function MissionItem({ mission, index, active }: { mission: Mission; index: numb
         {pad(index + 1)}
         <span className="lg:hidden text-muted font-normal">, {mission.phase}</span>
       </p>
-      <h3 className="mt-2 display text-[clamp(2rem,3.6vw,3.2rem)]">{mission.role}</h3>
+      <h3 className="mt-2 display text-[clamp(1.75rem,2.8vw,2.6rem)]">{mission.role}</h3>
       <p className="mt-3 text-muted">
         <span className="text-ink font-medium">{mission.company}</span>, {mission.location}, {mission.period}
       </p>
@@ -130,7 +130,7 @@ export default function Experience() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <Kicker>Parcours</Kicker>
-            <h2 className="mt-4 display text-[clamp(3rem,8vw,7rem)]">Du code<br />à la conformité.</h2>
+            <h2 className="mt-4 display text-[clamp(2.5rem,5.6vw,5rem)]">Du code<br />à la conformité.</h2>
           </div>
           <p className="text-muted max-w-xs md:text-right">
             {N} missions, de mon premier stage de développement à mon poste de consultante GRC.

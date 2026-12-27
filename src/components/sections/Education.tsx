@@ -54,7 +54,7 @@ function CourseCard({ item }: { item: EducationItem }) {
   return (
     <div ref={ref} className="rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
       <p className="self-start rounded-full bg-moderate/15 text-[#8A5A00] px-3 py-1 text-sm font-semibold">En cours</p>
-      <p className="mt-8 display text-[clamp(5rem,11vw,9rem)] leading-none tabular">
+      <p className="mt-8 display text-[clamp(4rem,8vw,6.5rem)] leading-none tabular">
         {value}<span className="text-moderate">%</span>
       </p>
       <div
@@ -86,7 +86,7 @@ export default function Education() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <Kicker>Formation</Kicker>
-            <h2 className="mt-4 display text-[clamp(3rem,8vw,7rem)]">Les bases<br />et la suite.</h2>
+            <h2 className="mt-4 display text-[clamp(2.5rem,5.6vw,5rem)]">Les bases<br />et la suite.</h2>
           </div>
           <p className="text-muted max-w-xs md:text-right">
             Un diplôme d&apos;ingénieure en cybersécurité, et une formation continue pour aller plus loin en conformité.

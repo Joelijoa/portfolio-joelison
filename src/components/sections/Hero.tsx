@@ -1,9 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { profile } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Pill from "@/components/ui/Pill";
-import { Kicker } from "@/components/ui/Block";
+
+/* Ce que devient le système d'information du client : le dernier mot défile. */
+const OUTCOMES = ["conforme.", "protégé.", "auditable.", "maîtrisé."];
+const CYCLE_MS = 2200;
 
 /* Badge circulaire, texte sur le pourtour, qui tourne lentement. */
 function RotatingBadge() {
@@ -27,29 +30,53 @@ function RotatingBadge() {
 
 export default function Hero() {
   const reduce = useReducedMotion();
-  const line = (delay: number) =>
-    reduce
-      ? {}
-      : { initial: { y: "105%" }, animate: { y: 0 }, transition: { delay, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] as const } };
+  const [k, setK] = useState(0);
+
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setK((n) => (n + 1) % OUTCOMES.length), CYCLE_MS);
+    return () => clearInterval(id);
+  }, [reduce]);
+
+  const word = reduce ? OUTCOMES[OUTCOMES.length - 1] : OUTCOMES[k];
 
   return (
     <section id="hero" className="bg-paper">
-      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-36 pb-16 md:pb-24 min-h-[92vh] flex flex-col">
-        <Kicker>{profile.headline} chez DATAPROTECT</Kicker>
+      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-36 pb-16 md:pb-24 min-h-[88vh] flex flex-col">
+        {/* Qui je suis, en une ligne */}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
+          <span className="text-muted">Consultante GRC Junior chez DATAPROTECT</span>
+        </div>
 
-        {/* Le nom, en affiche : chaque ligne glisse depuis le bas au chargement */}
-        <h1 className="mt-6 display text-[clamp(3.6rem,14.5vw,13.5rem)]">
-          <span className="block overflow-hidden pt-[0.04em] pb-[0.1em] -mb-[0.14em]"><motion.span className="block" {...line(0.05)}>Joelison</motion.span></span>
-          <span className="block overflow-hidden pt-[0.04em] pb-[0.1em] -mb-[0.14em]"><motion.span className="block" {...line(0.15)}>Joanna</motion.span></span>
-          <span className="block overflow-hidden pt-[0.04em] pb-[0.1em] -mb-[0.14em]"><motion.span className="block" {...line(0.25)}>Voninjohary</motion.span></span>
+        {/* Accroche : le dernier mot change toutes les deux secondes */}
+        <h1 className="mt-10 display text-[clamp(3.2rem,9.5vw,8.75rem)]">
+          <span className="block">Votre système</span>
+          <span className="block">d&apos;information,</span>
+          <span className="sr-only">conforme, protégé, auditable et maîtrisé.</span>
+          {/* Fenêtre un peu plus haute que la ligne pour laisser passer les accents (É), sans montrer le mot suivant */}
+          <span aria-hidden className="relative block overflow-hidden h-[1.08em] -mt-[0.14em] -mb-[0.08em] text-accent">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={word}
+                className="absolute left-0 top-[0.16em]"
+                initial={{ y: "125%" }}
+                animate={{ y: "0%" }}
+                exit={{ y: "-135%" }}
+                transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+              >
+                {word}
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </h1>
 
         <div className="mt-auto pt-12 flex flex-col md:flex-row md:items-end justify-between gap-10">
           <RotatingBadge />
           <div className="max-w-sm">
             <p className="text-lg leading-snug">
-              Je rends les risques des systèmes d&apos;information visibles, puis je les traite :
-              audit, conformité ISO 27001 et DNSSI, sécurité opérationnelle.
+              J&apos;accompagne les organisations de l&apos;analyse de risques à la mise en conformité
+              ISO 27001 et DNSSI, avec un vrai socle technique en sécurité opérationnelle.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Pill href="#contact">Me contacter</Pill>

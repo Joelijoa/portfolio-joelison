@@ -147,7 +147,7 @@ export default function Projects() {
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
         <Kicker>Projets</Kicker>
-        <h2 className="mt-4 display text-[clamp(3rem,8vw,7rem)]">Sur le terrain.</h2>
+        <h2 className="mt-4 display text-[clamp(2.5rem,5.6vw,5rem)]">Sur le terrain.</h2>
       </div>
       <p className="text-muted max-w-xs md:text-right">Audits, analyses et mises en œuvre techniques. Ouvrez un dossier pour la démarche complète.</p>
     </div>

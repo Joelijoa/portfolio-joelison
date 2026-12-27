@@ -57,7 +57,7 @@ export default function Contact() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className="display text-center text-[clamp(4rem,15vw,13rem)]"
+          className="display text-center text-[clamp(3.2rem,10vw,8.5rem)]"
         >
           Parlons-en.
         </motion.h2>

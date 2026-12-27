@@ -107,7 +107,7 @@ function Dial({ rotate, active }: { rotate: ReturnType<typeof useSpring>; active
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "-70%", opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="display text-[clamp(3rem,7vw,6rem)] tabular"
+            className="display text-[clamp(2.5rem,5.5vw,4.75rem)] tabular"
           >
             {pad(active + 1)}
           </motion.span>
@@ -128,7 +128,7 @@ export default function Skills() {
     setActive(Math.min(N - 1, Math.max(0, Math.round(((v - 0.05) / 0.9) * (N - 1)))));
   });
 
-  const title = <h2 className="mt-4 display text-[clamp(3rem,6.5vw,6rem)]">Ce que<br />je maîtrise.</h2>;
+  const title = <h2 className="mt-4 display text-[clamp(2.5rem,5vw,4.5rem)]">Ce que<br />je maîtrise.</h2>;
 
   return (
     <Block id="skills" tone="ink" prev="paper">

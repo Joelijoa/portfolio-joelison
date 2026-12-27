@@ -85,7 +85,7 @@ export default function Footer() {
           <motion.p
             aria-hidden
             style={{ y: nameY }}
-            className="display text-center text-paper text-[clamp(5rem,24vw,21rem)] leading-[0.78] select-none"
+            className="display text-center text-paper text-[clamp(4.5rem,19vw,16rem)] leading-[0.78] select-none"
           >
             Joanna
           </motion.p>
