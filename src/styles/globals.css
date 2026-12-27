@@ -11,7 +11,7 @@ html {
 body {
   background: #FFFFFF;
   color: #0E1726;
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -57,13 +57,13 @@ body {
   outline-color: #FFFFFF;
 }
 
-/* Titres d'affiche : Archivo à sa largeur minimale, très gras, en capitales */
+/* Titres d'affiche : Big Shoulders Display, très gras, en capitales */
 .display {
-  font-stretch: 62%;
+  font-family: var(--font-display), Impact, sans-serif;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.86;
+  letter-spacing: 0;
+  line-height: 0.88;
 }
 
 /* Pastille autocollante en étoile (pied de page) */
@@ -73,3 +73,7 @@ body {
 
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin-slow 24s linear infinite; }
+
+/* Dérive lente des vagues de fond (boucle de 800 px, sans saut) */
+@keyframes waves-drift { to { transform: translateX(-800px); } }
+.waves-drift { animation: waves-drift 40s linear infinite; }

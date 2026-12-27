@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Pill from "@/components/ui/Pill";
+import Logo from "@/components/ui/Logo";
 
 const SECTIONS = [
   { id: "projects",   label: "Projets" },
@@ -50,10 +51,11 @@ export default function Nav() {
       >
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="display text-2xl pl-2"
+          className="flex items-center gap-2.5 pl-1"
           aria-label="Haut de page"
         >
-          Joelison<span className="text-accent">.</span>
+          <Logo className="w-9 h-9" />
+          <span className="hidden sm:inline display text-xl">Joanna Joelison</span>
         </button>
 
         <nav aria-label="Sections" className="hidden md:block">

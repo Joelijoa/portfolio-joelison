@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Initiales et coche "maîtrisé" -->
-  <rect width="32" height="32" rx="8" fill="#0E1726"/>
-  <text x="13.5" y="21" font-family="Archivo, 'Arial Black', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">JJ</text>
-  <circle cx="24.5" cy="9" r="5" fill="#9E1F45"/>
-  <path d="M22.3 9.1 L23.9 10.7 L26.8 7.6" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Maillon">
+  <title>Maillon</title>
+  <rect width="512" height="512" rx="120" fill="#0E1726"/>
+  <path fill="#9D1F45" d="M184 302V210A117 117 0 0 1 418 210V256H364V210A63 63 0 0 0 238 210V302A27 27 0 0 1 184 302Z"/>
+  <path fill="#FFFFFF" d="M328 210V302A117 117 0 0 1 94 302V256H148V302A63 63 0 0 0 274 302V210A27 27 0 0 1 328 210Z"/>
 </svg>
