@@ -1,39 +1,47 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
 import "@/styles/globals.css";
-import CustomCursor from "@/components/CustomCursor";
 import { contact } from "@/lib/data";
 
 const BASE_URL = "https://portfolio-joelison-efbp.vercel.app";
 
-const jetbrains = JetBrains_Mono({
+const plex = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-jetbrains",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-plex",
+  display: "swap",
+});
+
+const plexCondensed = IBM_Plex_Sans_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-plex-condensed",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Joelison Joanna Voninjohary | Cybersecurity Engineer & Cloud Computing",
+    default: "Joelison Joanna Voninjohary | Consultante GRC & Sécurité de l'information",
     template: "%s | Joelison Joanna",
   },
   description:
-    "Portfolio de Joanna Joelison Voninjohary, ingénieure Cybersécurité & Cloud Computing basée à Rabat, Maroc. GRC, ISO 27001, pentest, forensics, SOC, DevSecOps.",
+    "Portfolio de Joanna Joelison Voninjohary, consultante GRC junior chez DATAPROTECT et ingénieure d'État en cybersécurité basée à Rabat, Maroc. Gouvernance, risques et conformité SI : ISO 27001, DNSSI, EBIOS RM, audit SSI.",
   keywords: [
     "Joanna Joelison",
     "cybersécurité",
-    "pentest",
-    "forensics",
+    "consultante GRC",
     "GRC",
+    "gouvernance risque conformité",
     "ISO 27001",
     "DNSSI",
-    "cloud",
-    "SIEM",
+    "EBIOS RM",
+    "audit SSI",
+    "conformité SI",
+    "sécurité de l'information",
     "SOC",
-    "DevSecOps",
-    "portfolio ingénieur sécurité",
+    "Zero Trust",
     "Rabat Maroc",
   ],
   authors: [{ name: "Joelison Joanna Voninjohary" }],
@@ -47,9 +55,9 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true },
   },
   openGraph: {
-    title: "Joelison Joanna Voninjohary | Cybersecurity Engineer & Cloud Computing",
+    title: "Joelison Joanna Voninjohary | Consultante GRC & Sécurité de l'information",
     description:
-      "Portfolio cybersécurité — GRC, Offense, Défense, Forensics, Cloud & DevSecOps.",
+      "Gouvernance, risques et conformité SI — ISO 27001, DNSSI, EBIOS RM, audit SSI.",
     url: BASE_URL,
     siteName: "Joelison Joanna | Portfolio",
     type: "website",
@@ -57,9 +65,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Joelison Joanna Voninjohary | Cybersecurity Engineer",
+    title: "Joelison Joanna Voninjohary | Consultante GRC",
     description:
-      "Portfolio cybersécurité — GRC, Offense, Défense, Forensics, Cloud & DevSecOps.",
+      "Gouvernance, risques et conformité SI — ISO 27001, DNSSI, EBIOS RM, audit SSI.",
   },
 };
 
@@ -67,9 +75,11 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Joelison Joanna Voninjohary",
-  jobTitle: "Cybersecurity Engineer & Cloud Computing",
+  jobTitle: "Consultante GRC Junior",
+  worksFor: { "@type": "Organization", name: "DATAPROTECT" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "ISMAGI" },
   description:
-    "Ingénieure Cybersécurité & Cloud Computing — GRC, ISO 27001, pentest, forensics, SOC, DevSecOps.",
+    "Consultante GRC junior — sécurité de l'information, conformité SI, audit et référentiels normatifs (ISO 27001, DNSSI, EBIOS RM).",
   url: BASE_URL,
   email: contact.email,
   address: {
@@ -82,13 +92,12 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={jetbrains.variable}>
+    <html lang="fr" className={`${plex.variable} ${plexCondensed.variable}`}>
       <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <CustomCursor />
         {children}
       </body>
     </html>

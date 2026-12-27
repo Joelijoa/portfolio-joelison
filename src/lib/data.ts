@@ -13,7 +13,10 @@ export interface Project {
 
 export interface SkillGroup {
   category: string;
+  summary: string;
   skills: string[];
+  practice: string[];
+  appliedIn: string[];
 }
 
 export interface Experience {
@@ -21,202 +24,381 @@ export interface Experience {
   role: string;
   project?: string;
   company: string;
+  location: string;
   period: string;
+  contract: string;
   current: boolean;
-  description: string;
-  tags: string[];
+  featured?: boolean;
+  summary: string;
+  details: string[];
+  outcomes?: string[];
+  note?: string;
+  stack: string[];
 }
 
-export const projects: Project[] = [
+export interface Education {
+  id: string;
+  title: string;
+  specialty: string;
+  school: string;
+  period: string;
+  status: "Obtenu" | "En cours";
+  progress?: number;
+}
+
+export const documentMeta = {
+  reference: "JJV-PRO-2026",
+  version: "3.0",
+  date: "Décembre 2026",
+  classification: "Public",
+};
+
+export const profile = {
+  name: "Joelison Joanna Voninjohary",
+  headline: "Consultante GRC Junior",
+  tagline: "Sécurité de l'information · Conformité SI · Audit & référentiels normatifs",
+  pitch:
+    "Ingénieure d'État en cybersécurité, j'accompagne les organisations dans la gouvernance, la gestion des risques et la mise en conformité de leurs systèmes d'information, avec un socle technique acquis en SOC, en architecture Zero Trust et en développement.",
+  currentRole: "Consultante sécurité SI Junior — DATAPROTECT",
+  frameworks: "ISO 27001 · DNSSI · EBIOS RM",
+  degree: "Ingénieure d'État — Cybersécurité & Cloud Computing",
+  location: "Rabat, Maroc",
+};
+
+export const experiences: Experience[] = [
   {
-    id: "pentest-ms17-010",
-    title: "Pentest Windows MS17-010",
-    subtitle: "Exploitation EternalBlue — NT AUTHORITY\\SYSTEM",
-    category: "Offensive Security",
-    description:
-      "Détection et exploitation complète de la vulnérabilité SMB MS17-010 (EternalBlue) permettant l'exécution de code à distance via payload Metasploit, avec élévation de privilèges jusqu'à NT AUTHORITY\\SYSTEM. Phase de post-exploitation suivie d'un rapport professionnel avec recommandations techniques et mesures correctives.",
-    highlights: [
-      "Exploitation SMB MS17-010 via EternalBlue — exécution de code à distance",
-      "Élévation de privilèges jusqu'à NT AUTHORITY\\SYSTEM",
-      "Post-exploitation : collecte d'infos système, extraction de credentials, surfaces d'attaque",
-      "Rapport professionnel avec recommandations techniques et mesures correctives CVSS",
+    id: "dataprotect-consultant",
+    role: "Consultante Sécurité SI Junior",
+    company: "DATAPROTECT",
+    location: "Casablanca (sur site)",
+    period: "Sept. 2026 — Aujourd'hui",
+    contract: "Temps plein",
+    current: true,
+    summary:
+      "Consultante au sein du pôle Gouvernance, Risque & Conformité de DATAPROTECT, à la suite de mon projet de fin d'études. Missions de sécurité de l'information et de conformité SI pour des clients du cabinet.",
+    details: [
+      "Missions d'audit de sécurité de l'information et d'évaluation de la conformité des SI",
+      "Accompagnement des clients sur les référentiels normatifs (ISO 27001, DNSSI)",
+      "Analyse des écarts et contribution aux plans d'action de mise en conformité",
     ],
-    stack: ["Metasploit", "Nmap", "Kali Linux", "Windows Server", "SMBv1", "EternalBlue"],
-    featured: true,
-    period: "Nov. 2025 — Jan. 2026",
+    stack: ["GRC", "ISO 27001", "DNSSI", "Audit SSI", "Conformité SI", "Gestion des risques"],
   },
+  {
+    id: "zerogap",
+    role: "Stagiaire PFE — Gouvernance, Risque & Conformité",
+    project: "ZeroGap",
+    company: "DATAPROTECT",
+    location: "Casablanca (hybride)",
+    period: "Mars 2026 — Août 2026",
+    contract: "Stage de fin d'études",
+    current: false,
+    featured: true,
+    summary:
+      "Conception et développement, en autonomie, de ZeroGap : une plateforme web GRC opérationnelle qui digitalise les audits de conformité ISO 27001 et DNSSI, de l'analyse des besoins métier jusqu'à la documentation de l'API.",
+    details: [
+      "Traduction des référentiels ISO 27001 (114 contrôles) et DNSSI (104 règles) en fonctionnalités applicatives",
+      "Moteur d'évaluation automatique du niveau de maturité et de conformité des SI audités",
+      "Workflow de validation des audits et des plans d'action correctifs (soumettre → valider / rejeter)",
+      "Architecture multi-rôles sécurisée : contrôle d'accès RBAC et authentification JWT",
+      "Tableaux de bord décisionnels : radar de maturité, conformité par domaine, indicateurs SSI",
+      "Reformulation des constats d'audit assistée par IA (API Groq), avec gestion des erreurs et mécanisme de repli",
+      "Notifications in-app en temps réel pour la coordination entre auditeurs",
+      "Documentation complète de l'API REST — 31 endpoints couverts via Swagger UI",
+    ],
+    note: "114 contrôles ISO 27001 et 104 règles DNSSI couverts par la plateforme.",
+    outcomes: [
+      "Plateforme couvrant les 114 contrôles ISO 27001 et les 104 règles DNSSI",
+      "Rapports d'audit au langage homogène et professionnel grâce à la reformulation assistée",
+      "Suivi de bout en bout : de l'évaluation au plan d'action correctif validé",
+    ],
+    stack: ["ISO 27001", "DNSSI", "GRC", "React", "Node.js", "PostgreSQL", "Docker", "JWT", "RBAC", "Swagger", "API Groq"],
+  },
+  {
+    id: "zero-trust",
+    role: "Architecte Sécurité — Mission freelance",
+    project: "Zero Trust & micro-segmentation",
+    company: "Mission indépendante",
+    location: "À distance",
+    period: "Avr. 2026 — Mai 2026",
+    contract: "Freelance",
+    current: false,
+    summary:
+      "Étude comparative entre une architecture périmétrique classique et une architecture Zero Trust déployée en laboratoire (Docker Compose, 14 services, 6 réseaux isolés), validée par trois campagnes de tests d'intrusion.",
+    details: [
+      "Modèle PDP/PEP avec Nginx, Authelia et lldap, conforme au NIST SP 800-207",
+      "Segmentation en 6 réseaux isolés (DMZ, LAN, supervision, authentification, services, test)",
+      "Supervision Wazuh avec règles de corrélation alignées sur MITRE ATT&CK",
+      "Trois campagnes de pentest (Nmap, Hydra, ffuf, Nikto) sur les deux architectures",
+    ],
+    note: "Sans Zero Trust : compromission en moins de 2 minutes. Avec : impact confiné à un seul service.",
+    outcomes: [
+      "Architecture périmétrique compromise en moins de 2 minutes, propagation latérale documentée",
+      "Architecture Zero Trust : impact confiné à un seul service, alertes SIEM en moins de 30 secondes",
+      "Rapport technique avec recommandations NIST SP 800-207 et matrice de risques comparée",
+    ],
+    stack: ["Zero Trust", "NIST SP 800-207", "Docker Compose", "Nginx", "Authelia", "lldap", "Wazuh", "MITRE ATT&CK"],
+  },
+  {
+    id: "flairie",
+    role: "Project Lead — Gestion de projet Agile",
+    project: "Flairie",
+    company: "Neerelab Technology",
+    location: "À distance",
+    period: "Déc. 2025 — Juil. 2026",
+    contract: "Mission",
+    current: false,
+    summary:
+      "Pilotage d'une équipe projet multidisciplinaire (développeurs frontend, backend et profils fonctionnels) dans un cadre Agile / Scrum, avec participation aux décisions techniques et de sécurité applicative.",
+    details: [
+      "Planification et animation des sprints : backlog, priorisation, suivi des livrables et des délais",
+      "Décisions techniques : architecture applicative, sécurité applicative et qualité du code",
+      "Définition des rôles utilisateurs, des permissions et de la logique métier",
+      "Coordination frontend / backend pour l'intégration cohérente des API REST",
+      "Identification des risques projet et résolution proactive des blocages",
+    ],
+    stack: ["Agile / Scrum", "Gestion de projet", "Gestion des risques", "Sécurité applicative", "API REST"],
+  },
+  {
+    id: "soc-blue-team",
+    role: "Stagiaire SOC / Blue Team — Monitoring & Détection",
+    company: "Neerelab Technology",
+    location: "Rabat",
+    period: "Mai 2025 — Nov. 2025",
+    contract: "Stage",
+    current: false,
+    summary:
+      "Mise en place d'une infrastructure de supervision et de détection des incidents de sécurité pour protéger le parc informatique de l'entreprise.",
+    details: [
+      "Déploiement du SIEM/HIDS Wazuh : centralisation des logs, règles de détection, analyse des alertes",
+      "Supervision des hôtes, services et performances via NetXMS",
+      "Investigation, classification et escalade des incidents de sécurité",
+      "Automatisation de la mise en quarantaine des systèmes compromis",
+      "Durcissement réseau par le déploiement et la configuration d'un pare-feu",
+      "Participation à la gestion de crise et au traitement des incidents",
+    ],
+    stack: ["Wazuh", "NetXMS", "SIEM", "SOC", "Analyse de logs", "Pare-feu", "Réponse à incident"],
+  },
+  {
+    id: "univers-plancher",
+    role: "Stagiaire Développement Web — Plateforme de gestion d'API",
+    company: "Univers Plancher",
+    location: "Rabat (hybride)",
+    period: "Juin 2024 — Juil. 2024",
+    contract: "Stage",
+    current: false,
+    summary:
+      "Conception d'une plateforme full-stack pour centraliser, documenter et tester les API internes de l'entreprise.",
+    details: [
+      "Analyse des besoins et conception de la plateforme",
+      "Application Angular + Spring Boot facilitant l'accès aux API REST pour les développeurs",
+      "Interface d'administration : gestion des utilisateurs, des accès et des demandes d'API",
+      "Intégration frontend / backend et tests fonctionnels",
+    ],
+    stack: ["Angular", "Spring Boot", "Java", "API REST"],
+  },
+];
+
+export const projects: Project[] = [
   {
     id: "audit-ssi-iso27001",
     title: "Audit SSI — ISO 27001 & EBIOS RM",
     subtitle: "Gouvernance, risques et conformité SMSI",
     category: "GRC",
     description:
-      "Audit de sécurité des systèmes d'information complet selon la norme ISO 27001 et la méthode EBIOS Risk Manager. Analyse de la gouvernance SSI, identification des actifs critiques, construction d'une matrice de risques, modélisation des scénarios de menace et élaboration du Statement of Applicability (SOA).",
+      "Audit de sécurité des systèmes d'information selon la norme ISO 27001 et la méthode EBIOS Risk Manager : analyse de la gouvernance SSI, identification des actifs critiques, matrice de risques, scénarios de menace et Déclaration d'Applicabilité (SoA).",
     highlights: [
       "Analyse de la gouvernance SSI et identification des actifs critiques (BDD, API, serveurs)",
-      "Construction d'une matrice de risques — menaces, vulnérabilités, impacts",
-      "Application EBIOS RM pour modélisation des scénarios de menace et chaînes d'attaque",
-      "Élaboration du SOA et plan d'amélioration basé sur les écarts de conformité",
+      "Matrice de risques — menaces, vulnérabilités, impacts",
+      "EBIOS RM : modélisation des scénarios de menace et des chemins d'attaque",
+      "Déclaration d'Applicabilité et plan d'amélioration basé sur les écarts",
     ],
-    stack: ["ISO 27001", "EBIOS RM", "DNSSI", "SOA", "SMSI", "Risk Matrix"],
+    stack: ["ISO 27001", "EBIOS RM", "DNSSI", "SoA", "SMSI", "Matrice de risques"],
     featured: true,
-    period: "Nov. 2025 — Jan. 2026",
+    period: "Nov. 2025 — Janv. 2026",
   },
   {
     id: "siem-monitoring",
-    title: "SIEM & Monitoring — Protection du Parc",
-    subtitle: "Wazuh · NetXMS · Firewall · Quarantaine",
+    title: "SIEM & supervision du parc",
+    subtitle: "Wazuh · NetXMS · Pare-feu · Quarantaine",
     category: "Defensive Security",
     description:
-      "Déploiement et configuration de Wazuh pour la détection d'incidents et la centralisation des logs. Supervision du parc informatique via NetXMS (monitoring hôtes, services, disponibilité). Gestion des alertes critiques avec mises en quarantaine automatisées et durcissement réseau via déploiement et configuration du Firewall.",
+      "Déploiement de Wazuh pour la détection d'incidents et la centralisation des logs, supervision du parc via NetXMS, gestion des alertes critiques avec mises en quarantaine automatisées et durcissement réseau par pare-feu.",
     highlights: [
-      "Déploiement Wazuh SIEM — détection d'incidents et centralisation des logs",
-      "Supervision via NetXMS — monitoring hôtes, services et disponibilité temps réel",
-      "Gestion des alertes critiques avec quarantaines automatisées via Wazuh",
-      "Durcissement réseau — déploiement et configuration du Firewall (règles IDS/IPS)",
+      "Wazuh SIEM — détection d'incidents et centralisation des logs",
+      "NetXMS — supervision des hôtes, services et de la disponibilité",
+      "Mises en quarantaine automatisées sur alertes critiques",
+      "Durcissement réseau — déploiement et configuration du pare-feu",
     ],
-    stack: ["Wazuh", "NetXMS", "Snort", "Suricata", "Linux", "Firewall"],
+    stack: ["Wazuh", "NetXMS", "Snort", "Suricata", "Linux", "Pare-feu"],
     featured: false,
-    period: "Mai. 2025 — Nov. 2025",
+    period: "Mai 2025 — Nov. 2025",
     company: "Neerelab Technology",
   },
   {
     id: "forensics-dfir",
-    title: "DFIR & Malware Analysis",
+    title: "DFIR & analyse de malware",
     subtitle: "Forensique mémoire · AsyncRAT · Cobalt Strike · Ghidra",
     category: "Forensics",
     description:
-      "Analyse mémoire avancée d'un système Windows infecté avec Volatility2 — détection d'artefacts liés à AsyncRAT, Cobalt Strike et MasonRAT, identification de processus injectés et connexions C2. Complété par une analyse statique/dynamique de malwares avec Ghidra pour extraction d'IoCs haute-fidélité et cartographie MITRE ATT&CK.",
+      "Analyse mémoire d'un système Windows infecté avec Volatility2 (AsyncRAT, Cobalt Strike, MasonRAT), identification de processus injectés et de connexions C2, puis analyse statique et dynamique avec Ghidra pour extraire des IoC et cartographier les techniques MITRE ATT&CK.",
     highlights: [
-      "Analyse mémoire Volatility2 — détection AsyncRAT, Cobalt Strike, MasonRAT, processus injectés",
-      "Extraction d'IoC complets : PID, hashes, adresses C2, modules injectés",
-      "Reverse engineering Ghidra — analyse statique/dynamique, IoCs haute-fidélité",
-      "Cartographie MITRE ATT&CK + rapport d'investigation Threat Intelligence exploitable",
+      "Analyse mémoire Volatility2 — processus injectés et connexions C2",
+      "Extraction d'IoC : PID, empreintes, adresses C2, modules injectés",
+      "Rétro-ingénierie Ghidra — analyse statique et dynamique",
+      "Cartographie MITRE ATT&CK et rapport d'investigation",
     ],
-    stack: ["Volatility2", "Ghidra", "MITRE ATT&CK", "FTK Imager", "Kali Linux", "Memory Dumps"],
+    stack: ["Volatility2", "Ghidra", "MITRE ATT&CK", "FTK Imager", "Kali Linux"],
     featured: true,
-    period: "Nov. 2025 — Jan. 2026",
+    period: "Nov. 2025 — Janv. 2026",
+  },
+  {
+    id: "pentest-ms17-010",
+    title: "Test d'intrusion Windows — MS17-010",
+    subtitle: "Exploitation EternalBlue et rapport de remédiation",
+    category: "Offensive Security",
+    description:
+      "Détection et exploitation de la vulnérabilité SMB MS17-010 (EternalBlue) jusqu'à l'obtention des privilèges NT AUTHORITY\\SYSTEM, post-exploitation, puis rédaction d'un rapport avec scoring CVSS, recommandations techniques et mesures correctives.",
+    highlights: [
+      "Exploitation SMB MS17-010 — exécution de code à distance",
+      "Élévation de privilèges jusqu'à NT AUTHORITY\\SYSTEM",
+      "Post-exploitation : collecte d'informations et surfaces d'attaque",
+      "Rapport avec scoring CVSS et plan de remédiation",
+    ],
+    stack: ["Metasploit", "Nmap", "Kali Linux", "Windows Server", "CVSS"],
+    featured: false,
+    period: "Nov. 2025 — Janv. 2026",
   },
   {
     id: "ids-system",
-    title: "Système de Détection d'Intrusion (IDS)",
-    subtitle: "Snort · Suricata · Surveillance réseau temps réel",
+    title: "Système de détection d'intrusion",
+    subtitle: "Snort · Suricata · Surveillance réseau",
     category: "Defensive Security",
     description:
-      "Conception et déploiement d'un IDS pour la surveillance en temps réel des activités réseau. Intégration de Snort et Suricata pour la détection basée sur signatures et anomalies. Configuration des règles de détection et analyse des alertes pour la prévention des intrusions et l'amélioration continue de la sécurité réseau.",
+      "Conception et déploiement d'un IDS pour surveiller l'activité réseau en temps réel, combinant Snort et Suricata pour une détection par signatures et par anomalies, avec écriture et réglage des règles de détection.",
     highlights: [
-      "Déploiement IDS — surveillance temps réel des activités réseau",
-      "Intégration Snort & Suricata — détection signatures et anomalies",
-      "Configuration des règles de détection pour identifier comportements malveillants",
-      "Analyse et corrélation des alertes pour la prévention des intrusions",
+      "Surveillance de l'activité réseau en temps réel",
+      "Détection par signatures et par anomalies (Snort, Suricata)",
+      "Écriture et réglage des règles de détection",
+      "Analyse et corrélation des alertes",
     ],
-    stack: ["Snort", "Suricata", "Linux", "IDS", "Network Security", "Rule Tuning"],
+    stack: ["Snort", "Suricata", "Linux", "IDS", "Sécurité réseau"],
     featured: false,
-    period: "Mars. 2025 — Mai. 2025",
+    period: "Mars 2025 — Mai 2025",
   },
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
-    category: "GRC & Conformité",
-    skills: ["ISO 27001", "DNSSI", "EBIOS RM", "SOA", "SMSI", "PCA/PRA"],
+    category: "Gouvernance, Risque & Conformité",
+    summary: "Le cœur de mon métier : évaluer, structurer et piloter la sécurité de l'information.",
+    skills: ["ISO 27001", "DNSSI", "EBIOS RM", "SMSI", "SoA", "Gestion des risques SI", "Plans d'action", "PCA / PRA"],
+    practice: [
+      "ISO 27001 — traduction des 114 contrôles en exigences évaluables",
+      "DNSSI — couverture des 104 règles du référentiel marocain",
+      "EBIOS RM — matrice de risques et scénarios de menace",
+      "Plans d'action correctifs — suivi et validation des écarts",
+    ],
+    appliedIn: ["DATAPROTECT", "ZeroGap", "Audit SSI"],
   },
   {
-    category: "SOC & Sécurité Défensive",
-    skills: ["Wazuh", "Snort", "Suricata", "TheHive5", "MISP", "Cortex", "Event Correlation"],
+    category: "Pilotage de projet",
+    summary: "Coordonner des équipes et des livrables dans un cadre structuré.",
+    skills: ["Agile / Scrum", "Gestion de backlog", "Analyse des besoins", "Gestion des risques projet", "Documentation"],
+    practice: [
+      "Animation des sprints, priorisation et suivi des livrables",
+      "Analyse des besoins métier et rédaction des spécifications",
+      "Coordination d'équipes frontend, backend et fonctionnelles",
+    ],
+    appliedIn: ["Flairie", "ZeroGap"],
   },
   {
-    category: "Sécurité Offensive",
-    skills: ["Pentesting", "Metasploit", "EternalBlue", "Post-Exploitation", "Vuln. Analysis"],
+    category: "SOC & sécurité défensive",
+    summary: "Détecter, analyser et répondre aux incidents de sécurité.",
+    skills: ["Wazuh", "NetXMS", "Snort", "Suricata", "TheHive5", "MISP", "Cortex", "Réponse à incident"],
+    practice: [
+      "Wazuh — règles de détection et corrélation d'événements",
+      "Snort / Suricata — détection d'intrusions réseau",
+      "TheHive5 + MISP + Cortex — gestion des incidents et partage d'IoC",
+      "Quarantaine automatisée et escalade des incidents",
+    ],
+    appliedIn: ["Neerelab Technology", "Lab Zero Trust"],
   },
   {
-    category: "Forensics & Reverse Engineering",
-    skills: ["Volatility2", "Ghidra", "FTK Imager", "IoC Extraction", "MITRE ATT&CK", "DFIR"],
+    category: "Architecture & infrastructure",
+    summary: "Concevoir des environnements cloisonnés et résilients.",
+    skills: ["Zero Trust", "NIST SP 800-207", "Docker", "AWS", "Linux", "Windows Server", "VMware", "VLAN", "SSL / TLS"],
+    practice: [
+      "Architecture Zero Trust PDP/PEP selon le NIST SP 800-207",
+      "Segmentation réseau et cloisonnement des services",
+      "Conteneurisation et isolation avec Docker",
+      "Administration et durcissement Linux / Windows Server",
+    ],
+    appliedIn: ["Lab Zero Trust", "Neerelab Technology"],
   },
   {
-    category: "DevSecOps & Cloud",
-    skills: ["Firebase", "AWS", "CI/CD", "PostgreSQL", "Docker", "Monitoring Cloud"],
+    category: "Tests d'intrusion",
+    summary: "Éprouver les défenses pour mieux recommander.",
+    skills: ["Pentest", "Metasploit", "Nmap", "Hydra", "ffuf", "Nikto", "CVSS"],
+    practice: [
+      "Tests d'intrusion réseau et applicatifs",
+      "Analyse de vulnérabilités et scoring CVSS",
+      "Rapports de remédiation à destination des équipes techniques",
+    ],
+    appliedIn: ["Lab Zero Trust", "Pentest MS17-010"],
   },
   {
-    category: "Développement",
-    skills: ["Java", "Python", "C", "C#", "Angular CLI", "Spring Boot", "React", "Node.js"],
+    category: "Forensique",
+    summary: "Comprendre une compromission après coup.",
+    skills: ["Volatility2", "Ghidra", "FTK Imager", "Extraction d'IoC", "MITRE ATT&CK"],
+    practice: [
+      "Analyse de mémoire vive avec Volatility2",
+      "Rétro-ingénierie de binaires avec Ghidra",
+      "Cartographie MITRE ATT&CK des techniques observées",
+    ],
+    appliedIn: ["DFIR & analyse de malware"],
   },
   {
-    category: "Systèmes & Réseaux",
-    skills: ["Linux", "Windows Server", "VMware", "OSI/TCP-IP", "VLAN", "SSL/TLS", "OpenLDAP"],
+    category: "Développement sécurisé",
+    summary: "Construire des outils métier fiables, sécurisés dès la conception.",
+    skills: ["React", "Node.js", "PostgreSQL", "Angular", "Spring Boot", "Java", "Python", "JWT / RBAC", "Swagger"],
+    practice: [
+      "Applications web full-stack React / Node.js / PostgreSQL",
+      "Contrôle d'accès RBAC et authentification JWT",
+      "Documentation d'API REST avec Swagger",
+    ],
+    appliedIn: ["ZeroGap", "Univers Plancher"],
   },
 ];
 
-export const experiences: Experience[] = [
+export const education: Education[] = [
   {
-    id: "zerogap",
-    role: "Développeur Full-Stack — Plateforme GRC",
-    project: "ZeroGap Platform",
-    company: "DataProtect",
-    period: "Nov. 2025 — Mai. 2026",
-    current: false,
-    description:
-      "Conception et développement complet de ZeroGap au sein du département GRC de DataProtect (Casablanca). Plateforme web de digitalisation des audits de conformité ISO 27001 et DNSSI avec évaluation automatique de maturité SMSI, tableaux de bord interactifs et workflow de validation des plans d'action. Intégration d'une reformulation automatique des contacts assistée par IA via l'API Groq.",
-    tags: ["React", "Node.js", "PostgreSQL", "Docker", "ISO 27001", "DNSSI", "GRC", "Groq API", "IA Générative"],
+    id: "ismagi",
+    title: "Diplôme d'Ingénieur d'État",
+    specialty: "Cybersécurité & Cloud Computing",
+    school: "ISMAGI — Rabat",
+    period: "2026",
+    status: "Obtenu",
   },
   {
-    id: "zero-trust",
-    role: "Mission Freelance — Zero Trust & Micro-segmentation",
-    project: "Architecture Zero Trust Lab",
-    company: "Mission indépendante (client particulier)",
-    period: "Avr. 2026 — 15 Mai. 2026",
-    current: false,
-    description:
-      "Étude comparative entre une architecture périmétrique classique et une architecture Zero Trust déployée en laboratoire (Docker Compose, 14 services, 6 réseaux isolés). Conception du modèle PDP/PEP avec Nginx, Authelia et lldap (NIST SP 800-207), supervision Wazuh SIEM avec corrélation MITRE ATT&CK, et trois campagnes de pentest démontrant la compromission de l'architecture classique en moins de 2 minutes, contre un blast radius confiné sur l'architecture Zero Trust.",
-    tags: ["Zero Trust", "Docker Compose", "Nginx", "Authelia", "lldap", "Wazuh", "NIST SP 800-207", "Pentest"],
+    id: "compliance-frameworks",
+    title: "Cybersecurity Compliance Framework, Standards & Regulations",
+    specialty: "Formation continue — cadres, normes et réglementations de conformité",
+    school: "Formation en ligne",
+    period: "2026",
+    status: "En cours",
+    progress: 69,
   },
-  {
-    id: "flairie",
-    role: "Project Lead & Développeur Frontend",
-    project: "Flairie — Application Web Multi-Interfaces",
-    company: "Neerelab Technology SARL",
-    period: "Déc. 2025 — En cours",
-    current: true,
-    description:
-      "Project Lead et développeur frontend sur Flairie. Encadrement d'une équipe Agile multidisciplinaire (frontend, backend, fonctionnel), planification et animation des sprints Scrum, participation aux décisions techniques stratégiques (architecture, sécurité applicative, API REST), coordination frontend/backend et supervision proactive de l'avancement.",
-    tags: ["Project Lead", "Frontend", "Agile", "Scrum", "Architecture", "API REST"],
-  },
-  {
-    id: "stage-monitoring",
-    role: "Stage PFA — Monitoring & Protection du Parc",
-    company: "Neerelab Technology SARL",
-    period: "Mai. 2025 — Nov. 2025",
-    current: false,
-    description:
-      "Déploiement et configuration de Wazuh (SIEM/IDS) pour la détection d'incidents et la centralisation des logs. Supervision du parc informatique via NetXMS. Gestion des alertes critiques avec quarantaines automatisées et durcissement réseau via déploiement et configuration du Firewall.",
-    tags: ["Wazuh", "NetXMS", "Firewall", "SIEM", "IDS", "SOC"],
-  },
-  {
-    id: "stage-api",
-    role: "Stage PFA — Plateforme Unifiée API",
-    company: "Univers Plancher",
-    period: "Juin. 2024 — Juil. 2024",
-    current: false,
-    description:
-      "Conception et développement d'une plateforme unifiée pour la documentation, le test et l'administration des APIs. Frontend Angular CLI, backend Spring Boot, module de documentation automatique, espace de test HTTP et module d'administration avec gestion des utilisateurs et rôles.",
-    tags: ["Angular CLI", "Spring Boot", "API REST", "Admin Module", "Swagger"],
-  },
-  {
-    id: "stage-re7",
-    role: "Stage — Application Mobile Re7",
-    company: "ISMAGI",
-    period: "Févr. 2024 — Mai. 2024",
-    current: false,
-    description:
-      "Développement sécurisé d'une application collaborative de recettes culinaires 'Re7' en Java/Android. Gestion sécurisée des utilisateurs et données via Firebase (Authentication, Firestore, règles d'accès) et contrôle des permissions pour garantir confidentialité et intégrité.",
-    tags: ["Android", "Java", "Firebase", "Firestore", "Mobile Security"],
-  },
+];
+
+export const languages: [string, string][] = [
+  ["Français", "B1/B2"],
+  ["Anglais", "Courant"],
+  ["Allemand", "A1/A2/B1"],
 ];
 
 export const contact = {
   email: "joannajoelison.pro@gmail.com",
   linkedin: "https://linkedin.com/in/joanna-joelison",
   github: "https://github.com/Joelijoa",
-  phone: "+212 6 94 82 69 89",
   location: "Rabat, Maroc",
 };

@@ -1,125 +1,127 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { documentMeta } from "@/lib/data";
 
 const SECTIONS = [
-  { id: "hero", label: "Intro" },
-  { id: "projects", label: "Projets" },
-  { id: "skills", label: "Skills" },
-  { id: "experience", label: "Parcours" },
-  { id: "contact", label: "Contact" },
+  { id: "synthese",   num: "1", label: "Synthèse" },
+  { id: "experience", num: "2", label: "Parcours" },
+  { id: "skills",     num: "3", label: "Déclaration d'applicabilité" },
+  { id: "projects",   num: "4", label: "Travaux réalisés" },
+  { id: "education",  num: "5", label: "Formation" },
+  { id: "contact",    num: "6", label: "Contact" },
 ];
 
+/* En-tête courant du rapport : référence, clause en cours de lecture,
+   sommaire déroulant et export PDF (impression navigateur). */
 export default function Nav() {
-  const [active,   setActive]   = useState("hero");
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [jjVisible, setJjVisible] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [tocOpen, setTocOpen] = useState(false);
+  const tocRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 40);
-      setJjVisible(window.scrollY > window.innerHeight * 0.33);
-
-      // Section active = celle dont le top a passé le haut du viewport
-      // ET dont le bas est encore visible (bottom > 0).
-      // On itère dans l'ordre et on garde la dernière correspondance
-      // → la section la plus avancée que l'utilisateur est en train de parcourir.
-      let newActive = SECTIONS[0].id;
+      // Clause active = la dernière dont le titre a passé le tiers haut de l'écran.
+      const threshold = window.innerHeight * 0.35;
+      let current: string | null = null;
       for (const { id } of SECTIONS) {
         const el = document.getElementById(id);
-        if (!el) continue;
-        const { top, bottom } = el.getBoundingClientRect();
-        if (top <= 0 && bottom > 0) newActive = id;
+        if (el && el.getBoundingClientRect().top <= threshold) current = id;
       }
-      setActive(newActive);
+      // En butée de page, la dernière clause (Contact) est forcément celle lue.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4)
+        current = SECTIONS[SECTIONS.length - 1].id;
+      setActive(current);
     };
-
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
+  useEffect(() => {
+    if (!tocOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!tocRef.current?.contains(e.target as Node)) setTocOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setTocOpen(false); };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [tocOpen]);
+
+  const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
+    setTocOpen(false);
   };
 
+  const current = SECTIONS.find((s) => s.id === active);
+
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled ? "bg-black/90 backdrop-blur-sm border-b border-dim" : "bg-transparent"
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-        {/* Logo — hidden at top, fades in as flying J's arrive */}
-        <motion.button
-          data-jj-logo
-          animate={{ opacity: jjVisible ? 1 : 0 }}
-          transition={{ duration: 0.25 }}
-          onClick={() => scrollTo("hero")}
-          className="font-mono text-xs tracking-widest uppercase text-white hover:text-white"
-        >
-          JJ_
-        </motion.button>
-
-        {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-8">
-          {SECTIONS.map(({ id, label }) => (
-            <li key={id}>
-              <button
-                onClick={() => scrollTo(id)}
-                className={`nav-link ${active === id ? "active" : ""}`}
-              >
-                {label}
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {/* Mobile hamburger */}
+    <header className="no-print fixed top-0 inset-x-0 z-40 bg-paper/90 backdrop-blur-sm border-b border-rule">
+      <div className="max-w-[80rem] mx-auto px-4 md:px-8 h-14 flex items-center gap-4 text-sm">
         <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="md:hidden flex flex-col gap-1.5 p-1"
-          aria-label="Menu"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="font-condensed font-semibold text-ink tracking-wide shrink-0"
         >
-          <span
-            className={`block w-5 h-px bg-white transition-all duration-300 ${
-              menuOpen ? "rotate-45 translate-y-2" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-px bg-white transition-all duration-300 ${
-              menuOpen ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`block w-5 h-px bg-white transition-all duration-300 ${
-              menuOpen ? "-rotate-45 -translate-y-2" : ""
-            }`}
-          />
+          {documentMeta.reference}
         </button>
-      </div>
 
-      {/* Mobile menu */}
-      <div
-        className={`md:hidden transition-all duration-300 overflow-hidden ${
-          menuOpen ? "max-h-64 border-b border-dim" : "max-h-0"
-        }`}
-      >
-        <ul className="px-6 py-4 flex flex-col gap-4 bg-black">
-          {SECTIONS.map(({ id, label }) => (
-            <li key={id}>
-              <button
-                onClick={() => scrollTo(id)}
-                className={`nav-link text-sm ${active === id ? "active" : ""}`}
+        <span className="hidden sm:block text-ink-soft truncate min-w-0">
+          {current ? (
+            <>
+              <span className="text-audit font-medium">&sect;{current.num}</span> {current.label}
+            </>
+          ) : (
+            "Page de garde"
+          )}
+        </span>
+
+        <div className="ml-auto flex items-center gap-2 shrink-0">
+          <div ref={tocRef} className="relative">
+            <button
+              onClick={() => setTocOpen((v) => !v)}
+              aria-expanded={tocOpen}
+              aria-controls="toc"
+              className="px-3 py-1.5 border border-rule hover:border-ink text-ink transition-colors"
+            >
+              Sommaire
+            </button>
+            {tocOpen && (
+              <nav
+                id="toc"
+                aria-label="Sommaire"
+                className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-2rem))] bg-sheet border border-rule shadow-[0_12px_32px_-12px_rgba(21,35,60,0.35)] p-4"
               >
-                {label}
-              </button>
-            </li>
-          ))}
-        </ul>
+                <ol className="space-y-1">
+                  {SECTIONS.map(({ id, num, label }) => (
+                    <li key={id}>
+                      <button
+                        onClick={() => go(id)}
+                        className={`w-full flex items-baseline gap-2 py-1.5 text-left hover:text-audit transition-colors ${
+                          id === active ? "text-audit" : "text-ink"
+                        }`}
+                      >
+                        <span className="font-condensed font-semibold w-7 shrink-0">&sect;{num}</span>
+                        <span>{label}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+          </div>
+
+          <button
+            onClick={() => window.print()}
+            className="px-3 py-1.5 bg-ink text-sheet hover:bg-audit transition-colors"
+          >
+            <span className="hidden sm:inline">Exporter en </span>PDF
+          </button>
+        </div>
       </div>
-    </nav>
+    </header>
   );
 }

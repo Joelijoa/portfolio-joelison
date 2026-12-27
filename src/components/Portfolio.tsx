@@ -1,58 +1,29 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import BinaryRain from "@/components/BinaryRain";
-import CVViewer from "@/components/CVViewer";
-import FloatingTerminal from "@/components/FloatingTerminal";
 import Nav from "@/components/ui/Nav";
 import Hero from "@/components/sections/Hero";
-import Projects from "@/components/sections/Projects";
-import Skills from "@/components/sections/Skills";
 import Experience from "@/components/sections/Experience";
+import Skills from "@/components/sections/Skills";
+import Projects from "@/components/sections/Projects";
+import Education from "@/components/sections/Education";
 import Contact from "@/components/sections/Contact";
 
-export default function Portfolio({
-  onExit,
-  visible = true,
-}: {
-  onExit?: () => void;
-  visible?: boolean;
-}) {
-  const [cvOpen, setCvOpen] = useState(false);
-
+export default function Portfolio() {
   return (
     <SmoothScrollProvider>
-      <motion.div
-        initial={false}
-        animate={{ opacity: visible ? 1 : 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="min-h-screen bg-black"
-      >
-        <BinaryRain dim />
-
-        {/* CV Viewer â€” accessible from terminal AND contact section */}
-        <CVViewer open={cvOpen} onClose={() => setCvOpen(false)} />
-
-        {/* Floating terminal â€” ` to open */}
-        <FloatingTerminal
-          onOpenCV={() => setCvOpen(true)}
-          onExit={onExit}
-        />
-
-        <Nav />
-        <main>
+      <Nav />
+      {/* Le rapport : une feuille posée sur le fond gris-bleu */}
+      <div className="px-2 sm:px-4 md:px-8 pt-16 pb-10 md:pb-16">
+        <main className="print-sheet max-w-[80rem] mx-auto bg-sheet border border-rule shadow-[0_24px_60px_-30px_rgba(21,35,60,0.35)] px-5 sm:px-8 md:px-12 xl:px-16">
           <Hero />
-          <Projects />
-          <Skills />
           <Experience />
-          <Contact
-            onOpenCV={() => setCvOpen(true)}
-            onExit={onExit}
-          />
+          <Skills />
+          <Projects />
+          <Education />
+          <Contact />
         </main>
-      </motion.div>
+      </div>
     </SmoothScrollProvider>
   );
 }
