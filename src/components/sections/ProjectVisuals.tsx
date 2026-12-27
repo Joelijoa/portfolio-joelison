@@ -16,7 +16,8 @@ function seeded(seed: number) {
   };
 }
 
-/* Annexe A de l'ISO 27001:2022 : 93 mesures en 4 thèmes. */
+/* Annexe A de l'ISO 27001:2022 : 93 mesures en 4 thèmes.
+   Le cadre (viewBox) est calculé au plus juste autour du contenu pour qu'il soit centré et occupe l'espace. */
 function AuditVisual() {
   const themes = [
     { label: "Organisationnelles", count: 37 },
@@ -25,39 +26,51 @@ function AuditVisual() {
     { label: "Technologiques", count: 34 },
   ];
   const rnd = seeded(7);
-  const size = 11, gap = 3, perRow = 12;
+  const size = 16, gap = 4, rows = 6, spacing = 30;
+  const step = size + gap;
+
   let x0 = 0;
+  const layout = themes.map((t) => {
+    const cols = Math.ceil(t.count / rows);
+    const block = { ...t, cols, x: x0 };
+    x0 += cols * step - gap + spacing;
+    return block;
+  });
+  const width = x0 - spacing;
+  const gridH = rows * step - gap;
+  const height = gridH + 46;
+
   return (
-    <svg viewBox="0 0 640 150" className="w-full h-full" role="img" aria-label="Les 93 mesures de l'annexe A de l'ISO 27001, réparties en 4 thèmes">
-      {themes.map((t) => {
-        const cols = Math.min(perRow, Math.ceil(t.count / 4));
-        const group = (
-          <g key={t.label} transform={`translate(${x0} 10)`}>
-            {Array.from({ length: t.count }).map((_, k) => {
-              const r = rnd();
-              const fill = r > 0.86 ? MODERATE : r > 0.08 ? LOW : CRITICAL;
-              return (
-                <rect
-                  key={k}
-                  className="pv-cell"
-                  style={{ transitionDelay: `${k * 9}ms` }}
-                  x={(k % cols) * (size + gap)}
-                  y={Math.floor(k / cols) * (size + gap)}
-                  width={size}
-                  height={size}
-                  rx={2}
-                  fill={fill}
-                  opacity={0.85}
-                />
-              );
-            })}
-            <text x={0} y={125} fontSize={12} fill={INK} opacity={0.6}>{t.label}</text>
-            <text x={0} y={141} fontSize={12} fill={INK} fontWeight={600}>{t.count}</text>
-          </g>
-        );
-        x0 += cols * (size + gap) + 34;
-        return group;
-      })}
+    <svg
+      viewBox={`-6 -6 ${width + 12} ${height + 12}`}
+      className="w-full h-full"
+      role="img"
+      aria-label="Les 93 mesures de l'annexe A de l'ISO 27001, réparties en 4 thèmes"
+    >
+      {layout.map((t) => (
+        <g key={t.label} transform={`translate(${t.x} 0)`}>
+          {Array.from({ length: t.count }).map((_, k) => {
+            const r = rnd();
+            const fill = r > 0.86 ? MODERATE : r > 0.08 ? LOW : CRITICAL;
+            return (
+              <rect
+                key={k}
+                className="pv-cell"
+                style={{ transitionDelay: `${k * 9}ms` }}
+                x={Math.floor(k / rows) * step}
+                y={(k % rows) * step}
+                width={size}
+                height={size}
+                rx={3}
+                fill={fill}
+                opacity={0.85}
+              />
+            );
+          })}
+          <text x={0} y={gridH + 22} fontSize={13} fill={INK} opacity={0.6}>{t.label}</text>
+          <text x={0} y={gridH + 40} fontSize={14} fill={INK} fontWeight={700}>{t.count}</text>
+        </g>
+      ))}
     </svg>
   );
 }
