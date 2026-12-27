@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Drawer, { drawerItem } from "@/components/ui/Drawer";
+import Waves from "@/components/ui/Waves";
 import { contact } from "@/lib/data";
 import { onOpenContact } from "@/lib/focus";
 
@@ -69,11 +71,8 @@ function ContactForm() {
 
   return (
     <>
-      <h2 className="display text-4xl md:text-5xl">Parlons-en.</h2>
-      <p className="mt-3 text-muted">Trois étapes, et votre messagerie s&apos;ouvre avec une demande déjà rédigée.</p>
-
       {/* Ligne de progression */}
-      <div className="mt-8 flex items-center gap-4">
+      <motion.div variants={drawerItem} className="mt-8 flex items-center gap-4">
         <div className="relative h-1 flex-1 rounded-full bg-line overflow-hidden">
           <motion.div
             className="absolute inset-y-0 left-0 rounded-full bg-accent"
@@ -82,9 +81,9 @@ function ContactForm() {
           />
         </div>
         <span className="text-sm text-muted tabular whitespace-nowrap">{completed}/{steps.length} étapes</span>
-      </div>
+      </motion.div>
 
-      <form onSubmit={send} className="mt-8">
+      <motion.form variants={drawerItem} onSubmit={send} className="mt-8">
         <fieldset>
           <Step n="01" title="Votre besoin" done={steps[0]} />
           <div className="mt-3 grid sm:grid-cols-2 gap-2">
@@ -141,16 +140,16 @@ function ContactForm() {
             <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-      </form>
+      </motion.form>
 
       {/* Coordonnées directes */}
-      <div className="mt-10 border-t border-line pt-6 space-y-4">
+      <motion.div variants={drawerItem} className="mt-10 rounded-2xl bg-surface p-5 space-y-4">
         <div className="flex items-baseline justify-between gap-4">
           <div>
             <p className="text-sm text-muted">Email</p>
             <p className="font-semibold [overflow-wrap:anywhere]">{contact.email}</p>
           </div>
-          <button onClick={copyEmail} className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold hover:border-ink transition-colors">
+          <button onClick={copyEmail} className="shrink-0 rounded-full bg-paper border border-line px-3.5 py-1.5 text-sm font-semibold hover:border-ink transition-colors">
             {copied ? "Copiée" : "Copier"}
           </button>
         </div>
@@ -168,7 +167,7 @@ function ContactForm() {
             <span className="font-semibold">{contact.location}</span>
           </div>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 }
@@ -184,47 +183,22 @@ export default function ContactPanel() {
     if (window.location.hash === "#contact") setOpen(true);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    window.dispatchEvent(new Event("lenis:stop"));
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.dispatchEvent(new Event("lenis:start"));
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const header = (
+    <motion.div variants={drawerItem} className="relative overflow-hidden bg-accent text-paper px-6 md:px-9 pt-20 pb-10">
+      <Waves color="#FFFFFF" opacity={0.14} />
+      <h2 className="relative display text-5xl md:text-6xl">Parlons-en.</h2>
+      <p className="relative mt-4 text-paper/85 max-w-sm">
+        Trois étapes, et votre messagerie s&apos;ouvre avec une demande déjà rédigée.
+      </p>
+    </motion.div>
+  );
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-          <motion.aside
-            role="dialog"
-            aria-modal="true"
-            aria-label="Me contacter"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "tween", duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-            className="absolute right-0 top-0 h-full w-full max-w-[38rem] bg-paper text-ink shadow-[-30px_0_60px_-30px_rgba(14,23,38,0.35)] flex flex-col"
-          >
-            <div className="flex items-center justify-between px-6 md:px-8 h-16 border-b border-line shrink-0">
-              <p className="text-sm text-muted">Contact</p>
-              <button
-                onClick={() => setOpen(false)}
-                className="text-sm font-semibold rounded-full border border-line px-3.5 py-1.5 hover:border-ink"
-                autoFocus
-              >
-                Fermer
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto overscroll-contain px-6 md:px-8 py-8" data-lenis-prevent>
-              <ContactForm />
-            </div>
-          </motion.aside>
-        </motion.div>
+        <Drawer label="Me contacter" onClose={() => setOpen(false)} header={header}>
+          <ContactForm />
+        </Drawer>
       )}
     </AnimatePresence>
   );
