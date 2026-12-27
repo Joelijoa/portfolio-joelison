@@ -14,7 +14,7 @@ const N = MISSIONS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /* La colonne gauche d'une face fait ~26rem utiles ; une capitale grasse occupe ~0,7 em. */
-const phaseSize = (word: string) => `${Math.min(4.5, 25 / (word.length * 0.72)).toFixed(2)}rem`;
+const phaseSize = (word: string) => `${Math.min(3.5, 25 / (word.length * 0.72)).toFixed(2)}rem`;
 
 /* Couleur de face par mission, comme les couleurs d'un cube : on commence par le bordeaux. */
 const FACE: { bg: string; text: string; muted: string; chip: string }[] = [
@@ -40,10 +40,10 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
         {mission.current && (
           <p className="mt-4 self-start rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">En poste</p>
         )}
-        <span aria-hidden className="mt-auto display text-[7rem] leading-none opacity-15 tabular">{pad(index + 1)}</span>
+        <span aria-hidden className="mt-auto display text-[5rem] leading-none opacity-15 tabular">{pad(index + 1)}</span>
       </div>
       <div className="flex flex-col">
-        <h3 className="display text-[clamp(1.6rem,2.4vw,2.3rem)]">{mission.role}</h3>
+        <h3 className="display text-[clamp(1.25rem,1.7vw,1.65rem)]">{mission.role}</h3>
         <p className="mt-4 leading-snug text-paper/90">{mission.summary}</p>
         <ul className="mt-5 space-y-2">
           {mission.details.slice(0, 3).map((d, k) => (
@@ -184,7 +184,7 @@ export default function Experience() {
   const title = (
     <div>
       <Kicker>Parcours</Kicker>
-      <h2 className="mt-4 display text-[clamp(2.5rem,5vw,4.5rem)]">Du code à la conformité.</h2>
+      <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Du code à la conformité.</h2>
     </div>
   );
 
@@ -233,7 +233,7 @@ export default function Experience() {
             return (
               <article key={m.id} id={`mission-${m.id}`} className={`rounded-[1.75rem] ${f.bg} ${f.text} p-7`}>
                 <p className={`text-sm font-semibold tabular ${f.muted}`}>{pad(i + 1)} / {pad(N)}, {m.period}</p>
-                <p className="mt-3 display text-5xl">{m.phase}</p>
+                <p className="mt-3 display text-4xl">{m.phase}</p>
                 <h3 className="mt-4 display text-2xl">{m.role}</h3>
                 <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
                 <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>

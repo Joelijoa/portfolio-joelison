@@ -55,7 +55,7 @@ function ProjectDrawer({ project, onClose }: { project: Project; onClose: () => 
           <div className="rounded-2xl bg-surface p-5 h-48">
             <ProjectVisual id={project.id} />
           </div>
-          <h3 className="mt-8 display text-4xl md:text-5xl">{project.title}</h3>
+          <h3 className="mt-8 display text-3xl md:text-4xl">{project.title}</h3>
           <p className="mt-3 text-muted">
             {project.subtitle}
             {project.company && <>, {project.company}</>}
@@ -90,7 +90,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
         <ProjectVisual id={project.id} />
       </div>
       <div className="mt-5 flex items-baseline justify-between gap-4">
-        <h3 className="display text-3xl md:text-4xl">{project.short}</h3>
+        <h3 className="display text-2xl md:text-3xl">{project.short}</h3>
         <p className="text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap tabular">
           {CATEGORY_LABEL[project.category]} {yearOf(project)}
         </p>
@@ -106,7 +106,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
 function MoreCard() {
   return (
     <div className="rounded-[1.75rem] bg-accent text-paper p-7 h-60 md:h-72 flex flex-col justify-between">
-      <p className="display text-3xl md:text-4xl">Un projet de sécurité en tête&nbsp;?</p>
+      <p className="display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
       <div>
         <Pill href="#contact" variant="light">Parlons-en</Pill>
       </div>
@@ -147,7 +147,7 @@ export default function Projects() {
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
         <Kicker>Projets</Kicker>
-        <h2 className="mt-4 display text-[clamp(2.5rem,5.6vw,5rem)]">Sur le terrain.</h2>
+        <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Sur le terrain.</h2>
       </div>
       <p className="text-muted max-w-xs md:text-right">Audits, analyses et mises en œuvre techniques. Ouvrez un dossier pour la démarche complète.</p>
     </div>

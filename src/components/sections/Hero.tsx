@@ -72,7 +72,7 @@ export default function Hero() {
         </div>
 
         {/* Accroche : le dernier mot change toutes les deux secondes */}
-        <h1 className="mt-10 display text-[clamp(3.2rem,9.5vw,8.75rem)]">
+        <h1 className="mt-10 display text-[clamp(2.4rem,5.4vw,4.75rem)]">
           <span className="block">Votre système</span>
           <span className="block">d&apos;information,</span>
           <span className="sr-only">conforme, protégé, auditable et maîtrisé.</span>

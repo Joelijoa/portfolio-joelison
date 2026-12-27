@@ -25,7 +25,7 @@ function Seal({ item }: { item: EducationItem }) {
       </svg>
       <div className="absolute inset-[22%] rounded-full bg-accent grid place-items-center text-center text-paper">
         <div>
-          <p className="display text-4xl md:text-5xl leading-none">{item.period}</p>
+          <p className="display text-3xl md:text-4xl leading-none">{item.period}</p>
           <p className="mt-1 text-[0.65rem] md:text-xs font-semibold uppercase tracking-wide text-paper/80">Diplômée</p>
         </div>
       </div>
@@ -54,7 +54,7 @@ function CourseCard({ item }: { item: EducationItem }) {
   return (
     <div ref={ref} className="rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
       <p className="self-start rounded-full bg-moderate/15 text-[#8A5A00] px-3 py-1 text-sm font-semibold">En cours</p>
-      <p className="mt-8 display text-[clamp(4rem,8vw,6.5rem)] leading-none tabular">
+      <p className="mt-8 display text-[clamp(3rem,5.5vw,4.5rem)] leading-none tabular">
         {value}<span className="text-moderate">%</span>
       </p>
       <div
@@ -72,7 +72,7 @@ function CourseCard({ item }: { item: EducationItem }) {
           transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }}
         />
       </div>
-      <h3 className="mt-8 display text-3xl md:text-4xl">{item.title}</h3>
+      <h3 className="mt-8 display text-2xl md:text-3xl">{item.title}</h3>
       <p className="mt-3 text-ink/80">{item.specialty}</p>
       <p className="mt-auto pt-6 text-sm text-muted">{item.school}, {item.period}</p>
     </div>
@@ -86,7 +86,7 @@ export default function Education() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <Kicker>Formation</Kicker>
-            <h2 className="mt-4 display text-[clamp(2.5rem,5.6vw,5rem)]">Les bases<br />et la suite.</h2>
+            <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Les bases<br />et la suite.</h2>
           </div>
           <p className="text-muted max-w-xs md:text-right">
             Un diplôme d&apos;ingénieure en cybersécurité, et une formation continue pour aller plus loin en conformité.
@@ -103,7 +103,7 @@ export default function Education() {
               <Seal item={degree} />
               <div>
                 <p className="text-sm font-semibold text-paper/60">Obtenu en {degree.period}</p>
-                <h3 className="mt-2 display text-4xl md:text-5xl">{degree.title}</h3>
+                <h3 className="mt-2 display text-3xl md:text-4xl">{degree.title}</h3>
               </div>
             </div>
             <dl className="relative mt-12 grid sm:grid-cols-2 gap-6 border-t border-paper/15 pt-8">
@@ -129,7 +129,7 @@ export default function Education() {
               key={lang}
               className={`rounded-[2rem] p-7 flex items-end justify-between gap-4 ${i === 0 ? "bg-accent text-paper" : "bg-paper"}`}
             >
-              <p className="display text-4xl">{lang}</p>
+              <p className="display text-3xl">{lang}</p>
               <p className={`text-sm font-semibold ${i === 0 ? "text-paper/80" : "text-muted"}`}>{lvl}</p>
             </div>
           ))}

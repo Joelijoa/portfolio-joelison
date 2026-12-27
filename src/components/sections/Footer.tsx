@@ -9,7 +9,7 @@ import Pill from "@/components/ui/Pill";
 /* Pastilles autocollantes posées sur le grand prénom. */
 const STICKERS = [
   { text: "ISO 27001", pos: "left-[1%] bottom-[4%]",  rot: -14, tone: "bg-accent text-paper" },
-  { text: "DNSSI",     pos: "left-[40%] -top-[10%]",  rot: 8,   tone: "bg-paper text-ink" },
+  { text: "DNSSI",     pos: "left-[60%] -top-[38%]",  rot: 8,   tone: "bg-paper text-ink" },
   { text: "Casablanca", pos: "right-[1%] bottom-[0%]", rot: 12,  tone: "bg-accent text-paper" },
 ];
 
@@ -52,7 +52,7 @@ export default function Footer() {
         {/* Rangée d'informations */}
         <div className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12 pb-16 border-b border-paper/15">
           <div>
-            <p className="display text-4xl md:text-5xl">Un besoin en sécurité&nbsp;?</p>
+            <p className="display text-3xl md:text-4xl">Un besoin en sécurité&nbsp;?</p>
             <p className="mt-4 text-paper/70 max-w-sm">
               Audit, conformité ISO 27001 et DNSSI, analyse de risques : je réponds à chaque message.
             </p>
@@ -85,7 +85,7 @@ export default function Footer() {
           <motion.p
             aria-hidden
             style={{ y: nameY }}
-            className="display text-center text-paper text-[clamp(4.5rem,19vw,16rem)] leading-[0.78] select-none"
+            className="display text-center text-paper text-[clamp(3.5rem,13vw,11rem)] leading-[0.78] select-none"
           >
             Joanna
           </motion.p>

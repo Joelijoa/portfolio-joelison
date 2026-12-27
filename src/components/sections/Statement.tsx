@@ -16,7 +16,7 @@ export default function Statement() {
       <Container className="py-24 md:py-36">
         <Kicker tone="accent">Ce que je fais</Kicker>
 
-        <h2 className="mt-8 display text-[clamp(2.4rem,6vw,5.5rem)]">
+        <h2 className="mt-8 display text-[clamp(2rem,4vw,3.5rem)]">
           {LINES.map((l, i) => (
             <motion.span
               key={l}
