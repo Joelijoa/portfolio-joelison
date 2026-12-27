@@ -18,8 +18,8 @@ function Seal({ item }: { item: EducationItem }) {
         <defs>
           <path id="seal-ring" d="M 100 100 m -82 0 a 82 82 0 1 1 164 0 a 82 82 0 1 1 -164 0" />
         </defs>
-        <circle cx={100} cy={100} r={98} fill="none" stroke="rgba(255,255,255,0.35)" />
-        <text fontSize={11.5} fontWeight={700} letterSpacing={1.4} fill="#FFFFFF">
+        <circle cx={100} cy={100} r={98} fill="none" stroke="rgba(14,23,38,0.25)" />
+        <text fontSize={11.5} fontWeight={700} letterSpacing={1.4} fill="#0E1726">
           <textPath href="#seal-ring" textLength={510} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
         </text>
       </svg>
@@ -53,17 +53,17 @@ function SecurityStrip() {
   return (
     <div aria-hidden className="pointer-events-none absolute right-8 md:right-12 top-0 bottom-0 w-9 overflow-hidden">
       {/* Reflets irisés de la bande */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.10),rgba(158,31,69,0.30),rgba(255,255,255,0.14),rgba(158,31,69,0.22),rgba(255,255,255,0.10))]" />
-      <div className="absolute inset-y-0 left-0 w-px bg-paper/25" />
-      <div className="absolute inset-y-0 right-0 w-px bg-paper/25" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(158,31,69,0.05),rgba(158,31,69,0.16),rgba(216,154,30,0.12),rgba(158,31,69,0.14),rgba(158,31,69,0.05))]" />
+      <div className="absolute inset-y-0 left-0 w-px bg-accent/25" />
+      <div className="absolute inset-y-0 right-0 w-px bg-accent/25" />
       {/* Micro-texte vertical */}
       <p className="absolute inset-0 flex items-center justify-center">
-        <span className="whitespace-nowrap text-[0.55rem] font-bold tracking-[0.3em] text-paper/45 [writing-mode:vertical-rl]">
+        <span className="whitespace-nowrap text-[0.55rem] font-bold tracking-[0.3em] text-accent/55 [writing-mode:vertical-rl]">
           {micro.repeat(6)}
         </span>
       </p>
       {/* Reflet lumineux qui balaie la bande */}
-      <span className="security-sheen absolute left-0 right-0 h-40 bg-[linear-gradient(180deg,transparent,rgba(255,255,255,0.55),transparent)]" />
+      <span className="security-sheen absolute left-0 right-0 h-40 bg-[linear-gradient(180deg,transparent,rgba(255,255,255,0.9),transparent)]" />
     </div>
   );
 }
@@ -94,14 +94,14 @@ function LanguageItem({ name, level, index, active }: { name: string; level: str
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">{name}</p>
-        <p className="text-sm text-muted">{level}</p>
+        <p className="text-sm text-paper/70">{level}</p>
       </div>
       <div className="relative mt-2.5 flex gap-1">
         {CEFR.map((c, i) => (
-          <span key={c} className="relative h-1.5 flex-1 rounded-full bg-line overflow-visible">
+          <span key={c} className="relative h-1.5 flex-1 rounded-full bg-paper/20 overflow-visible">
             {i <= reached && (
               <motion.span
-                className={`absolute inset-0 rounded-full origin-left ${hover && i === reached ? "bg-accent" : "bg-ink"}`}
+                className={`absolute inset-0 rounded-full origin-left ${hover && i === reached ? "bg-moderate" : "bg-paper"}`}
                 initial={reduce ? false : { scaleX: 0 }}
                 animate={active ? { scaleX: 1 } : undefined}
                 transition={{ delay: base + 0.3 + i * 0.09, duration: 0.25, ease: "easeOut" }}
@@ -110,7 +110,7 @@ function LanguageItem({ name, level, index, active }: { name: string; level: str
             {/* Niveau atteint, affiché au survol */}
             {i === reached && (
               <span
-                className={`absolute -top-6 left-1/2 -translate-x-1/2 rounded-md bg-accent text-paper px-1.5 py-0.5 text-[0.65rem] font-bold tabular transition-all duration-200 ${
+                className={`absolute -top-6 left-1/2 -translate-x-1/2 rounded-md bg-paper text-accent px-1.5 py-0.5 text-[0.65rem] font-bold tabular transition-all duration-200 ${
                   hover ? "opacity-100 -translate-y-0.5" : "opacity-0 translate-y-1"
                 }`}
               >
@@ -129,9 +129,9 @@ function LanguagesStrip() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   return (
-    <div ref={ref} className="mt-6 rounded-[1.5rem] bg-paper px-6 md:px-8 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0 shadow-[0_20px_40px_-35px_rgba(14,23,38,0.4)]">
-      <p className="sm:pr-8 sm:mr-2 sm:border-r border-line text-sm font-semibold text-muted shrink-0">Langues</p>
-      <div className="flex flex-col sm:flex-row flex-1 sm:divide-x divide-line">
+    <div ref={ref} className="mt-6 rounded-[1.5rem] border border-paper/20 bg-paper/[0.07] backdrop-blur-sm px-6 md:px-8 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0">
+      <p className="sm:pr-8 sm:mr-2 sm:border-r border-paper/20 text-sm font-semibold text-paper/70 shrink-0">Langues</p>
+      <div className="flex flex-col sm:flex-row flex-1 sm:divide-x divide-paper/20">
         {languages.map(([name, level], i) => (
           <LanguageItem key={name} name={name} level={level} index={i} active={inView} />
         ))}
@@ -146,12 +146,10 @@ function CourseCard({ item }: { item: EducationItem }) {
   const value  = useCountUp(item.progress ?? 0, inView);
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
-      {/* Halo ambre discret, couleur de la formation en cours */}
-      <span aria-hidden className="absolute -right-24 -top-24 w-64 h-64 rounded-full bg-moderate/20 blur-3xl" />
-      <p className="self-start rounded-full bg-moderate/15 text-[#8A5A00] px-3 py-1 text-sm font-semibold">En cours</p>
+    <div ref={ref} className="relative overflow-hidden rounded-[2rem] border border-paper/20 bg-paper/[0.07] backdrop-blur-sm p-8 md:p-10 flex flex-col h-full">
+      <p className="self-start rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">En cours</p>
       <p className="mt-8 display text-[clamp(3rem,5.5vw,4.5rem)] leading-none tabular">
-        {value}<span className="text-moderate">%</span>
+        {value}<span className="text-paper/55">%</span>
       </p>
       {/* Barre en 10 segments qui se remplissent l'un après l'autre */}
       <div
@@ -165,9 +163,9 @@ function CourseCard({ item }: { item: EducationItem }) {
         {Array.from({ length: 10 }).map((_, k) => {
           const fill = Math.max(0, Math.min(1, ((item.progress ?? 0) - k * 10) / 10));
           return (
-            <span key={k} className="h-3 flex-1 rounded-full bg-line overflow-hidden">
+            <span key={k} className="h-3 flex-1 rounded-full bg-paper/20 overflow-hidden">
               <motion.span
-                className="block h-full rounded-full bg-moderate"
+                className="block h-full rounded-full bg-paper"
                 initial={{ width: 0 }}
                 animate={{ width: inView ? `${fill * 100}%` : 0 }}
                 transition={{ delay: k * 0.08, duration: 0.35, ease: "easeOut" }}
@@ -179,52 +177,54 @@ function CourseCard({ item }: { item: EducationItem }) {
 
       {/* Mini-frise : où j'en suis */}
       <ol className="relative mt-5 grid grid-cols-3 text-xs font-semibold">
-        <li className="text-ink">Démarrée</li>
-        <li className="text-center text-[#8A5A00]">En cours, {item.progress} %</li>
-        <li className="text-right text-muted">Certificat</li>
+        <li className="text-paper">Démarrée</li>
+        <li className="text-center text-paper">En cours, {item.progress} %</li>
+        <li className="text-right text-paper/55">Certificat</li>
       </ol>
       <h3 className="relative mt-8 display text-2xl md:text-3xl">{item.title}</h3>
-      <p className="mt-3 text-ink/80">{item.specialty}</p>
-      <p className="mt-auto pt-6 text-sm text-muted">{item.school}, {item.period}</p>
+      <p className="mt-3 text-paper/80">{item.specialty}</p>
+      <p className="mt-auto pt-6 text-sm text-paper/60">{item.school}, {item.period}</p>
     </div>
   );
 }
 
 export default function Education() {
   return (
-    <Block id="education" tone="surface" prev="paper">
+    <Block id="education" tone="accent" prev="paper">
       <Container className="py-24 md:py-32">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <Kicker>Formation</Kicker>
+            <Kicker tone="accent">Formation</Kicker>
             <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Les bases<br />et la suite.</h2>
           </div>
-          <p className="text-muted max-w-xs md:text-right">
+          <p className="text-paper/80 max-w-xs md:text-right">
             Un diplôme d&apos;ingénieure en cybersécurité, et une formation continue pour aller plus loin en conformité.
           </p>
         </div>
 
         <div className="mt-16 grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
-          {/* Diplôme : grand panneau sombre */}
-          <article className="relative rounded-[2rem] bg-ink text-paper p-8 md:p-12 overflow-hidden flex flex-col">
+          {/* Diplôme : certificat blanc, double filet d'encadrement */}
+          <article className="relative rounded-[2rem] bg-paper text-ink p-8 md:p-12 overflow-hidden flex flex-col shadow-[0_40px_80px_-40px_rgba(14,23,38,0.55)]">
+            <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.5rem] border border-ink/15" />
+            <span aria-hidden className="pointer-events-none absolute inset-[1.125rem] rounded-[1.25rem] border border-accent/20" />
             <SecurityStrip />
-            <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-paper/[0.06] select-none">
+            <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-ink/[0.04] select-none">
               ISMAGI
             </span>
             <div className="relative flex flex-col sm:flex-row sm:items-center gap-8 md:gap-10">
               <Seal item={degree} />
               <div>
-                <p className="text-sm font-semibold text-paper/60">Obtenu en {degree.period}</p>
+                <p className="text-sm font-semibold text-accent">Obtenu en {degree.period}</p>
                 <h3 className="mt-2 display text-3xl md:text-4xl">{degree.title}</h3>
               </div>
             </div>
-            <dl className="relative mt-12 grid sm:grid-cols-2 gap-6 border-t border-paper/15 pt-8">
+            <dl className="relative mt-12 grid sm:grid-cols-2 gap-6 border-t border-line pt-8">
               <div>
-                <dt className="text-sm text-paper/60">Spécialité</dt>
+                <dt className="text-sm text-muted">Spécialité</dt>
                 <dd className="mt-1 text-xl font-semibold">{degree.specialty}</dd>
               </div>
               <div>
-                <dt className="text-sm text-paper/60">École</dt>
+                <dt className="text-sm text-muted">École</dt>
                 <dd className="mt-1 text-xl font-semibold">{degree.school}</dd>
               </div>
             </dl>

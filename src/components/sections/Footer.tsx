@@ -47,7 +47,7 @@ export default function Footer() {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <Block tone="ink" prev="surface">
+    <Block tone="ink" prev="accent">
       <footer ref={ref} className="max-w-7xl mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-10 overflow-hidden">
         {/* Rangée d'informations */}
         <div className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12 pb-16 border-b border-paper/15">
