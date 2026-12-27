@@ -55,6 +55,8 @@ export interface Education {
 
 export interface Pillar {
   id: string;
+  /** Le problème de départ, côté organisation */
+  risk: string;
   /** Besoin de l'organisation, formulé sans jargon */
   need: string;
   /** Ce que j'ai concrètement fait pour y répondre */
@@ -65,11 +67,11 @@ export interface Pillar {
 
 /* Hero : ce que j'apporte à une organisation, chaque point justifié par une mission réelle. */
 export const pillars: Pillar[] = [
-  { id: "risques",    need: "Savoir où sont vos risques",            proof: "Analyse de risques EBIOS RM, cartographie des menaces et plan de traitement.",              target: "audit-ssi-iso27001" },
-  { id: "conformite", need: "Être conforme à l'ISO 27001 et à la DNSSI", proof: "Audits de conformité et plateforme ZeroGap couvrant 114 contrôles ISO 27001 et 104 règles DNSSI.", target: "zerogap" },
-  { id: "detection",  need: "Détecter les incidents à temps",        proof: "Déploiement d'un SIEM Wazuh, règles de détection et mise en quarantaine automatique.",     target: "soc-blue-team" },
-  { id: "acces",      need: "Protéger les accès au système d'information", proof: "Architecture Zero Trust : impact d'une intrusion confiné à un seul service.",            target: "zero-trust" },
-  { id: "pilotage",   need: "Piloter les projets de sécurité",       proof: "Coordination d'une équipe Agile, suivi des risques et des livrables.",                       target: "flairie" },
+  { id: "risques", risk: "Des risques que personne ne voit", need: "Savoir où sont vos risques",            proof: "Analyse de risques EBIOS RM, cartographie des menaces et plan de traitement.",              target: "audit-ssi-iso27001" },
+  { id: "conformite", risk: "Des écarts aux normes ISO 27001 et DNSSI", need: "Être conforme à l'ISO 27001 et à la DNSSI", proof: "Audits de conformité et plateforme ZeroGap couvrant 114 contrôles ISO 27001 et 104 règles DNSSI.", target: "zerogap" },
+  { id: "detection", risk: "Des incidents détectés trop tard", need: "Détecter les incidents à temps",        proof: "Déploiement d'un SIEM Wazuh, règles de détection et mise en quarantaine automatique.",     target: "soc-blue-team" },
+  { id: "acces", risk: "Des accès trop ouverts", need: "Protéger les accès au système d'information", proof: "Architecture Zero Trust : impact d'une intrusion confiné à un seul service.",            target: "zero-trust" },
+  { id: "pilotage", risk: "Des projets sécurité qui dérivent", need: "Piloter les projets de sécurité",       proof: "Coordination d'une équipe Agile, suivi des risques et des livrables.",                       target: "flairie" },
 ];
 
 export const profile = {

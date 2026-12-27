@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { experiences, pillars } from "@/lib/data";
 import type { Pillar } from "@/lib/data";
 import { focusItem } from "@/lib/focus";
@@ -11,7 +11,8 @@ import Pill from "@/components/ui/Pill";
 const HEADLINE = "Je rends vos risques visibles, puis je les traite.";
 const WORDS = HEADLINE.split(" ");
 const EXPERIENCE_IDS = new Set(experiences.map((e) => e.id));
-const STEP_MS = 450;
+const N = pillars.length;
+const SCAN: [number, number] = [0.12, 0.82]; // portion du défilement épinglé où la ligne de scan balaie les tuiles
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /* Un mot de l'accroche : pâle au départ, il devient plein à mesure qu'on fait défiler. */
@@ -25,110 +26,150 @@ function Word({ word, index, progress }: { word: string; index: number; progress
   );
 }
 
-/* Tuile de valeur : passe de « À traiter » à « Maîtrisé », révèle sa preuve au survol ou au toucher. */
-function PillarTile({ pillar, index, done }: { pillar: Pillar; index: number; done: boolean }) {
-  const [open, setOpen] = useState(false);
+/* Tuile à deux faces : recto = le risque, verso = ce que j'apporte. Elle se retourne en 3D. */
+function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index: number; flipped: boolean; onToggle?: () => void }) {
   return (
-    <div
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      className={`relative rounded-[1.5rem] p-6 flex flex-col min-h-[15rem] text-left transition-colors duration-500 ${
-        done ? "bg-paper text-ink" : "bg-paper/[0.08] text-paper border border-paper/20"
-      }`}
-    >
-      <div className="flex items-center justify-between text-sm font-semibold">
-        <span className={`tabular ${done ? "text-muted" : "text-paper/60"}`}>{pad(index + 1)}</span>
-        <span className={`flex items-center gap-1.5 ${done ? "text-accent" : "text-paper/70"}`}>
-          <span className={`w-2 h-2 rounded-full ${done ? "bg-accent" : "border border-paper/60"}`} />
-          {done ? "Maîtrisé" : "À traiter"}
-        </span>
-      </div>
+    <div className="[perspective:1200px] h-[19.5rem]">
+      <div
+        className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+        style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+      >
+        {/* Recto : le risque */}
+        <button
+          type="button"
+          onClick={onToggle}
+          tabIndex={flipped ? -1 : 0}
+          className="absolute inset-0 rounded-[1.5rem] border border-paper/25 bg-paper/[0.06] p-6 flex flex-col text-left [backface-visibility:hidden]"
+        >
+          <div className="flex items-center justify-between text-sm font-semibold text-paper/60">
+            <span className="tabular">Risque {pad(index + 1)}</span>
+            <span className="relative flex w-3 h-3">
+              <span className="absolute inset-0 rounded-full bg-paper/70 animate-ping" />
+              <span className="relative w-3 h-3 rounded-full bg-paper" />
+            </span>
+          </div>
+          <p className="mt-auto display text-xl xl:text-2xl leading-[1.05] text-paper">{pillar.risk}</p>
+        </button>
 
-      <p className="mt-6 display text-lg xl:text-xl leading-[1.08]">{pillar.need}</p>
-
-      <div className="mt-auto pt-5">
-        <AnimatePresence initial={false} mode="wait">
-          {open && done ? (
-            <motion.div
-              key="proof"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <p className="text-sm leading-snug text-ink/80">{pillar.proof}</p>
-              <button
-                onClick={() => focusItem(pillar.target)}
-                className="mt-2 text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-accent"
-              >
-                {EXPERIENCE_IDS.has(pillar.target) ? "Voir la mission" : "Voir le projet"}
-              </button>
-            </motion.div>
-          ) : (
-            <motion.button
-              key="hint"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setOpen(true)}
-              className={`text-sm font-semibold ${done ? "text-muted" : "text-paper/50"}`}
-            >
-              {done ? "Voir la preuve" : "Analyse en cours…"}
-            </motion.button>
-          )}
-        </AnimatePresence>
+        {/* Verso : traité */}
+        <div className="absolute inset-0 rounded-[1.5rem] bg-paper text-ink p-6 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div className="flex items-center justify-between text-sm font-semibold">
+            <span className="text-muted tabular">Traité {pad(index + 1)}</span>
+            <span className="grid place-items-center w-6 h-6 rounded-full bg-accent text-paper">
+              <svg viewBox="0 0 16 16" className="w-3 h-3" aria-hidden>
+                <path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </div>
+          <p className="mt-5 display text-lg xl:text-xl leading-[1.08]">{pillar.need}</p>
+          <p className="mt-3 text-sm leading-snug text-ink/75">{pillar.proof}</p>
+          <button
+            onClick={() => focusItem(pillar.target)}
+            tabIndex={flipped ? 0 : -1}
+            className="mt-auto pt-3 self-start text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-accent"
+          >
+            {EXPERIENCE_IDS.has(pillar.target) ? "Voir la mission" : "Voir le projet"}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-/* Section « Ce que je fais » : une seule colonne, accroche révélée au défilement, puis les cinq tuiles. */
+/* Mobile : la tuile se retourne quand elle apparaît, et d'un toucher ensuite. */
+function MobileFlipTile({ pillar, index }: { pillar: Pillar; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.7 });
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => {
+    if (!inView) return;
+    const t = setTimeout(() => setFlipped(true), 600);
+    return () => clearTimeout(t);
+  }, [inView]);
+  return (
+    <div ref={ref}>
+      <FlipTile pillar={pillar} index={index} flipped={flipped} onToggle={() => setFlipped((v) => !v)} />
+    </div>
+  );
+}
+
 export default function Statement() {
   const reduce = useReducedMotion();
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({ target: headlineRef, offset: ["start 0.9", "end 0.45"] });
+  const { scrollYProgress: headlineProgress } = useScroll({ target: headlineRef, offset: ["start 0.9", "end 0.45"] });
 
-  // Les tuiles passent l'une après l'autre à « Maîtrisé » quand elles apparaissent.
-  const inView = useInView(gridRef, { once: true, amount: 0.4 });
-  const [done, setDone] = useState(0);
-  useEffect(() => {
-    if (reduce) { setDone(pillars.length); return; }
-    if (!inView) return;
-    const timers = pillars.map((_, k) => setTimeout(() => setDone(k + 1), 300 + k * STEP_MS));
-    return () => timers.forEach(clearTimeout);
-  }, [inView, reduce]);
+  // Balayage : la ligne de scan traverse la rangée de tuiles, chaque tuile se retourne à son passage.
+  const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] });
+  const scan = useTransform(scrollYProgress, SCAN, [0, 1], { clamp: true });
+  const scanLeft = useTransform(scan, (v) => `${v * 100}%`);
+  const scanOpacity = useTransform(scrollYProgress, [SCAN[0] - 0.05, SCAN[0], SCAN[1], SCAN[1] + 0.05], [0, 1, 1, 0]);
+  const [treated, setTreated] = useState(reduce ? N : 0);
+  useMotionValueEvent(scan, "change", (v) => {
+    if (!reduce) setTreated(Math.min(N, Math.floor(v * N + 0.5)));
+  });
+
+  const intro = (
+    <>
+      <Kicker tone="accent">Ce que je fais</Kicker>
+      <h2 ref={headlineRef} className="mt-8 display text-[clamp(2.2rem,5vw,4.5rem)] max-w-5xl">
+        <span className="sr-only">{HEADLINE}</span>
+        <span aria-hidden>
+          {WORDS.map((w, i) =>
+            reduce ? <span key={i} className="inline-block mr-[0.25em]">{w}</span> : <Word key={i} word={w} index={i} progress={headlineProgress} />
+          )}
+        </span>
+      </h2>
+      <p className="mt-8 text-lg md:text-xl leading-snug text-paper/85 max-w-2xl">
+        Consultante GRC, j&apos;accompagne les organisations de l&apos;analyse de risques à la
+        mise en conformité, avec un socle technique acquis en SOC, en architecture Zero Trust
+        et en développement.
+      </p>
+    </>
+  );
 
   return (
     <Block id="apport" tone="accent" overlap className="shadow-[0_-30px_60px_-30px_rgba(14,23,38,0.35)]">
-      <Container className="py-24 md:py-36 flex flex-col items-center text-center">
-        <Kicker tone="accent">Ce que je fais</Kicker>
+      <Container className="pt-24 md:pt-36 flex flex-col items-center text-center">{intro}</Container>
 
-        <h2 ref={headlineRef} className="mt-8 display text-[clamp(2.2rem,5vw,4.5rem)] max-w-5xl">
-          <span className="sr-only">{HEADLINE}</span>
-          <span aria-hidden>
-            {WORDS.map((w, i) =>
-              reduce ? <span key={i} className="inline-block mr-[0.25em]">{w}</span> : <Word key={i} word={w} index={i} progress={scrollYProgress} />
-            )}
-          </span>
-        </h2>
+      {/* Desktop : la rangée de tuiles reste en place pendant que la ligne de scan la traverse */}
+      <div ref={pinRef} className="relative hidden lg:block h-[220vh]">
+        <div className="sticky top-0 h-screen flex flex-col justify-center">
+          <Container className="w-full">
+            <div className="flex items-end justify-between mb-8">
+              <p className="display text-2xl">Cinq risques. Cinq réponses.</p>
+              <p aria-live="polite" className="text-paper/80 tabular">
+                Risques traités : <span className="font-semibold text-paper">{treated}/{N}</span>
+              </p>
+            </div>
 
-        <p className="mt-8 text-lg md:text-xl leading-snug text-paper/85 max-w-2xl">
-          Consultante GRC, j&apos;accompagne les organisations de l&apos;analyse de risques à la
-          mise en conformité, avec un socle technique acquis en SOC, en architecture Zero Trust
-          et en développement.
-        </p>
+            <div className="relative">
+              <div className="grid grid-cols-5 gap-4">
+                {pillars.map((p, k) => <FlipTile key={p.id} pillar={p} index={k} flipped={k < treated} />)}
+              </div>
+              {/* Ligne de scan */}
+              <motion.div
+                aria-hidden
+                style={{ left: scanLeft, opacity: scanOpacity }}
+                className="pointer-events-none absolute -top-6 -bottom-6 w-px -translate-x-1/2 bg-paper shadow-[0_0_24px_6px_rgba(255,255,255,0.55)]"
+              />
+            </div>
 
-        <div ref={gridRef} className="mt-16 md:mt-20 w-full grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {pillars.map((p, k) => <PillarTile key={p.id} pillar={p} index={k} done={k < done} />)}
+            <div className="mt-10 flex justify-center">
+              <Pill href="#experience" variant="light">Mon parcours</Pill>
+            </div>
+          </Container>
         </div>
+      </div>
 
-        <p aria-live="polite" className="mt-6 text-sm text-paper/70">
-          {done < pillars.length ? `Analyse en cours : ${done} sur ${pillars.length}` : "Cinq besoins couverts. Survolez une tuile pour voir la preuve."}
-        </p>
-
-        <div className="mt-10">
+      {/* Mobile / tablette : tuiles empilées, retournées à leur apparition */}
+      <Container className="lg:hidden pt-14 pb-24">
+        <p className="display text-2xl text-center">Cinq risques. Cinq réponses.</p>
+        <div className="mt-8 grid sm:grid-cols-2 gap-4">
+          {pillars.map((p, k) => <MobileFlipTile key={p.id} pillar={p} index={k} />)}
+        </div>
+        <div className="mt-10 flex justify-center">
           <Pill href="#experience" variant="light">Mon parcours</Pill>
         </div>
       </Container>
