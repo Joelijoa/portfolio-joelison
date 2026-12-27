@@ -6,6 +6,7 @@ import { experiences } from "@/lib/data";
 import type { Experience as Mission } from "@/lib/data";
 import { onFocusItem } from "@/lib/focus";
 import Block, { Container, Kicker } from "@/components/ui/Block";
+import Marble from "@/components/ui/Marble";
 
 /* Ordre chronologique : la première face est le premier stage, la dernière le poste actuel. */
 const MISSIONS = [...experiences].reverse();
@@ -192,7 +193,9 @@ export default function Experience() {
       {/* Desktop : la section entière tourne comme un Rubik's Cube, un étage après l'autre */}
       <div ref={containerRef} style={{ height: `${N * 80 + 80}vh` }} className="relative hidden lg:block">
         <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
-          <Container className="w-full">
+          {/* Le marbre reste en place derrière le bloc pendant tout le défilement */}
+          <Marble />
+          <Container className="relative w-full">
             <div className="flex items-end justify-between gap-10 mb-8">
               {title}
               <ol className="flex gap-1.5" aria-label="Missions">
@@ -218,7 +221,9 @@ export default function Experience() {
       </div>
 
       {/* Mobile / tablette : les faces empilées, sans 3D */}
-      <Container className="lg:hidden py-24">
+      <div className="lg:hidden relative overflow-hidden">
+      <Marble />
+      <Container className="relative py-24">
         {title}
         <p className="mt-4 text-muted">{N} missions, de mon premier stage de développement à mon poste de consultante GRC.</p>
         <div className="mt-10 space-y-5">
@@ -242,6 +247,7 @@ export default function Experience() {
           })}
         </div>
       </Container>
+      </div>
     </Block>
   );
 }
