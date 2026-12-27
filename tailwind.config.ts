@@ -19,6 +19,8 @@ const config: Config = {
         high: "#D9692A",
         moderate: "#D89A1E",
         low: "#2E8B5E",
+        // Accent de marque (bordeaux) : états "maîtrisé", sélection, liens actifs
+        accent: "#9E1F45",
       },
       fontFamily: {
         sans: ["var(--font-archivo)", "system-ui", "sans-serif"],

@@ -64,7 +64,7 @@ export default function Skills() {
                   key={`${g.category}-${id}`}
                   d={`M 0 ${y1} C 50 ${y1}, 50 ${y2}, 100 ${y2}`}
                   fill="none"
-                  stroke={on ? "#2E8B5E" : "#E1E6ED"}
+                  stroke={on ? "#9E1F45" : "#E1E6ED"}
                   strokeWidth={on ? 2.5 : 1}
                   vectorEffect="non-scaling-stroke"
                   className="transition-[stroke] duration-300"
@@ -80,15 +80,15 @@ export default function Skills() {
               <li key={it.id} className="flex-1 flex">
                 <button
                   onClick={() => focusItem(it.id)}
+                  title={it.kind}
                   className={`w-full flex items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors ${
                     on ? "text-ink" : "text-muted/60 hover:text-ink"
                   }`}
                 >
                   <span
-                    className={`w-2 h-2 rounded-full shrink-0 transition-colors ${on ? "bg-low" : "bg-line"}`}
+                    className={`w-2 h-2 rounded-full shrink-0 transition-colors ${on ? "bg-accent" : "bg-line"}`}
                   />
                   <span className={on ? "font-semibold" : ""}>{it.label}</span>
-                  <span className="ml-auto text-xs text-muted">{it.kind}</span>
                 </button>
               </li>
             );
@@ -120,7 +120,7 @@ export default function Skills() {
           <ul className="mt-6 space-y-2.5">
             {group.practice.map((line) => (
               <li key={line} className="relative pl-6 leading-relaxed">
-                <span aria-hidden className="absolute left-0 text-low">✓</span>
+                <span aria-hidden className="absolute left-0 text-accent">✓</span>
                 {line}
               </li>
             ))}

@@ -15,7 +15,7 @@ function Seal({ item }: { item: EducationItem }) {
       <text fontSize={11.5} fontWeight={600} letterSpacing={1.2} fill="#0E1726">
         <textPath href="#seal-ring" textLength={485} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
       </text>
-      <text x={100} y={92} textAnchor="middle" fontSize={30} fontWeight={800} fill="#2E8B5E" style={{ fontStretch: "125%" }}>
+      <text x={100} y={92} textAnchor="middle" fontSize={30} fontWeight={800} fill="#9E1F45" style={{ fontStretch: "125%" }}>
         {item.period}
       </text>
       <text x={100} y={116} textAnchor="middle" fontSize={10.5} fill="#5A6A82">Ingénieure</text>
@@ -59,7 +59,7 @@ export default function Education() {
           <article key={item.id} className="rounded-3xl border border-line p-6 md:p-8 flex flex-col sm:flex-row sm:items-center gap-6 md:gap-8">
             {item.progress !== undefined ? <ProgressRing value={item.progress} /> : <Seal item={item} />}
             <div>
-              <p className={`text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-low"}`}>
+              <p className={`text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-accent"}`}>
                 {item.status}
               </p>
               <h3 className="mt-1.5 text-xl md:text-2xl font-semibold leading-tight">{item.title}</h3>

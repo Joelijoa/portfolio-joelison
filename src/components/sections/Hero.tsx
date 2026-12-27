@@ -20,7 +20,7 @@ function Ring({ done, total }: { done: number; total: number }) {
         cy={38}
         r={r}
         fill="none"
-        stroke="#2E8B5E"
+        stroke="#9E1F45"
         strokeWidth={7}
         strokeLinecap="round"
         strokeDasharray={c}
@@ -41,7 +41,7 @@ function StatusDot({ done }: { done: boolean }) {
     <span
       aria-hidden
       className={`grid place-items-center w-7 h-7 rounded-full shrink-0 transition-colors duration-300 ${
-        done ? "bg-low text-paper" : "bg-paper border-2 border-dashed border-moderate"
+        done ? "bg-accent text-paper" : "bg-paper border-2 border-dashed border-moderate"
       }`}
     >
       {done && (
@@ -86,7 +86,7 @@ export default function Hero() {
             et à protéger leur système d&apos;information.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#experience" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-low transition-colors">
+            <a href="#experience" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-accent transition-colors">
               Voir mon parcours
             </a>
             <a href="#contact" className="rounded-full border border-line px-6 py-3 font-semibold hover:border-ink transition-colors">
@@ -124,7 +124,7 @@ export default function Hero() {
                       <span className={`flex-1 font-medium leading-snug transition-colors ${isDone ? "text-ink" : "text-muted"}`}>
                         {p.need}
                       </span>
-                      <span className={`text-xs font-semibold whitespace-nowrap ${isDone ? "text-low" : "text-moderate"}`}>
+                      <span className={`text-xs font-semibold whitespace-nowrap ${isDone ? "text-accent" : "text-moderate"}`}>
                         {isDone ? "Maîtrisé" : "À traiter"}
                       </span>
                     </button>

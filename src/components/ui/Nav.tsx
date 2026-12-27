@@ -65,7 +65,7 @@ export default function Nav() {
                   {label}
                   <span
                     aria-hidden
-                    className={`block h-0.5 mt-1 rounded-full bg-low transition-transform origin-left ${active === id ? "scale-x-100" : "scale-x-0"}`}
+                    className={`block h-0.5 mt-1 rounded-full bg-accent transition-transform origin-left ${active === id ? "scale-x-100" : "scale-x-0"}`}
                   />
                 </button>
               </li>
@@ -90,7 +90,7 @@ export default function Nav() {
               <li key={id}>
                 <button
                   onClick={() => go(id)}
-                  className={`w-full text-left py-2.5 ${active === id ? "text-low" : "text-ink"}`}
+                  className={`w-full text-left py-2.5 ${active === id ? "text-accent" : "text-ink"}`}
                 >
                   {label}
                 </button>

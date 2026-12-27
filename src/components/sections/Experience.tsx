@@ -81,7 +81,7 @@ function Trajectory({
             <span
               className={`block rounded-full transition-all duration-300 ${
                 state === "active"
-                  ? "w-5 h-5 bg-low shadow-[0_0_0_6px_rgba(46,139,94,0.18)]"
+                  ? "w-5 h-5 bg-accent shadow-[0_0_0_6px_rgba(158,31,69,0.18)]"
                   : state === "past"
                     ? "w-3.5 h-3.5 bg-ink"
                     : "w-3.5 h-3.5 bg-paper border-2 border-line group-hover:border-ink"
@@ -114,7 +114,7 @@ function MissionCard({ mission, compact = false }: { mission: Mission; compact?:
         <div>
           <p className="text-sm text-muted tabular">
             {mission.period}, {mission.contract.toLowerCase()}
-            {mission.current && <span className="ml-2 font-semibold text-low">En poste</span>}
+            {mission.current && <span className="ml-2 font-semibold text-accent">En poste</span>}
           </p>
           <h3 className="mt-2 text-2xl md:text-[1.75rem] font-semibold leading-tight">{mission.role}</h3>
           <p className="mt-1 text-muted">
@@ -122,7 +122,7 @@ function MissionCard({ mission, compact = false }: { mission: Mission; compact?:
           </p>
           <p className="mt-4 leading-relaxed text-ink/85">{mission.summary}</p>
           {mission.note && (
-            <p className="mt-4 rounded-xl bg-low/10 px-4 py-3 text-ink">{mission.note}</p>
+            <p className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-ink">{mission.note}</p>
           )}
         </div>
 
@@ -130,7 +130,7 @@ function MissionCard({ mission, compact = false }: { mission: Mission; compact?:
           <ul className="space-y-2">
             {details.map((d, i) => (
               <li key={i} className="relative pl-6 leading-snug text-ink/85">
-                <span aria-hidden className="absolute left-0 text-low">✓</span>
+                <span aria-hidden className="absolute left-0 text-accent">✓</span>
                 {d}
               </li>
             ))}

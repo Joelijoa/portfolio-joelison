@@ -100,7 +100,7 @@ export default function Contact() {
           </label>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button type="submit" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-low transition-colors">
+            <button type="submit" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-accent transition-colors">
               Préparer l&apos;email
             </button>
             <p className="text-sm text-muted">Objet : {org ? `${current.subject} — ${org}` : current.subject}</p>
@@ -119,13 +119,13 @@ export default function Contact() {
 
           <ul className="mt-10 space-y-4">
             <li>
-              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-low transition-colors">
+              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-accent transition-colors">
                 <span className="font-semibold">LinkedIn</span>
                 <span className="text-muted">linkedin.com/in/joanna-joelison</span>
               </a>
             </li>
             <li>
-              <a href={contact.github} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-low transition-colors">
+              <a href={contact.github} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-accent transition-colors">
                 <span className="font-semibold">GitHub</span>
                 <span className="text-muted">github.com/Joelijoa</span>
               </a>
