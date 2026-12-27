@@ -53,28 +53,23 @@ export interface Education {
   progress?: number;
 }
 
-export interface Risk {
+export interface Pillar {
   id: string;
-  label: string;
-  /** Position inhérente puis résiduelle : [probabilité, impact], de 1 à 5 */
-  inherent: [number, number];
-  residual: [number, number];
-  treatment: string;
-  appliedIn: string;
-  /** Mission ou projet qui a traité ce risque */
+  /** Besoin de l'organisation, formulé sans jargon */
+  need: string;
+  /** Ce que j'ai concrètement fait pour y répondre */
+  proof: string;
+  /** Mission ou projet qui en apporte la preuve */
   target: string;
 }
 
-/* Cartographie du hero : chaque risque est traité par une compétence réellement mise en œuvre. */
-export const risks: Risk[] = [
-  { id: "R1", label: "Accès non maîtrisés",        inherent: [4, 5], residual: [2, 2], treatment: "Contrôle d'accès RBAC et modèle Zero Trust",   appliedIn: "ZeroGap, lab Zero Trust", target: "zero-trust" },
-  { id: "R2", label: "Non-conformité ISO 27001",   inherent: [4, 4], residual: [1, 3], treatment: "Audit de conformité et plan d'action",          appliedIn: "DATAPROTECT, ZeroGap", target: "zerogap" },
-  { id: "R3", label: "Incident non détecté",       inherent: [5, 4], residual: [2, 2], treatment: "Supervision SIEM et règles de détection",       appliedIn: "Neerelab Technology", target: "soc-blue-team" },
-  { id: "R4", label: "Propagation latérale",       inherent: [3, 5], residual: [1, 2], treatment: "Micro-segmentation et modèle PDP/PEP",          appliedIn: "Lab Zero Trust", target: "zero-trust" },
-  { id: "R5", label: "Non-conformité DNSSI",       inherent: [3, 4], residual: [1, 1], treatment: "Évaluation des 104 règles DNSSI",               appliedIn: "ZeroGap", target: "zerogap" },
-  { id: "R6", label: "Vulnérabilité exploitable",  inherent: [4, 3], residual: [2, 1], treatment: "Test d'intrusion et remédiation",               appliedIn: "Pentest MS17-010", target: "pentest-ms17-010" },
-  { id: "R7", label: "Compromission non qualifiée", inherent: [2, 4], residual: [1, 3], treatment: "Analyse forensique et extraction d'IoC",       appliedIn: "DFIR et analyse de malware", target: "forensics-dfir" },
-  { id: "R8", label: "Dérive de projet",           inherent: [3, 3], residual: [1, 2], treatment: "Pilotage Agile et suivi des risques projet",   appliedIn: "Flairie", target: "flairie" },
+/* Hero : ce que j'apporte à une organisation, chaque point justifié par une mission réelle. */
+export const pillars: Pillar[] = [
+  { id: "risques",    need: "Savoir où sont vos risques",            proof: "Analyse de risques EBIOS RM, cartographie des menaces et plan de traitement.",              target: "audit-ssi-iso27001" },
+  { id: "conformite", need: "Être conforme à l'ISO 27001 et à la DNSSI", proof: "Audits de conformité et plateforme ZeroGap couvrant 114 contrôles ISO 27001 et 104 règles DNSSI.", target: "zerogap" },
+  { id: "detection",  need: "Détecter les incidents à temps",        proof: "Déploiement d'un SIEM Wazuh, règles de détection et mise en quarantaine automatique.",     target: "soc-blue-team" },
+  { id: "acces",      need: "Protéger les accès au système d'information", proof: "Architecture Zero Trust : impact d'une intrusion confiné à un seul service.",            target: "zero-trust" },
+  { id: "pilotage",   need: "Piloter les projets de sécurité",       proof: "Coordination d'une équipe Agile, suivi des risques et des livrables.",                       target: "flairie" },
 ];
 
 export const profile = {
