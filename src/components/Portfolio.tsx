@@ -16,8 +16,11 @@ export default function Portfolio() {
     <SmoothScrollProvider>
       <Nav />
       <main>
-        <Hero />
-        <Statement />
+        {/* Le hero ne reste épinglé qu'à l'intérieur de ce conteneur : le temps que l'accroche le recouvre */}
+        <div className="relative">
+          <Hero />
+          <Statement />
+        </div>
         <Projects />
         <Skills />
         <Experience />

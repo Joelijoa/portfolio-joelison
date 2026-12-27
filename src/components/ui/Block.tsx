@@ -13,6 +13,7 @@ export default function Block({
   id,
   tone = "paper",
   prev,
+  overlap = false,
   className = "",
   children,
 }: {
@@ -20,9 +21,18 @@ export default function Block({
   tone?: Tone;
   /** Couleur du bloc précédent : si elle diffère, les coins supérieurs sont arrondis. */
   prev?: Tone;
+  /** Bloc qui glisse par-dessus le précédent : coins arrondis transparents, au premier plan. */
+  overlap?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
+  if (overlap) {
+    return (
+      <section id={id} className={`relative z-10 ${BG[tone]} rounded-t-[2rem] md:rounded-t-[3.5rem] ${className}`}>
+        {children}
+      </section>
+    );
+  }
   const rounded = prev && prev !== tone;
   return (
     <div className={prev ? BG[prev].split(" ")[0] : ""}>

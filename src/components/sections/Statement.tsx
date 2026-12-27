@@ -12,7 +12,7 @@ export default function Statement() {
   const reduce = useReducedMotion();
 
   return (
-    <Block id="apport" tone="accent" prev="paper">
+    <Block id="apport" tone="accent" overlap className="shadow-[0_-30px_60px_-30px_rgba(14,23,38,0.35)]">
       <Container className="py-24 md:py-36">
         <Kicker tone="accent">Ce que je fais</Kicker>
 

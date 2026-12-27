@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Pill from "@/components/ui/Pill";
 
 /* Ce que devient le système d'information du client : le dernier mot défile. */
@@ -40,9 +40,31 @@ export default function Hero() {
 
   const word = reduce ? OUTCOMES[OUTCOMES.length - 1] : OUTCOMES[k];
 
+  /* Effet rideau : le hero reste en place pendant que le bloc suivant le recouvre.
+     S'il est plus haut que l'écran (mobile), il ne se fige qu'une fois son bas atteint. */
+  const ref = useRef<HTMLElement>(null);
+  const [stickTop, setStickTop] = useState(0);
+  const [height, setHeight]     = useState(1000);
+  useEffect(() => {
+    const measure = () => {
+      if (!ref.current) return;
+      setHeight(ref.current.offsetHeight);
+      setStickTop(Math.min(0, window.innerHeight - ref.current.offsetHeight));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Pendant qu'il est recouvert, le hero recule légèrement. Un élément épinglé ne bouge pas :
+  // on se base donc sur le défilement de la page, sur la hauteur du hero.
+  const { scrollY } = useScroll();
+  const scale   = useTransform(scrollY, [0, height], reduce ? [1, 1] : [1, 0.94]);
+  const opacity = useTransform(scrollY, [0, height], reduce ? [1, 1] : [1, 0.35]);
+
   return (
-    <section id="hero" className="bg-paper">
-      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-36 pb-16 md:pb-24 min-h-[88vh] flex flex-col">
+    <section id="hero" ref={ref} className="sticky z-0 bg-paper" style={{ top: stickTop }}>
+      <motion.div style={{ scale, opacity }} className="origin-top max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-36 pb-16 md:pb-24 min-h-[88vh] flex flex-col">
         {/* Qui je suis, en une ligne */}
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
@@ -84,7 +106,7 @@ export default function Hero() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
