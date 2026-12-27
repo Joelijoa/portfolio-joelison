@@ -1,12 +1,11 @@
 /* Logo « Maillon » : deux arcs imbriqués.
    - variant "badge" : version d'origine, sur fond bleu nuit arrondi (favicon, usages isolés) ;
    - sans fond : les couleurs des arcs s'adaptent au fond de la section qu'il survole. */
-export type LogoTone = "paper" | "surface" | "mist" | "accent" | "ink";
+export type LogoTone = "paper" | "surface" | "accent" | "ink";
 
 const ARCS: Record<LogoTone, [string, string]> = {
   paper:   ["#9D1F45", "#0E1726"],
   surface: ["#9D1F45", "#0E1726"],
-  mist:    ["#9D1F45", "#0E1726"],
   accent:  ["#FFFFFF", "#0E1726"],
   ink:     ["#C23A63", "#FFFFFF"],
 };

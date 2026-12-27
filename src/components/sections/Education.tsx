@@ -192,7 +192,7 @@ function CourseCard({ item }: { item: EducationItem }) {
 
 export default function Education() {
   return (
-    <Block id="education" tone="mist" prev="paper">
+    <Block id="education" tone="surface" prev="paper">
       <Container className="py-24 md:py-32">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>

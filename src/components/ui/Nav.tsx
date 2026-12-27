@@ -13,7 +13,7 @@ const SECTIONS = [
   { id: "contact",    label: "Contact" },
 ];
 
-const TONES: LogoTone[] = ["paper", "surface", "mist", "accent", "ink"];
+const TONES: LogoTone[] = ["paper", "surface", "accent", "ink"];
 
 /* Fond de la section située sous un point de l'écran (hors barre de navigation). */
 function toneAt(x: number, y: number): LogoTone {
