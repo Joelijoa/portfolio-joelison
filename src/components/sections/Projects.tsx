@@ -83,31 +83,56 @@ function ProjectDrawer({ project, onClose }: { project: Project; onClose: () => 
 }
 
 /* ── Carte projet ─────────────────────────────────────────── */
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+/* Teinte de la zone d'illustration selon le type de projet. */
+const TINT: Record<Project["category"], string> = {
+  "GRC":                "bg-accent/[0.08]",
+  "Defensive Security": "bg-ink/[0.05]",
+  "Forensics":          "bg-moderate/[0.12]",
+  "Offensive Security": "bg-critical/[0.07]",
+  "Development":        "bg-surface",
+};
+
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   return (
     <button onClick={onOpen} className="group text-left w-full">
-      <div className="rounded-[1.75rem] bg-surface p-6 h-60 md:h-72 transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.015]">
-        <ProjectVisual id={project.id} />
+      <div
+        className={`relative overflow-hidden rounded-[1.75rem] ${TINT[project.category]} p-7 pt-16 h-64 md:h-80 transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_30px_50px_-30px_rgba(14,23,38,0.5)]`}
+      >
+        {/* Numéro et catégorie posés sur l'illustration */}
+        <span className="absolute left-6 top-5 display text-3xl text-ink/15 tabular">{String(index + 1).padStart(2, "0")}</span>
+        <span className="absolute right-5 top-5 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink shadow-sm">
+          {CATEGORY_LABEL[project.category]} · {yearOf(project)}
+        </span>
+
+        <div className="h-full transition-transform duration-500 group-hover:scale-[1.04]">
+          <ProjectVisual id={project.id} />
+        </div>
+
+        {/* Bouton rond qui apparaît au survol */}
+        <span className="absolute right-5 bottom-5 grid place-items-center w-11 h-11 rounded-full bg-ink text-paper opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+          <svg aria-hidden viewBox="0 0 12 12" className="w-3.5 h-3.5">
+            <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </div>
-      <div className="mt-5 flex items-baseline justify-between gap-4">
-        <h3 className="display text-2xl md:text-3xl">{project.short}</h3>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap tabular">
-          {CATEGORY_LABEL[project.category]} {yearOf(project)}
-        </p>
+
+      <h3 className="mt-6 display text-2xl md:text-[1.75rem] leading-tight transition-colors group-hover:text-accent">{project.title}</h3>
+      <p className="mt-2 text-ink/75 leading-snug">{project.subtitle}</p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {project.stack.slice(0, 4).map((s) => (
+          <span key={s} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{s}</span>
+        ))}
       </div>
-      <p className="mt-2 text-ink/80 leading-snug">{project.subtitle}</p>
-      <span className="mt-3 inline-block text-sm font-semibold underline underline-offset-4 decoration-line group-hover:decoration-accent">
-        Ouvrir le dossier
-      </span>
     </button>
   );
 }
 
 function MoreCard() {
   return (
-    <div className="rounded-[1.75rem] bg-accent text-paper p-7 h-60 md:h-72 flex flex-col justify-between">
-      <p className="display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
-      <div>
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-accent text-paper p-8 h-64 md:h-80 flex flex-col justify-between">
+      <span aria-hidden className="absolute -right-6 -bottom-10 display text-[10rem] leading-none text-paper/10 select-none">?</span>
+      <p className="relative display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
+      <div className="relative">
         <Pill href="#contact" variant="light">Parlons-en</Pill>
       </div>
     </div>
@@ -160,9 +185,9 @@ export default function Projects() {
         <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
           <Container className="w-full">{header}</Container>
           <motion.div ref={trackRef} style={{ x }} className="mt-12 flex gap-8 pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] pr-10 w-max">
-            {projects.map((p) => (
+            {projects.map((p, i) => (
               <div key={p.id} className="w-[30rem] shrink-0">
-                <ProjectCard project={p} onOpen={() => setOpen(p)} />
+                <ProjectCard project={p} index={i} onOpen={() => setOpen(p)} />
               </div>
             ))}
             <div className="w-[22rem] shrink-0"><MoreCard /></div>
@@ -182,9 +207,9 @@ export default function Projects() {
       <div className="lg:hidden py-24">
         <Container>{header}</Container>
         <div className="snap-row mt-10 flex gap-5 overflow-x-auto px-5 md:px-10 pb-4">
-          {projects.map((p) => (
+          {projects.map((p, i) => (
             <div key={p.id} className="w-[82%] sm:w-[60%] shrink-0">
-              <ProjectCard project={p} onOpen={() => setOpen(p)} />
+              <ProjectCard project={p} index={i} onOpen={() => setOpen(p)} />
             </div>
           ))}
           <div className="w-[82%] sm:w-[60%] shrink-0"><MoreCard /></div>

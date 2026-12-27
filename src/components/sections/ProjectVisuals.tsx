@@ -1,5 +1,6 @@
 /* Illustrations propres à chaque projet, dessinées en SVG à partir de son sujet.
-   Le pseudo-aléatoire est déterministe pour que le rendu serveur et client concordent. */
+   Le pseudo-aléatoire est déterministe pour que le rendu serveur et client concordent.
+   Les classes pv-* animent l'illustration au survol de la carte (voir globals.css). */
 
 const INK = "#0E1726";
 const LINE = "#D5DCE5";
@@ -38,6 +39,8 @@ function AuditVisual() {
               return (
                 <rect
                   key={k}
+                  className="pv-cell"
+                  style={{ transitionDelay: `${k * 9}ms` }}
                   x={(k % cols) * (size + gap)}
                   y={Math.floor(k / cols) * (size + gap)}
                   width={size}
@@ -70,7 +73,18 @@ function SiemVisual() {
     <svg viewBox="0 0 320 130" className="w-full h-full" role="img" aria-label="Volume d'alertes SIEM dans le temps, avec deux pics traités par mise en quarantaine">
       <line x1={0} y1={110} x2={320} y2={110} stroke={LINE} />
       {bars.map((b, i) => (
-        <rect key={i} x={i * 7.2} y={110 - b.h} width={4.5} height={b.h} rx={1.5} fill={b.spike ? CRITICAL : INK} opacity={b.spike ? 1 : 0.22} />
+        <rect
+          key={i}
+          className={b.spike ? "pv-spike" : "pv-bar"}
+          style={{ transitionDelay: `${i * 12}ms` }}
+          x={i * 7.2}
+          y={110 - b.h}
+          width={4.5}
+          height={b.h}
+          rx={1.5}
+          fill={b.spike ? CRITICAL : INK}
+          opacity={b.spike ? 1 : 0.22}
+        />
       ))}
       {[17, 31].map((i) => (
         <g key={i}>
@@ -102,7 +116,7 @@ function DfirVisual() {
             const x = 62 + c * 25.5;
             return (
               <g key={c}>
-                {ioc && <rect x={x - 3} y={5 + r * 23} width={22} height={17} rx={3} fill={MODERATE} opacity={0.25} />}
+                {ioc && <rect className="pv-ioc" style={{ animationDelay: `${c * 90}ms` }} x={x - 3} y={5 + r * 23} width={22} height={17} rx={3} fill={MODERATE} opacity={0.25} />}
                 <text x={x} y={18 + r * 23} fontSize={11} fontFamily="monospace" fill={ioc ? "#8A5A00" : INK} opacity={ioc ? 1 : 0.55} fontWeight={ioc ? 700 : 400}>
                   {hex()}
                 </text>
@@ -126,9 +140,9 @@ function PentestVisual() {
         return (
           <g key={s}>
             {i > 0 && (
-              <line x1={x - 76 + 14} y1={56} x2={x - 14} y2={56} stroke={INK} strokeOpacity={0.35} strokeWidth={2} markerEnd="url(#arrow)" />
+              <line className="pv-path" style={{ animationDelay: `${(i - 1) * 250}ms` }} x1={x - 76 + 14} y1={56} x2={x - 14} y2={56} stroke={INK} strokeOpacity={0.35} strokeWidth={2} markerEnd="url(#arrow)" />
             )}
-            <circle cx={x} cy={56} r={last ? 14 : 10} fill={last ? CRITICAL : "#FFFFFF"} stroke={last ? CRITICAL : INK} strokeWidth={2} />
+            <circle className={last ? "pv-target" : undefined} cx={x} cy={56} r={last ? 14 : 10} fill={last ? CRITICAL : "#FFFFFF"} stroke={last ? CRITICAL : INK} strokeWidth={2} />
             <text x={x} y={96} fontSize={11} textAnchor="middle" fill={INK} fontWeight={last ? 700 : 500}>{s}</text>
           </g>
         );
@@ -152,6 +166,7 @@ function IdsVisual() {
         return (
           <g key={lane}>
             <line x1={0} y1={y} x2={320} y2={y} stroke={LINE} />
+            <g className="pv-lane" style={{ transitionDelay: `${lane * 80}ms` }}>
             {Array.from({ length: 9 }).map((_, k) => {
               const x = 8 + k * 34 + rnd() * 14;
               const flagged = lane === 1 && k === 5;
@@ -164,6 +179,7 @@ function IdsVisual() {
                 <rect key={k} x={x} y={y - 4} width={14} height={8} rx={2} fill={INK} opacity={0.25} />
               );
             })}
+            </g>
           </g>
         );
       })}
