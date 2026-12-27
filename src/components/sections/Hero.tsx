@@ -69,14 +69,14 @@ export default function Hero() {
         {/* Une seule colonne, centrée, posée sur le globe */}
         <div className="relative flex-1 flex flex-col items-center justify-center text-center">
           {/* Le globe, centré exactement sur l'accroche : risques détectés (bordeaux) puis traités (bleu nuit) */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(110vw,72rem)]">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[175vw] sm:w-[min(110vw,72rem)]">
             <DotSphere />
           </div>
 
           <span className="relative rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
 
           {/* Accroche : le dernier mot change toutes les deux secondes */}
-          <h1 className="relative mt-8 display text-[clamp(2.6rem,6.4vw,5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
+          <h1 className="relative mt-6 sm:mt-8 display text-[clamp(1.9rem,8.6vw,2.6rem)] sm:text-[clamp(2.6rem,6.4vw,5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
             <span className="block">Votre système</span>
             <span className="block">d&apos;information,</span>
             <span className="sr-only">conforme, protégé, auditable et maîtrisé.</span>
@@ -97,27 +97,27 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="relative mt-7 text-lg leading-snug text-ink/85 max-w-xl [text-shadow:0_0_16px_#fff,0_0_6px_#fff]">
+          <p className="relative mt-5 sm:mt-7 text-base sm:text-lg leading-snug text-ink/85 max-w-xl [text-shadow:0_0_16px_#fff,0_0_6px_#fff]">
             J&apos;accompagne les organisations de l&apos;analyse de risques à la mise en conformité
             ISO 27001 et DNSSI, avec un vrai socle technique en sécurité opérationnelle.
           </p>
-          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+          <div className="relative mt-7 sm:mt-8 flex flex-wrap justify-center gap-3">
             <Pill onClick={openContact}>Me contacter</Pill>
             <Pill href="#projects" variant="outline">Voir mes projets</Pill>
           </div>
         </div>
 
         {/* Bas de page : légende du globe et informations clés */}
-        <div className="relative mt-16 flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-line pt-5 bg-paper">
-          <dl className="grid sm:grid-cols-3 gap-y-4 flex-1">
+        <div className="relative mt-10 sm:mt-16 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 border-t border-line pt-4 sm:pt-5 bg-paper">
+          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 sm:gap-y-4 flex-1">
             {FACTS.map(([label, value]) => (
-              <div key={label} className="sm:pr-6 sm:[&:not(:first-child)]:pl-6 sm:[&:not(:first-child)]:border-l border-line">
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="mt-1 font-semibold">{value}</dd>
+              <div key={label} className="[&:last-child]:col-span-2 sm:[&:last-child]:col-span-1 sm:pr-6 sm:[&:not(:first-child)]:pl-6 sm:[&:not(:first-child)]:border-l border-line">
+                <dt className="text-xs sm:text-sm text-muted">{label}</dt>
+                <dd className="mt-0.5 sm:mt-1 text-sm sm:text-base font-semibold leading-snug">{value}</dd>
               </div>
             ))}
           </dl>
-          <div className="flex gap-5 text-sm text-muted md:pl-6 shrink-0">
+          <div className="flex gap-5 text-xs sm:text-sm text-muted md:pl-6 shrink-0">
             <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-accent" />Risque détecté</span>
             <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-ink" />Risque traité</span>
           </div>
