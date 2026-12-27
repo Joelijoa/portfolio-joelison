@@ -71,88 +71,91 @@ export default function Hero() {
 
   return (
     <div id="hero" className="relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-28 pb-20 lg:pt-36 lg:pb-28 grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-16 gap-y-14 items-center">
+      <div className="max-w-7xl mx-auto px-5 md:px-10 pt-28 pb-24 lg:pt-36 lg:pb-32">
 
-        {/* Identité */}
-        <div>
-          <p className="text-muted text-lg">{profile.headline} chez DATAPROTECT</p>
-          <h1 className="mt-3 wide font-extrabold leading-[0.95] tracking-tight text-[clamp(2.6rem,5.4vw,5rem)]">
-            Joelison Joanna
-            <br />
-            Voninjohary
-          </h1>
-          <p className="mt-7 text-xl md:text-2xl leading-snug text-ink/90 max-w-[36rem]">
-            J&apos;aide les organisations à connaître leurs risques, à se mettre en conformité
-            et à protéger leur système d&apos;information.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#experience" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-accent transition-colors">
-              Voir mon parcours
-            </a>
-            <a href="#contact" className="rounded-full border border-line px-6 py-3 font-semibold hover:border-ink transition-colors">
-              Me contacter
-            </a>
-          </div>
-        </div>
+        {/* Identité : le nom porte la page */}
+        <p className="text-muted text-lg">{profile.headline} chez DATAPROTECT, Rabat</p>
+        <h1 className="mt-4 wide font-extrabold tracking-[-0.04em] leading-[0.86] text-[clamp(2.6rem,7.1vw,7rem)]">
+          Joelison Joanna
+          <br />
+          Voninjohary
+        </h1>
 
-        {/* Tableau de bord : ce que j'apporte */}
-        <div ref={boardRef} className="relative">
-          <div aria-hidden className="absolute -inset-4 md:-inset-6 rounded-[2.5rem] bg-surface rotate-[-2deg]" />
-          <div className="relative rounded-3xl border border-line bg-paper p-5 md:p-7 shadow-[0_30px_60px_-35px_rgba(14,23,38,0.45)]">
-            <div className="flex items-center justify-between gap-6 pb-5 border-b border-line">
-              <div>
-                <p className="font-semibold text-lg">Ce que j&apos;apporte</p>
-                <p aria-live="polite" className="text-sm text-muted mt-0.5">
-                  {done < pillars.length ? "Évaluation en cours…" : "Cliquez sur un point pour voir la preuve."}
-                </p>
-              </div>
-              <Ring done={done} total={pillars.length} />
+        <div className="mt-14 md:mt-20 pt-10 border-t-2 border-ink grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-16 gap-y-14 items-start">
+          <div>
+            <p className="text-2xl md:text-[1.75rem] leading-[1.3] text-ink max-w-[30rem]">
+              J&apos;aide les organisations à connaître leurs risques, à se mettre en conformité
+              et à protéger leur système d&apos;information.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#experience" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-accent transition-colors">
+                Voir mon parcours
+              </a>
+              <a href="#contact" className="rounded-full border border-ink/20 px-6 py-3 font-semibold hover:border-ink transition-colors">
+                Me contacter
+              </a>
             </div>
+          </div>
 
-            <ul>
-              {pillars.map((p, k) => {
-                const isDone = k < done;
-                const isOpen = open === p.id;
-                return (
-                  <li key={p.id} className="border-b border-line last:border-0">
-                    <button
-                      onClick={() => setOpen(isOpen ? null : p.id)}
-                      aria-expanded={isOpen}
-                      className="w-full flex items-center gap-4 py-4 text-left group"
-                    >
-                      <StatusDot done={isDone} />
-                      <span className={`flex-1 font-medium leading-snug transition-colors ${isDone ? "text-ink" : "text-muted"}`}>
-                        {p.need}
-                      </span>
-                      <span className={`text-xs font-semibold whitespace-nowrap ${isDone ? "text-accent" : "text-moderate"}`}>
-                        {isDone ? "Maîtrisé" : "À traiter"}
-                      </span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="pl-11 pb-4">
-                            <p className="text-ink/80 leading-relaxed">{p.proof}</p>
-                            <button
-                              onClick={() => focusItem(p.target)}
-                              className="mt-2 text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-ink"
-                            >
-                              {EXPERIENCE_IDS.has(p.target) ? "Voir la mission" : "Voir le projet"}
-                            </button>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </li>
-                );
-              })}
-            </ul>
+          {/* Tableau de bord : ce que j'apporte */}
+          <div ref={boardRef} className="relative">
+            <div aria-hidden className="absolute -inset-4 md:-inset-6 rounded-[2.5rem] bg-surface rotate-[-2deg]" />
+            <div className="relative rounded-3xl border border-line bg-paper p-5 md:p-7 shadow-[0_30px_60px_-35px_rgba(14,23,38,0.45)]">
+              <div className="flex items-center justify-between gap-6 pb-5 border-b border-line">
+                <div>
+                  <p className="font-semibold text-lg">Ce que j&apos;apporte</p>
+                  <p aria-live="polite" className="text-sm text-muted mt-0.5">
+                    {done < pillars.length ? "Évaluation en cours…" : "Cliquez sur un point pour voir la preuve."}
+                  </p>
+                </div>
+                <Ring done={done} total={pillars.length} />
+              </div>
+
+              <ul>
+                {pillars.map((p, k) => {
+                  const isDone = k < done;
+                  const isOpen = open === p.id;
+                  return (
+                    <li key={p.id} className="border-b border-line last:border-0">
+                      <button
+                        onClick={() => setOpen(isOpen ? null : p.id)}
+                        aria-expanded={isOpen}
+                        className="w-full flex items-center gap-4 py-4 text-left group"
+                      >
+                        <StatusDot done={isDone} />
+                        <span className={`flex-1 font-medium leading-snug transition-colors ${isDone ? "text-ink" : "text-muted"}`}>
+                          {p.need}
+                        </span>
+                        <span className={`text-xs font-semibold whitespace-nowrap ${isDone ? "text-accent" : "text-moderate"}`}>
+                          {isDone ? "Maîtrisé" : "À traiter"}
+                        </span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="pl-11 pb-4">
+                              <p className="text-ink/80 leading-relaxed">{p.proof}</p>
+                              <button
+                                onClick={() => focusItem(p.target)}
+                                className="mt-2 text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-ink"
+                              >
+                                {EXPERIENCE_IDS.has(p.target) ? "Voir la mission" : "Voir le projet"}
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
       </div>

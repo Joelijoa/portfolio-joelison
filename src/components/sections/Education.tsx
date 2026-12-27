@@ -53,10 +53,10 @@ function ProgressRing({ value }: { value: number }) {
 
 export default function Education() {
   return (
-    <Section id="education" title="Formation" intro="Un socle d'ingénieure, complété par une formation continue centrée sur la conformité.">
-      <div className="grid lg:grid-cols-2 gap-5">
+    <Section id="education" title="Formation" layout="split" intro="Un socle d'ingénieure, complété par une formation continue centrée sur la conformité.">
+      <div className="grid lg:grid-cols-2 border-t-2 border-ink lg:divide-x divide-line">
         {education.map((item) => (
-          <article key={item.id} className="rounded-3xl border border-line p-6 md:p-8 flex flex-col sm:flex-row sm:items-center gap-6 md:gap-8">
+          <article key={item.id} className="py-10 lg:px-10 first:lg:pl-0 last:lg:pr-0 border-b lg:border-b-0 border-line flex flex-col sm:flex-row sm:items-center gap-6 md:gap-10">
             {item.progress !== undefined ? <ProgressRing value={item.progress} /> : <Seal item={item} />}
             <div>
               <p className={`text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-accent"}`}>
@@ -70,7 +70,7 @@ export default function Education() {
         ))}
       </div>
 
-      <div className="mt-5 rounded-3xl bg-surface px-6 md:px-8 py-6 flex flex-wrap items-baseline gap-x-10 gap-y-3">
+      <div className="pt-8 lg:border-t border-line flex flex-wrap items-baseline gap-x-10 gap-y-3">
         <p className="font-semibold">Langues</p>
         {languages.map(([lang, lvl]) => (
           <p key={lang}>

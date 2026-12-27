@@ -104,6 +104,7 @@ export default function Projects() {
     <Section
       id="projects"
       title="Projets"
+      tone="surface"
       intro="Audits, analyses et mises en œuvre techniques. Ouvrez un dossier pour voir la démarche complète."
     >
       <div className="grid lg:grid-cols-6 gap-5">

@@ -51,3 +51,8 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Sur l'aplat bordeaux, le contour de focus passe en blanc pour rester visible. */
+.bg-accent :focus-visible {
+  outline-color: #FFFFFF;
+}

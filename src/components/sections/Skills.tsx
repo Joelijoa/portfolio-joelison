@@ -24,6 +24,7 @@ export default function Skills() {
     <Section
       id="skills"
       title="Expertise"
+      layout="split"
       intro="Chaque domaine est relié aux missions et projets où je l'ai réellement mis en œuvre. Sélectionnez-en un pour voir le détail."
     >
       {/* Desktop : graphe domaines → preuves */}
@@ -113,9 +114,9 @@ export default function Skills() {
       </div>
 
       {/* Détail du domaine sélectionné */}
-      <div className="mt-10 lg:mt-14 rounded-3xl bg-surface p-6 md:p-10 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10">
+      <div className="mt-12 lg:mt-16 border-t-2 border-ink pt-10 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10 lg:gap-16">
         <div>
-          <h3 className="wide text-2xl md:text-3xl font-bold leading-tight">{group.category}</h3>
+          <h3 className="wide text-3xl md:text-[2.6rem] font-extrabold leading-[1.02] tracking-tight">{group.category}</h3>
           <p className="mt-2 text-muted text-lg">{group.summary}</p>
           <ul className="mt-6 space-y-2.5">
             {group.practice.map((line) => (

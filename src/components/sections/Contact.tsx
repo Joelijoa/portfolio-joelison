@@ -44,24 +44,26 @@ export default function Contact() {
     }
   };
 
-  const field = "w-full rounded-xl border border-line bg-paper px-4 py-3 outline-none focus:border-ink transition-colors";
+  const field = "w-full rounded-xl border border-transparent bg-paper text-ink px-4 py-3 outline-none focus:border-ink transition-colors";
 
   return (
     <Section
       id="contact"
-      title="Contact"
+      title="Travaillons ensemble"
+      tone="accent"
+      layout="split"
       intro="Précisez votre besoin : votre messagerie s'ouvrira avec une demande déjà structurée."
     >
       <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-10 lg:gap-16">
-        <form onSubmit={send} className="rounded-3xl bg-surface p-6 md:p-8">
+        <form onSubmit={send}>
           <fieldset>
             <legend className="font-semibold">Votre besoin</legend>
             <div className="mt-4 flex flex-wrap gap-2">
               {NEEDS.map((n) => (
                 <label
                   key={n.id}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-high ${
-                    need === n.id ? "bg-ink text-paper border-ink" : "bg-paper border-line hover:border-ink"
+                  className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-paper ${
+                    need === n.id ? "bg-paper text-accent border-paper font-semibold" : "border-paper/40 hover:border-paper"
                   }`}
                 >
                   <input
@@ -100,45 +102,45 @@ export default function Contact() {
           </label>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button type="submit" className="rounded-full bg-ink text-paper px-6 py-3 font-semibold hover:bg-accent transition-colors">
+            <button type="submit" className="rounded-full bg-paper text-accent px-6 py-3 font-semibold hover:bg-ink hover:text-paper transition-colors">
               Préparer l&apos;email
             </button>
-            <p className="text-sm text-muted">Objet : {org ? `${current.subject} — ${org}` : current.subject}</p>
+            <p className="text-sm text-paper/70">Objet : {org ? `${current.subject} — ${org}` : current.subject}</p>
           </div>
         </form>
 
         <div className="flex flex-col">
-          <p className="text-sm text-muted">Ou directement</p>
+          <p className="text-sm text-paper/70">Ou directement</p>
           <p className="mt-2 font-bold text-[clamp(1.15rem,1.9vw,1.5rem)] leading-tight [overflow-wrap:anywhere]">{contact.email}</p>
           <button
             onClick={copyEmail}
-            className="mt-4 self-start rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-ink transition-colors"
+            className="mt-4 self-start rounded-full border border-paper/40 px-4 py-2 text-sm font-semibold hover:bg-paper hover:text-accent transition-colors"
           >
             {copied ? "Adresse copiée" : "Copier l'adresse"}
           </button>
 
           <ul className="mt-10 space-y-4">
             <li>
-              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-accent transition-colors">
+              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-paper/25 pb-4 hover:opacity-80 transition-opacity">
                 <span className="font-semibold">LinkedIn</span>
-                <span className="text-muted">linkedin.com/in/joanna-joelison</span>
+                <span className="text-paper/70">linkedin.com/in/joanna-joelison</span>
               </a>
             </li>
             <li>
-              <a href={contact.github} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-line pb-4 hover:text-accent transition-colors">
+              <a href={contact.github} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-4 border-b border-paper/25 pb-4 hover:opacity-80 transition-opacity">
                 <span className="font-semibold">GitHub</span>
-                <span className="text-muted">github.com/Joelijoa</span>
+                <span className="text-paper/70">github.com/Joelijoa</span>
               </a>
             </li>
-            <li className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
+            <li className="flex items-baseline justify-between gap-4 border-b border-paper/25 pb-4">
               <span className="font-semibold">Localisation</span>
-              <span className="text-muted">{contact.location}</span>
+              <span className="text-paper/70">{contact.location}</span>
             </li>
           </ul>
         </div>
       </div>
 
-      <footer className="mt-24 pt-6 border-t border-line flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-muted">
+      <footer className="mt-24 pt-6 border-t border-paper/25 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-paper/70">
         <span>&copy; 2026 {profile.name}</span>
         <span>{profile.headline}, {profile.location}</span>
       </footer>

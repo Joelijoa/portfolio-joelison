@@ -109,14 +109,20 @@ function MissionCard({ mission, compact = false }: { mission: Mission; compact?:
   const hidden  = mission.details.length - limit;
 
   return (
-    <article className="h-full rounded-3xl border border-line bg-paper p-6 md:p-8 shadow-[0_20px_50px_-30px_rgba(14,23,38,0.35)]">
+    <article
+      className={
+        compact
+          ? "h-full rounded-3xl border border-line bg-paper p-6 shadow-[0_20px_50px_-30px_rgba(14,23,38,0.35)]"
+          : "border-t-2 border-ink pt-8"
+      }
+    >
       <div className={compact ? "" : "grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 gap-y-6"}>
         <div>
           <p className="text-sm text-muted tabular">
             {mission.period}, {mission.contract.toLowerCase()}
             {mission.current && <span className="ml-2 font-semibold text-accent">En poste</span>}
           </p>
-          <h3 className="mt-2 text-2xl md:text-[1.75rem] font-semibold leading-tight">{mission.role}</h3>
+          <h3 className={`mt-2 font-semibold leading-[1.1] tracking-tight ${compact ? "text-2xl" : "text-3xl xl:text-[2.4rem]"}`}>{mission.role}</h3>
           <p className="mt-1 text-muted">
             <span className="text-ink font-medium">{mission.company}</span>, {mission.location}
           </p>
@@ -219,7 +225,7 @@ export default function Experience() {
       <div ref={containerRef} style={{ height: `${N * 70 + 60}vh` }} className="relative hidden lg:block">
         <div className="sticky top-0 h-screen overflow-hidden flex flex-col max-w-7xl mx-auto px-10 pt-24 pb-10">
           <div className="flex items-end justify-between gap-10">
-            <h2 className="wide font-extrabold tracking-tight leading-none text-[clamp(2.1rem,4vw,3.2rem)]">
+            <h2 className="wide font-extrabold tracking-[-0.03em] leading-[0.9] text-[clamp(2.75rem,5.5vw,4.75rem)]">
               Parcours
             </h2>
             <p className="text-muted max-w-md text-right">
@@ -227,7 +233,7 @@ export default function Experience() {
             </p>
           </div>
 
-          <div className="relative h-[26vh] min-h-[150px] mt-8 mb-12">
+          <div className="relative h-[22vh] min-h-[140px] mt-8 mb-12">
             <Trajectory active={active} onPick={scrollToMission} drawn={drawn} />
           </div>
 
