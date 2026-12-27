@@ -80,22 +80,65 @@ function levelIndex(lvl: string) {
   return found.length ? CEFR.indexOf(found[found.length - 1]) : 0;
 }
 
-function LanguageGauge({ level, dark }: { level: string; dark: boolean }) {
+/* Une langue du bandeau : arrive en glissant, puis sa jauge se remplit cran par cran. */
+function LanguageItem({ name, level, index, active }: { name: string; level: string; index: number; active: boolean }) {
+  const reduce = useReducedMotion();
   const reached = levelIndex(level);
+  const [hover, setHover] = useState(false);
+  const base = 0.25 + index * 0.35; // chaque langue démarre après la précédente
+
   return (
-    <div className="mt-5">
-      <div className="flex gap-1.5">
+    <motion.div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      initial={reduce ? false : { opacity: 0, y: 14 }}
+      animate={active ? { opacity: 1, y: 0 } : undefined}
+      transition={{ delay: base, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+      className="flex-1 min-w-[12rem] px-0 sm:px-6 py-3 sm:py-0 first:pl-0"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-semibold">{name}</p>
+        <p className="text-sm text-muted">{level}</p>
+      </div>
+      <div className="relative mt-2.5 flex gap-1">
         {CEFR.map((c, i) => (
-          <span
-            key={c}
-            className={`h-1.5 flex-1 rounded-full ${
-              i <= reached ? (dark ? "bg-paper" : "bg-accent") : dark ? "bg-paper/20" : "bg-line"
-            }`}
-          />
+          <span key={c} className="relative h-1.5 flex-1 rounded-full bg-line overflow-visible">
+            {i <= reached && (
+              <motion.span
+                className={`absolute inset-0 rounded-full origin-left ${hover && i === reached ? "bg-accent" : "bg-ink"}`}
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={active ? { scaleX: 1 } : undefined}
+                transition={{ delay: base + 0.3 + i * 0.09, duration: 0.25, ease: "easeOut" }}
+              />
+            )}
+            {/* Niveau atteint, affiché au survol */}
+            {i === reached && (
+              <span
+                className={`absolute -top-6 left-1/2 -translate-x-1/2 rounded-md bg-accent text-paper px-1.5 py-0.5 text-[0.65rem] font-bold tabular transition-all duration-200 ${
+                  hover ? "opacity-100 -translate-y-0.5" : "opacity-0 translate-y-1"
+                }`}
+              >
+                {c}
+              </span>
+            )}
+          </span>
         ))}
       </div>
-      <div className={`mt-1.5 flex justify-between text-[0.65rem] font-semibold tabular ${dark ? "text-paper/60" : "text-muted"}`}>
-        {CEFR.map((c) => <span key={c}>{c}</span>)}
+    </motion.div>
+  );
+}
+
+/* Bandeau compact des langues, animé à son apparition. */
+function LanguagesStrip() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  return (
+    <div ref={ref} className="mt-6 rounded-[1.5rem] bg-paper px-6 md:px-8 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0 shadow-[0_20px_40px_-35px_rgba(14,23,38,0.4)]">
+      <p className="sm:pr-8 sm:mr-2 sm:border-r border-line text-sm font-semibold text-muted shrink-0">Langues</p>
+      <div className="flex flex-col sm:flex-row flex-1 sm:divide-x divide-line">
+        {languages.map(([name, level], i) => (
+          <LanguageItem key={name} name={name} level={level} index={i} active={inView} />
+        ))}
       </div>
     </div>
   );
@@ -195,21 +238,8 @@ export default function Education() {
           <CourseCard item={course} />
         </div>
 
-        {/* Langues */}
-        <div className="mt-6 grid sm:grid-cols-3 gap-6">
-          {languages.map(([lang, lvl], i) => (
-            <div
-              key={lang}
-              className={`rounded-[2rem] p-7 transition-transform duration-300 hover:-translate-y-1 ${i === 0 ? "bg-accent text-paper" : "bg-paper shadow-[0_20px_40px_-35px_rgba(14,23,38,0.4)]"}`}
-            >
-              <div className="flex items-end justify-between gap-4">
-                <p className="display text-3xl">{lang}</p>
-                <p className={`text-sm font-semibold ${i === 0 ? "text-paper/80" : "text-muted"}`}>{lvl}</p>
-              </div>
-              <LanguageGauge level={lvl} dark={i === 0} />
-            </div>
-          ))}
-        </div>
+        {/* Langues : bandeau compact animé */}
+        <LanguagesStrip />
       </Container>
     </Block>
   );
