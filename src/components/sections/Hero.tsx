@@ -12,17 +12,18 @@ import {
   useTransform,
   MotionValue,
 } from "framer-motion";
-import { profile, risks } from "@/lib/data";
+import { experiences, profile, risks } from "@/lib/data";
 import type { Risk } from "@/lib/data";
+import { focusItem } from "@/lib/focus";
 
 /* ── Échelle de cotation (probabilité × impact) ───────────── */
 type Level = "critical" | "high" | "moderate" | "low";
 
 const LEVEL_COLOR: Record<Level, string> = {
-  critical: "#D2453A",
-  high:     "#E07B39",
-  moderate: "#E6A23C",
-  low:      "#3FA672",
+  critical: "#C8372D",
+  high:     "#D9692A",
+  moderate: "#D89A1E",
+  low:      "#2E8B5E",
 };
 
 const LEVEL_LABEL: Record<Level, string> = {
@@ -47,6 +48,7 @@ const MOVE  = 0.12;
 const windowFor = (k: number): [number, number] => [START + k * STEP, START + k * STEP + MOVE];
 
 const INHERENT_CRITICAL = risks.filter((r) => levelOf(...r.inherent) === "critical").length;
+const EXPERIENCE_IDS = new Set(experiences.map((e) => e.id));
 
 /* Centre d'une case, en % du plateau. Les risques qui partagent une case résiduelle sont décalés. */
 const center = ([p, i]: [number, number], dx = 0) => ({
@@ -60,8 +62,20 @@ const residualOffset = (risk: Risk) => {
   return twins.indexOf(risk) === 0 ? -5 : 5;
 };
 
-/* ── Marqueur de risque ───────────────────────────────────── */
-function Marker({ risk, k, progress }: { risk: Risk; k: number; progress: MotionValue<number> }) {
+/* ── Marqueur de risque (cliquable) ───────────────────────── */
+function Marker({
+  risk,
+  k,
+  progress,
+  selected,
+  onSelect,
+}: {
+  risk: Risk;
+  k: number;
+  progress: MotionValue<number>;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
   const [a, b] = windowFor(k);
   const from = center(risk.inherent);
   const to   = center(risk.residual, residualOffset(risk));
@@ -77,21 +91,34 @@ function Marker({ risk, k, progress }: { risk: Risk; k: number; progress: Motion
       <motion.span
         aria-hidden
         style={{ left: `${from.x}%`, top: `${from.y}%`, opacity: ghost }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full border border-dashed border-mist/40"
+        className="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full border border-dashed border-ink/30"
       />
-      <motion.span
-        title={`${risk.id} : ${risk.label}`}
+      <motion.button
+        type="button"
+        onClick={() => onSelect(risk.id)}
+        aria-label={`${risk.id} : ${risk.label}`}
+        aria-pressed={selected}
         style={{ left, top, backgroundColor: color }}
-        className="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full grid place-items-center text-[0.65rem] sm:text-[0.7rem] md:text-xs font-bold text-night shadow-[0_0_0_3px_#0E1726] tabular"
+        className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full grid place-items-center text-[0.65rem] sm:text-[0.7rem] md:text-xs font-bold text-white tabular transition-shadow hover:z-10 ${
+          selected ? "z-20 shadow-[0_0_0_3px_#FFFFFF,0_0_0_5px_#0E1726]" : "shadow-[0_0_0_3px_#FFFFFF]"
+        }`}
       >
         {risk.id}
-      </motion.span>
+      </motion.button>
     </>
   );
 }
 
 /* ── Plateau 5 × 5 ────────────────────────────────────────── */
-function RiskMatrix({ progress }: { progress: MotionValue<number> }) {
+function RiskMatrix({
+  progress,
+  selectedId,
+  onSelect,
+}: {
+  progress: MotionValue<number>;
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
   const rows = [5, 4, 3, 2, 1];
   const cols = [1, 2, 3, 4, 5];
 
@@ -99,7 +126,7 @@ function RiskMatrix({ progress }: { progress: MotionValue<number> }) {
     <figure className="w-full">
       <div className="grid grid-cols-[1.5rem_1fr] gap-2">
         <div className="flex items-center justify-center">
-          <span className="-rotate-90 whitespace-nowrap text-xs text-haze">Impact</span>
+          <span className="-rotate-90 whitespace-nowrap text-xs text-muted">Impact</span>
         </div>
         <div className="relative aspect-square">
           <div className="absolute inset-0 grid grid-cols-5 grid-rows-5 gap-1">
@@ -109,21 +136,68 @@ function RiskMatrix({ progress }: { progress: MotionValue<number> }) {
                 return (
                   <div
                     key={`${p}-${i}`}
-                    className="rounded-[3px]"
-                    style={{ backgroundColor: `${c}38`, boxShadow: `inset 0 0 0 1px ${c}59` }}
+                    className="rounded-[4px]"
+                    style={{ backgroundColor: `${c}24`, boxShadow: `inset 0 0 0 1px ${c}3D` }}
                   />
                 );
               })
             )}
           </div>
           {risks.map((r, k) => (
-            <Marker key={r.id} risk={r} k={k} progress={progress} />
+            <Marker
+              key={r.id}
+              risk={r}
+              k={k}
+              progress={progress}
+              selected={r.id === selectedId}
+              onSelect={onSelect}
+            />
           ))}
         </div>
         <div />
-        <figcaption className="text-center text-xs text-haze">Probabilité</figcaption>
+        <figcaption className="text-center text-xs text-muted">Probabilité</figcaption>
       </div>
     </figure>
+  );
+}
+
+/* ── Fiche du risque sélectionné ──────────────────────────── */
+function RiskCard({ risk, treated }: { risk: Risk; treated: boolean }) {
+  const before = levelOf(...risk.inherent);
+  const after  = levelOf(...risk.residual);
+  const isMission = EXPERIENCE_IDS.has(risk.target);
+
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="font-semibold text-lg leading-snug">
+          <span className="text-muted tabular mr-2">{risk.id}</span>
+          {risk.label}
+        </p>
+        <p className="text-sm font-semibold whitespace-nowrap">
+          <span style={{ color: LEVEL_COLOR[before] }}>{LEVEL_LABEL[before]}</span>
+          {treated && (
+            <>
+              <span className="text-muted mx-1.5">vers</span>
+              <span style={{ color: LEVEL_COLOR[after] }}>{LEVEL_LABEL[after]}</span>
+            </>
+          )}
+        </p>
+      </div>
+      <p className="mt-2 text-ink/85">
+        {treated ? "Traité par : " : "Traitement prévu : "}
+        <span className="font-medium text-ink">{risk.treatment}</span>
+      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">Mis en œuvre : {risk.appliedIn}</p>
+        <button
+          onClick={() => focusItem(risk.target)}
+          className="text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-ink"
+        >
+          {isMission ? "Voir la mission" : "Voir le projet"}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -135,6 +209,7 @@ export default function Hero() {
   const progress     = useMotionValue(0);
   const [treated, setTreated]     = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [picked, setPicked]       = useState<string | null>(null);
 
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
   const matrixInView = useInView(matrixRef, { once: true, amount: 0.6 });
@@ -166,6 +241,11 @@ export default function Hero() {
     setTreated(risks.filter((_, k) => v >= windowFor(k)[1]).length);
   });
 
+  // Sans choix du visiteur, la fiche suit le dernier risque traité.
+  const autoId   = risks[Math.max(0, treated - 1)].id;
+  const selected = risks.find((r) => r.id === (picked ?? autoId))!;
+  const selectedTreated = risks.indexOf(selected) < treated;
+
   const remainingCritical = risks.filter(
     (r, k) => k >= treated && levelOf(...r.inherent) === "critical"
   ).length;
@@ -189,61 +269,45 @@ export default function Hero() {
               <br />
               Voninjohary
             </h1>
-            <p className="mt-5 text-lg md:text-xl text-mist/90 max-w-[34rem] leading-snug">
+            <p className="mt-5 text-lg md:text-xl text-ink/85 max-w-[34rem] leading-snug">
               {profile.headline} chez DATAPROTECT. J&apos;identifie, j&apos;évalue et je traite
               les risques des systèmes d&apos;information.
             </p>
-
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#experience" className="rounded-full bg-mist text-night px-5 py-2.5 font-semibold hover:bg-low transition-colors">
+              <a href="#experience" className="rounded-full bg-ink text-paper px-5 py-2.5 font-semibold hover:bg-low transition-colors">
                 Voir mon parcours
               </a>
-              <a href="#contact" className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-mist transition-colors">
+              <a href="#contact" className="rounded-full border border-line px-5 py-2.5 font-semibold hover:border-ink transition-colors">
                 Me contacter
               </a>
             </div>
           </div>
 
-          {/* Cartographie (entre identité et suivi sur mobile, à droite sur desktop) */}
+          {/* Cartographie (entre identité et fiche sur mobile, à droite sur desktop) */}
           <div ref={matrixRef} className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center lg:pt-14">
-            <RiskMatrix progress={progress} />
+            <RiskMatrix progress={progress} selectedId={selected.id} onSelect={setPicked} />
+            <p className="mt-3 text-center text-sm text-muted">
+              Cliquez sur un risque pour voir comment je l&apos;ai traité.
+            </p>
           </div>
 
           {/* Suivi du traitement */}
           <div className="lg:col-start-1 lg:row-start-2">
-            <p aria-live="polite" className="text-sm md:text-base text-mist lg:mt-2">
-              {status}
-            </p>
-
-            <ol className="mt-4 border-t border-line">
-              {risks.map((r, k) => {
-                const done  = k < treated;
-                const level = done ? levelOf(...r.residual) : levelOf(...r.inherent);
-                return (
-                  <li key={r.id} className="grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-3 py-1.5 border-b border-line/60 text-sm">
-                    <span className="text-haze tabular">{r.id}</span>
-                    <span className={done ? "text-mist" : "text-mist/80"}>
-                      {r.label}
-                      {k === treated - 1 && (
-                        <span className="block text-xs text-low leading-snug mt-0.5">
-                          {r.treatment} ({r.appliedIn})
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-xs font-semibold whitespace-nowrap" style={{ color: LEVEL_COLOR[level] }}>
-                      {done ? "Traité" : LEVEL_LABEL[level]}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <p aria-live="polite" className="text-sm md:text-base text-ink mb-3">{status}</p>
+            <div className="h-1.5 rounded-full bg-line overflow-hidden mb-5">
+              <div
+                className="h-full rounded-full bg-low transition-[width] duration-300"
+                style={{ width: `${(treated / risks.length) * 100}%` }}
+              />
+            </div>
+            <RiskCard risk={selected} treated={selectedTreated} />
           </div>
         </div>
 
         <motion.p
           aria-hidden
           style={{ opacity: hintOpacity }}
-          className="hidden lg:block absolute bottom-6 inset-x-0 text-center text-sm text-haze"
+          className="hidden lg:block absolute bottom-6 inset-x-0 text-center text-sm text-muted"
         >
           Faites défiler pour traiter les risques
         </motion.p>

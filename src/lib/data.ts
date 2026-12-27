@@ -9,6 +9,7 @@ export interface Project {
   featured: boolean;
   period?: string;
   company?: string;
+  short: string;
 }
 
 export interface SkillGroup {
@@ -17,6 +18,8 @@ export interface SkillGroup {
   skills: string[];
   practice: string[];
   appliedIn: string[];
+  /** Identifiants des missions et projets où la compétence a servi */
+  evidence: string[];
 }
 
 export interface Experience {
@@ -34,6 +37,10 @@ export interface Experience {
   outcomes?: string[];
   note?: string;
   stack: string[];
+  short: string;
+  /** Position sur la trajectoire : étendue du périmètre, de 1 à 5 */
+  scope: number;
+  phase: string;
 }
 
 export interface Education {
@@ -54,18 +61,20 @@ export interface Risk {
   residual: [number, number];
   treatment: string;
   appliedIn: string;
+  /** Mission ou projet qui a traité ce risque */
+  target: string;
 }
 
 /* Cartographie du hero : chaque risque est traité par une compétence réellement mise en œuvre. */
 export const risks: Risk[] = [
-  { id: "R1", label: "Accès non maîtrisés",        inherent: [4, 5], residual: [2, 2], treatment: "Contrôle d'accès RBAC et modèle Zero Trust",   appliedIn: "ZeroGap, lab Zero Trust" },
-  { id: "R2", label: "Non-conformité ISO 27001",   inherent: [4, 4], residual: [1, 3], treatment: "Audit de conformité et plan d'action",          appliedIn: "DATAPROTECT, ZeroGap" },
-  { id: "R3", label: "Incident non détecté",       inherent: [5, 4], residual: [2, 2], treatment: "Supervision SIEM et règles de détection",       appliedIn: "Neerelab Technology" },
-  { id: "R4", label: "Propagation latérale",       inherent: [3, 5], residual: [1, 2], treatment: "Micro-segmentation et modèle PDP/PEP",          appliedIn: "Lab Zero Trust" },
-  { id: "R5", label: "Non-conformité DNSSI",       inherent: [3, 4], residual: [1, 1], treatment: "Évaluation des 104 règles DNSSI",               appliedIn: "ZeroGap" },
-  { id: "R6", label: "Vulnérabilité exploitable",  inherent: [4, 3], residual: [2, 1], treatment: "Test d'intrusion et remédiation",               appliedIn: "Pentest MS17-010" },
-  { id: "R7", label: "Compromission non qualifiée", inherent: [2, 4], residual: [1, 3], treatment: "Analyse forensique et extraction d'IoC",       appliedIn: "DFIR et analyse de malware" },
-  { id: "R8", label: "Dérive de projet",           inherent: [3, 3], residual: [1, 2], treatment: "Pilotage Agile et suivi des risques projet",   appliedIn: "Flairie" },
+  { id: "R1", label: "Accès non maîtrisés",        inherent: [4, 5], residual: [2, 2], treatment: "Contrôle d'accès RBAC et modèle Zero Trust",   appliedIn: "ZeroGap, lab Zero Trust", target: "zero-trust" },
+  { id: "R2", label: "Non-conformité ISO 27001",   inherent: [4, 4], residual: [1, 3], treatment: "Audit de conformité et plan d'action",          appliedIn: "DATAPROTECT, ZeroGap", target: "zerogap" },
+  { id: "R3", label: "Incident non détecté",       inherent: [5, 4], residual: [2, 2], treatment: "Supervision SIEM et règles de détection",       appliedIn: "Neerelab Technology", target: "soc-blue-team" },
+  { id: "R4", label: "Propagation latérale",       inherent: [3, 5], residual: [1, 2], treatment: "Micro-segmentation et modèle PDP/PEP",          appliedIn: "Lab Zero Trust", target: "zero-trust" },
+  { id: "R5", label: "Non-conformité DNSSI",       inherent: [3, 4], residual: [1, 1], treatment: "Évaluation des 104 règles DNSSI",               appliedIn: "ZeroGap", target: "zerogap" },
+  { id: "R6", label: "Vulnérabilité exploitable",  inherent: [4, 3], residual: [2, 1], treatment: "Test d'intrusion et remédiation",               appliedIn: "Pentest MS17-010", target: "pentest-ms17-010" },
+  { id: "R7", label: "Compromission non qualifiée", inherent: [2, 4], residual: [1, 3], treatment: "Analyse forensique et extraction d'IoC",       appliedIn: "DFIR et analyse de malware", target: "forensics-dfir" },
+  { id: "R8", label: "Dérive de projet",           inherent: [3, 3], residual: [1, 2], treatment: "Pilotage Agile et suivi des risques projet",   appliedIn: "Flairie", target: "flairie" },
 ];
 
 export const profile = {
@@ -83,6 +92,9 @@ export const profile = {
 export const experiences: Experience[] = [
   {
     id: "dataprotect-consultant",
+    short: "DATAPROTECT, consultante",
+    scope: 5,
+    phase: "GRC",
     role: "Consultante Sécurité SI Junior",
     company: "DATAPROTECT",
     location: "Casablanca (sur site)",
@@ -100,6 +112,9 @@ export const experiences: Experience[] = [
   },
   {
     id: "zerogap",
+    short: "ZeroGap (PFE)",
+    scope: 4,
+    phase: "PFE GRC",
     role: "Stagiaire PFE — Gouvernance, Risque & Conformité",
     project: "ZeroGap",
     company: "DATAPROTECT",
@@ -130,6 +145,9 @@ export const experiences: Experience[] = [
   },
   {
     id: "zero-trust",
+    short: "Lab Zero Trust",
+    scope: 3.5,
+    phase: "Architecture",
     role: "Architecte Sécurité — Mission freelance",
     project: "Zero Trust & micro-segmentation",
     company: "Mission indépendante",
@@ -155,6 +173,9 @@ export const experiences: Experience[] = [
   },
   {
     id: "flairie",
+    short: "Flairie",
+    scope: 3,
+    phase: "Pilotage",
     role: "Project Lead — Gestion de projet Agile",
     project: "Flairie",
     company: "Neerelab Technology",
@@ -175,6 +196,9 @@ export const experiences: Experience[] = [
   },
   {
     id: "soc-blue-team",
+    short: "SOC Neerelab",
+    scope: 2,
+    phase: "SOC",
     role: "Stagiaire SOC / Blue Team — Monitoring & Détection",
     company: "Neerelab Technology",
     location: "Rabat",
@@ -195,6 +219,9 @@ export const experiences: Experience[] = [
   },
   {
     id: "univers-plancher",
+    short: "Univers Plancher",
+    scope: 1,
+    phase: "Développement",
     role: "Stagiaire Développement Web — Plateforme de gestion d'API",
     company: "Univers Plancher",
     location: "Rabat (hybride)",
@@ -216,6 +243,7 @@ export const experiences: Experience[] = [
 export const projects: Project[] = [
   {
     id: "audit-ssi-iso27001",
+    short: "Audit ISO 27001",
     title: "Audit SSI — ISO 27001 & EBIOS RM",
     subtitle: "Gouvernance, risques et conformité SMSI",
     category: "GRC",
@@ -233,6 +261,7 @@ export const projects: Project[] = [
   },
   {
     id: "siem-monitoring",
+    short: "SIEM & supervision",
     title: "SIEM & supervision du parc",
     subtitle: "Wazuh · NetXMS · Pare-feu · Quarantaine",
     category: "Defensive Security",
@@ -251,6 +280,7 @@ export const projects: Project[] = [
   },
   {
     id: "forensics-dfir",
+    short: "DFIR",
     title: "DFIR & analyse de malware",
     subtitle: "Forensique mémoire · AsyncRAT · Cobalt Strike · Ghidra",
     category: "Forensics",
@@ -268,6 +298,7 @@ export const projects: Project[] = [
   },
   {
     id: "pentest-ms17-010",
+    short: "Pentest MS17-010",
     title: "Test d'intrusion Windows — MS17-010",
     subtitle: "Exploitation EternalBlue et rapport de remédiation",
     category: "Offensive Security",
@@ -285,6 +316,7 @@ export const projects: Project[] = [
   },
   {
     id: "ids-system",
+    short: "IDS Snort / Suricata",
     title: "Système de détection d'intrusion",
     subtitle: "Snort · Suricata · Surveillance réseau",
     category: "Defensive Security",
@@ -305,6 +337,7 @@ export const projects: Project[] = [
 export const skillGroups: SkillGroup[] = [
   {
     category: "Gouvernance, Risque & Conformité",
+    evidence: ["dataprotect-consultant", "zerogap", "audit-ssi-iso27001"],
     summary: "Le cœur de mon métier : évaluer, structurer et piloter la sécurité de l'information.",
     skills: ["ISO 27001", "DNSSI", "EBIOS RM", "SMSI", "SoA", "Gestion des risques SI", "Plans d'action", "PCA / PRA"],
     practice: [
@@ -317,6 +350,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "Pilotage de projet",
+    evidence: ["flairie", "zerogap"],
     summary: "Coordonner des équipes et des livrables dans un cadre structuré.",
     skills: ["Agile / Scrum", "Gestion de backlog", "Analyse des besoins", "Gestion des risques projet", "Documentation"],
     practice: [
@@ -328,6 +362,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "SOC & sécurité défensive",
+    evidence: ["soc-blue-team", "siem-monitoring", "ids-system", "zero-trust"],
     summary: "Détecter, analyser et répondre aux incidents de sécurité.",
     skills: ["Wazuh", "NetXMS", "Snort", "Suricata", "TheHive5", "MISP", "Cortex", "Réponse à incident"],
     practice: [
@@ -340,6 +375,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "Architecture & infrastructure",
+    evidence: ["zero-trust", "soc-blue-team"],
     summary: "Concevoir des environnements cloisonnés et résilients.",
     skills: ["Zero Trust", "NIST SP 800-207", "Docker", "AWS", "Linux", "Windows Server", "VMware", "VLAN", "SSL / TLS"],
     practice: [
@@ -352,6 +388,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "Tests d'intrusion",
+    evidence: ["zero-trust", "pentest-ms17-010"],
     summary: "Éprouver les défenses pour mieux recommander.",
     skills: ["Pentest", "Metasploit", "Nmap", "Hydra", "ffuf", "Nikto", "CVSS"],
     practice: [
@@ -363,6 +400,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "Forensique",
+    evidence: ["forensics-dfir"],
     summary: "Comprendre une compromission après coup.",
     skills: ["Volatility2", "Ghidra", "FTK Imager", "Extraction d'IoC", "MITRE ATT&CK"],
     practice: [
@@ -374,6 +412,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: "Développement sécurisé",
+    evidence: ["zerogap", "univers-plancher"],
     summary: "Construire des outils métier fiables, sécurisés dès la conception.",
     skills: ["React", "Node.js", "PostgreSQL", "Angular", "Spring Boot", "Java", "Python", "JWT / RBAC", "Swagger"],
     practice: [

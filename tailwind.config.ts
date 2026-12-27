@@ -9,16 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Bleu nuit de salle de pilotage + couleurs fonctionnelles d'une carte des risques
-        night: "#0E1726",
-        deep: "#15223A",
-        line: "#263552",
-        mist: "#E7ECF3",
-        haze: "#8C9BB3",
-        critical: "#D2453A",
-        high: "#E07B39",
-        moderate: "#E6A23C",
-        low: "#3FA672",
+        // Fond blanc, encre bleu nuit, couleurs fonctionnelles d'une carte des risques
+        paper: "#FFFFFF",
+        surface: "#F3F5F8",
+        line: "#E1E6ED",
+        ink: "#0E1726",
+        muted: "#5A6A82",
+        critical: "#C8372D",
+        high: "#D9692A",
+        moderate: "#D89A1E",
+        low: "#2E8B5E",
       },
       fontFamily: {
         sans: ["var(--font-archivo)", "system-ui", "sans-serif"],

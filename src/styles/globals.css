@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 html {
-  background: #0E1726;
+  background: #FFFFFF;
   scroll-behavior: auto;
   scroll-padding-top: 4.5rem;
 }
 
 body {
-  background: #0E1726;
-  color: #E7ECF3;
+  background: #FFFFFF;
+  color: #0E1726;
   font-family: var(--font-archivo), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -18,12 +18,12 @@ body {
 }
 
 ::selection {
-  background: #3FA672;
-  color: #0E1726;
+  background: #0E1726;
+  color: #FFFFFF;
 }
 
 :focus-visible {
-  outline: 2px solid #E6A23C;
+  outline: 2px solid #D9692A;
   outline-offset: 3px;
 }
 
@@ -34,4 +34,20 @@ body {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Carrousel mobile du parcours : défilement natif aimanté, sans barre visible */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

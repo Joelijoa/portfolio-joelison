@@ -43,7 +43,7 @@ export default function Nav() {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
-        scrolled || menuOpen ? "bg-night/85 backdrop-blur-md border-b border-line" : "border-b border-transparent"
+        scrolled || menuOpen ? "bg-paper/90 backdrop-blur-md border-b border-line" : "border-b border-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 md:px-10 h-16 flex items-center justify-between">
@@ -60,7 +60,7 @@ export default function Nav() {
               <li key={id}>
                 <button
                   onClick={() => go(id)}
-                  className={`transition-colors ${active === id ? "text-mist" : "text-haze hover:text-mist"}`}
+                  className={`transition-colors ${active === id ? "text-ink" : "text-muted hover:text-ink"}`}
                 >
                   {label}
                   <span
@@ -90,7 +90,7 @@ export default function Nav() {
               <li key={id}>
                 <button
                   onClick={() => go(id)}
-                  className={`w-full text-left py-2.5 ${active === id ? "text-low" : "text-mist"}`}
+                  className={`w-full text-left py-2.5 ${active === id ? "text-low" : "text-ink"}`}
                 >
                   {label}
                 </button>
