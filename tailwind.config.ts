@@ -23,8 +23,7 @@ const config: Config = {
         accent: "#9E1F45",
       },
       fontFamily: {
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Impact", "sans-serif"],
+        sans: ["var(--font-onest)", "system-ui", "sans-serif"],
       },
     },
   },

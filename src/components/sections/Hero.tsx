@@ -63,7 +63,7 @@ export default function Hero() {
   const opacity = useTransform(scrollY, [0, height], reduce ? [1, 1] : [1, 0.35]);
 
   return (
-    <section id="hero" ref={ref} className="sticky z-0 bg-paper" style={{ top: stickTop }}>
+    <section id="hero" ref={ref} data-tone="paper" className="sticky z-0 bg-paper" style={{ top: stickTop }}>
       <motion.div style={{ scale, opacity }} className="origin-top max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-36 pb-16 md:pb-24 min-h-[88vh] flex flex-col">
         {/* Qui je suis, en une ligne */}
         <div className="flex flex-wrap items-center gap-3">

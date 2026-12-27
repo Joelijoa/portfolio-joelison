@@ -28,7 +28,7 @@ export default function Block({
 }) {
   if (overlap) {
     return (
-      <section id={id} className={`relative z-10 ${BG[tone]} rounded-t-[2rem] md:rounded-t-[3.5rem] ${className}`}>
+      <section id={id} data-tone={tone} className={`relative z-10 ${BG[tone]} rounded-t-[2rem] md:rounded-t-[3.5rem] ${className}`}>
         {children}
       </section>
     );
@@ -38,6 +38,7 @@ export default function Block({
     <div className={prev ? BG[prev].split(" ")[0] : ""}>
       <section
         id={id}
+        data-tone={tone}
         className={`${BG[tone]} ${rounded ? "rounded-t-[2rem] md:rounded-t-[3.5rem]" : ""} ${className}`}
       >
         {children}

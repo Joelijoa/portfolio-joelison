@@ -13,8 +13,8 @@ const MISSIONS = [...experiences].reverse();
 const N = MISSIONS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/* La colonne gauche d'une face fait ~26rem utiles ; une lettre condensée occupe ~0,54 em. */
-const phaseSize = (word: string) => `${Math.min(5.5, 25 / (word.length * 0.56)).toFixed(2)}rem`;
+/* La colonne gauche d'une face fait ~26rem utiles ; une capitale grasse occupe ~0,7 em. */
+const phaseSize = (word: string) => `${Math.min(4.5, 25 / (word.length * 0.72)).toFixed(2)}rem`;
 
 /* Couleur de face par mission, comme les couleurs d'un cube : on commence par le bordeaux. */
 const FACE: { bg: string; text: string; muted: string; chip: string }[] = [

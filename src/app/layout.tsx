@@ -1,23 +1,14 @@
 import type { Metadata } from "next";
-import { Big_Shoulders_Display, Bricolage_Grotesque } from "next/font/google";
+import { Onest } from "next/font/google";
 import "@/styles/globals.css";
 import { contact } from "@/lib/data";
 
 const BASE_URL = "https://portfolio-joelison-efbp.vercel.app";
 
-// Titres d'affiche : capitale condensée d'inspiration architecturale.
-const display = Big_Shoulders_Display({
+// Une seule famille, minimaliste : Onest pour les titres comme pour le texte.
+const onest = Onest({
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-// Texte courant : grotesque à caractère, axe optique pour rester lisible en petit.
-const body = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-body",
+  variable: "--font-onest",
   display: "swap",
 });
 
@@ -93,7 +84,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${body.variable}`}>
+    <html lang="fr" className={onest.variable}>
       <body>
         <script
           type="application/ld+json"
