@@ -3,11 +3,13 @@
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import Nav from "@/components/ui/Nav";
 import Hero from "@/components/sections/Hero";
-import Experience from "@/components/sections/Experience";
-import Skills from "@/components/sections/Skills";
+import Statement from "@/components/sections/Statement";
 import Projects from "@/components/sections/Projects";
+import Skills from "@/components/sections/Skills";
+import Experience from "@/components/sections/Experience";
 import Education from "@/components/sections/Education";
 import Contact from "@/components/sections/Contact";
+import Footer from "@/components/sections/Footer";
 
 export default function Portfolio() {
   return (
@@ -15,12 +17,14 @@ export default function Portfolio() {
       <Nav />
       <main>
         <Hero />
-        <Experience />
-        <Skills />
+        <Statement />
         <Projects />
+        <Skills />
+        <Experience />
         <Education />
         <Contact />
       </main>
+      <Footer />
     </SmoothScrollProvider>
   );
 }

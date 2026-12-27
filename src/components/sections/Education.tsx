@@ -1,6 +1,6 @@
 import { education, languages } from "@/lib/data";
 import type { Education as EducationItem } from "@/lib/data";
-import Section from "@/components/ui/Section";
+import Block, { Container, Kicker } from "@/components/ui/Block";
 
 /* Sceau circulaire du diplôme, texte disposé sur le pourtour. */
 function Seal({ item }: { item: EducationItem }) {
@@ -53,31 +53,46 @@ function ProgressRing({ value }: { value: number }) {
 
 export default function Education() {
   return (
-    <Section id="education" title="Formation" layout="split" intro="Un socle d'ingénieure, complété par une formation continue centrée sur la conformité.">
-      <div className="grid lg:grid-cols-2 border-t-2 border-ink lg:divide-x divide-line">
-        {education.map((item) => (
-          <article key={item.id} className="py-10 lg:px-10 first:lg:pl-0 last:lg:pr-0 border-b lg:border-b-0 border-line flex flex-col sm:flex-row sm:items-center gap-6 md:gap-10">
-            {item.progress !== undefined ? <ProgressRing value={item.progress} /> : <Seal item={item} />}
-            <div>
-              <p className={`text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-accent"}`}>
-                {item.status}
-              </p>
-              <h3 className="mt-1.5 text-xl md:text-2xl font-semibold leading-tight">{item.title}</h3>
-              <p className="mt-2 text-ink/85">{item.specialty}</p>
-              <p className="text-muted">{item.school}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div className="pt-8 lg:border-t border-line flex flex-wrap items-baseline gap-x-10 gap-y-3">
-        <p className="font-semibold">Langues</p>
-        {languages.map(([lang, lvl]) => (
-          <p key={lang}>
-            {lang} <span className="text-muted">{lvl}</span>
+    <Block id="education" tone="surface" prev="paper">
+      <Container className="py-24 md:py-32">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <Kicker>Formation</Kicker>
+            <h2 className="mt-4 display text-[clamp(3rem,8vw,7rem)]">Les bases<br />et la suite.</h2>
+          </div>
+          <p className="text-muted max-w-xs md:text-right">
+            Un socle d&apos;ingénieure, complété par une formation continue centrée sur la conformité.
           </p>
-        ))}
-      </div>
-    </Section>
+        </div>
+
+        <div className="mt-16 grid md:grid-cols-2 gap-8 md:gap-10 max-w-5xl mx-auto">
+          {education.map((item, i) => (
+            <article
+              key={item.id}
+              className={`rounded-[2rem] bg-paper p-8 md:p-10 shadow-[0_30px_60px_-35px_rgba(14,23,38,0.4)] transition-transform duration-500 hover:rotate-0 ${
+                i % 2 === 0 ? "md:-rotate-2" : "md:rotate-2 md:mt-10"
+              }`}
+            >
+              {item.progress !== undefined ? <ProgressRing value={item.progress} /> : <Seal item={item} />}
+              <p className={`mt-8 text-sm font-semibold ${item.status === "En cours" ? "text-moderate" : "text-accent"}`}>
+                {item.status}, {item.period}
+              </p>
+              <h3 className="mt-2 display text-3xl md:text-4xl">{item.title}</h3>
+              <p className="mt-3 text-ink/85">{item.specialty}</p>
+              <p className="text-muted">{item.school}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-16 flex flex-wrap justify-center items-baseline gap-x-10 gap-y-3">
+          <p className="font-semibold">Langues</p>
+          {languages.map(([lang, lvl]) => (
+            <p key={lang}>
+              {lang} <span className="text-muted">{lvl}</span>
+            </p>
+          ))}
+        </div>
+      </Container>
+    </Block>
   );
 }

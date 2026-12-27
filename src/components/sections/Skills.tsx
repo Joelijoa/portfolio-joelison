@@ -1,155 +1,177 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences, projects, skillGroups } from "@/lib/data";
+import type { SkillGroup } from "@/lib/data";
 import { focusItem } from "@/lib/focus";
-import Section, { Chip } from "@/components/ui/Section";
+import Block, { Container, Kicker } from "@/components/ui/Block";
+import Pill from "@/components/ui/Pill";
 
-/* Preuves possibles : missions (de la plus récente à la plus ancienne) puis projets. */
-const ITEMS = [
-  ...experiences.map((e) => ({ id: e.id, label: e.short, kind: "Mission" })),
-  ...projects.map((p) => ({ id: p.id, label: p.short, kind: "Projet" })),
-];
+const N = skillGroups.length;
+const STEP_DEG = 360 / N;
+const LABELS = new Map([
+  ...experiences.map((e) => [e.id, e.short] as const),
+  ...projects.map((p) => [p.id, p.short] as const),
+]);
 
-const yOf = (index: number, count: number) => ((index + 0.5) / count) * 100;
+const SHORT_NAME: Record<string, string> = {
+  "Gouvernance, Risque & Conformité": "GRC",
+  "Pilotage de projet":               "Pilotage",
+  "SOC & sécurité défensive":         "SOC",
+  "Architecture & infrastructure":    "Architecture",
+  "Tests d'intrusion":                "Pentest",
+  "Forensique":                       "Forensique",
+  "Développement sécurisé":           "Développement",
+};
 
-export default function Skills() {
-  const [selected, setSelected] = useState(0);
-  const [hovered, setHovered]   = useState<number | null>(null);
-  const shown  = hovered ?? selected;
-  const group  = skillGroups[selected];
-  const linked = new Set(skillGroups[shown].evidence);
+const pad = (n: number) => String(n).padStart(2, "0");
 
+/* Détail d'un domaine (texte clair sur fond bleu nuit). */
+function DomainDetail({ group, index }: { group: SkillGroup; index: number }) {
   return (
-    <Section
-      id="skills"
-      title="Expertise"
-      layout="split"
-      intro="Chaque domaine est relié aux missions et projets où je l'ai réellement mis en œuvre. Sélectionnez-en un pour voir le détail."
-    >
-      {/* Desktop : graphe domaines → preuves */}
-      <div className="hidden lg:grid grid-cols-[minmax(0,19rem)_minmax(6rem,1fr)_minmax(0,17.5rem)] h-[34rem]">
-        <ul className="flex flex-col">
-          {skillGroups.map((g, i) => (
-            <li key={g.category} className="flex-1 flex">
-              <button
-                onClick={() => setSelected(i)}
-                onMouseEnter={() => setHovered(i)}
-                onMouseLeave={() => setHovered(null)}
-                aria-pressed={selected === i}
-                className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 text-left transition-colors ${
-                  shown === i ? "bg-ink text-paper" : "hover:bg-surface"
-                }`}
-              >
-                <span className="font-semibold leading-tight">{g.category}</span>
-                <span className={`text-sm tabular shrink-0 ${shown === i ? "text-paper/70" : "text-muted"}`}>
-                  {g.evidence.length}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden>
-          {/* Liens du domaine actif dessinés en dernier, donc au premier plan */}
-          {skillGroups
-            .flatMap((g, i) => g.evidence.map((id) => ({ g, i, id })))
-            .sort((a, b) => Number(a.i === shown) - Number(b.i === shown))
-            .map(({ g, i, id }) => {
-              const j  = ITEMS.findIndex((it) => it.id === id);
-              const y1 = yOf(i, skillGroups.length);
-              const y2 = yOf(j, ITEMS.length);
-              const on = i === shown;
-              return (
-                <path
-                  key={`${g.category}-${id}`}
-                  d={`M 0 ${y1} C 50 ${y1}, 50 ${y2}, 100 ${y2}`}
-                  fill="none"
-                  stroke={on ? "#9E1F45" : "#E1E6ED"}
-                  strokeWidth={on ? 2.5 : 1}
-                  vectorEffect="non-scaling-stroke"
-                  className="transition-[stroke] duration-300"
-                />
-              );
-            })}
-        </svg>
-
-        <ul className="flex flex-col">
-          {ITEMS.map((it) => {
-            const on = linked.has(it.id);
-            return (
-              <li key={it.id} className="flex-1 flex">
-                <button
-                  onClick={() => focusItem(it.id)}
-                  title={it.kind}
-                  className={`w-full flex items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors ${
-                    on ? "text-ink" : "text-muted/60 hover:text-ink"
-                  }`}
-                >
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 transition-colors ${on ? "bg-accent" : "bg-line"}`}
-                  />
-                  <span className={on ? "font-semibold" : ""}>{it.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {/* Mobile : sélecteur de domaines */}
-      <div className="lg:hidden flex flex-wrap gap-2">
-        {skillGroups.map((g, i) => (
+    <div>
+      <p className="text-sm font-semibold text-paper/60 tabular">{pad(index + 1)} / {pad(N)}</p>
+      <h3 className="mt-2 display text-4xl md:text-5xl">{group.category}</h3>
+      <p className="mt-4 text-lg text-paper/80 leading-snug max-w-lg">{group.summary}</p>
+      <ul className="mt-6 space-y-2 max-w-lg">
+        {group.practice.map((line) => (
+          <li key={line} className="relative pl-6 leading-snug text-paper/90">
+            <span aria-hidden className="absolute left-0 top-[0.45em] w-2.5 h-2.5 rounded-full bg-accent" />
+            {line}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {group.evidence.map((id) => (
           <button
-            key={g.category}
-            onClick={() => setSelected(i)}
-            aria-pressed={selected === i}
-            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-              selected === i ? "bg-ink text-paper border-ink" : "border-line"
-            }`}
+            key={id}
+            onClick={() => focusItem(id)}
+            className="rounded-full border border-paper/25 px-3.5 py-1.5 text-sm text-paper/90 hover:bg-paper hover:text-ink transition-colors"
           >
-            {g.category}
+            {LABELS.get(id)}
           </button>
         ))}
       </div>
+    </div>
+  );
+}
 
-      {/* Détail du domaine sélectionné */}
-      <div className="mt-12 lg:mt-16 border-t-2 border-ink pt-10 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10 lg:gap-16">
-        <div>
-          <h3 className="wide text-3xl md:text-[2.6rem] font-extrabold leading-[1.02] tracking-tight">{group.category}</h3>
-          <p className="mt-2 text-muted text-lg">{group.summary}</p>
-          <ul className="mt-6 space-y-2.5">
-            {group.practice.map((line) => (
-              <li key={line} className="relative pl-6 leading-relaxed">
-                <span aria-hidden className="absolute left-0 text-accent">✓</span>
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-semibold">Outils et référentiels</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {group.skills.map((s) => <Chip key={s}>{s}</Chip>)}
-          </div>
-          <p className="mt-8 text-sm font-semibold">Preuves</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {group.evidence.map((id) => {
-              const it = ITEMS.find((x) => x.id === id)!;
-              return (
-                <li key={id}>
-                  <button
-                    onClick={() => focusItem(id)}
-                    className="rounded-full bg-paper border border-line px-3.5 py-1.5 text-sm hover:border-ink transition-colors"
+/* Cadran : graduations et noms des domaines sur le pourtour, qui tournent avec le défilement. */
+function Dial({ rotate, active }: { rotate: ReturnType<typeof useSpring>; active: number }) {
+  return (
+    <div className="relative w-full max-w-[34rem] aspect-square mx-auto">
+      {/* Repère fixe en haut */}
+      <span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-accent z-10" />
+
+      <motion.div style={{ rotate }} className="absolute inset-0">
+        <svg viewBox="-200 -200 400 400" className="w-full h-full" aria-hidden>
+          <circle r={196} fill="none" stroke="rgba(255,255,255,0.18)" />
+          {Array.from({ length: 70 }).map((_, k) => {
+            const major = k % 10 === 0;
+            return (
+              <line
+                key={k}
+                x1={0}
+                y1={-196}
+                x2={0}
+                y2={major ? -178 : -186}
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth={major ? 2 : 1}
+                transform={`rotate(${(k * 360) / 70})`}
+              />
+            );
+          })}
+          {skillGroups.map((g, i) => (
+            <text
+              key={g.category}
+              transform={`rotate(${i * STEP_DEG}) translate(0 -150)`}
+              textAnchor="middle"
+              fontSize={13}
+              fontWeight={700}
+              letterSpacing={1.5}
+              fill={i === active ? "#FFFFFF" : "rgba(255,255,255,0.45)"}
+            >
+              {SHORT_NAME[g.category]?.toUpperCase()}
+            </text>
+          ))}
+        </svg>
+      </motion.div>
+
+      {/* Centre : numéro du domaine actif */}
+      <div className="absolute inset-[31%] rounded-full bg-paper text-ink grid place-items-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={active}
+            initial={{ y: "70%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-70%", opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="display text-[clamp(3rem,7vw,6rem)] tabular"
+          >
+            {pad(active + 1)}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export default function Skills() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
+  const rotate = useSpring(useTransform(scrollYProgress, [0.05, 0.95], [0, -(N - 1) * STEP_DEG]), { stiffness: 80, damping: 20 });
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setActive(Math.min(N - 1, Math.max(0, Math.round(((v - 0.05) / 0.9) * (N - 1)))));
+  });
+
+  const title = <h2 className="mt-4 display text-[clamp(3rem,6.5vw,6rem)]">Ce que<br />je maîtrise.</h2>;
+
+  return (
+    <Block id="skills" tone="ink" prev="paper">
+      {/* Desktop : cadran épinglé qui tourne au défilement */}
+      <div ref={containerRef} style={{ height: `${N * 55 + 60}vh` }} className="relative hidden lg:block">
+        <div className="sticky top-0 h-screen overflow-hidden">
+          <Container className="h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-16 items-center">
+            <div>
+              <Kicker tone="ink">Expertise</Kicker>
+              {title}
+              <div className="mt-10 min-h-[22rem]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={active}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25 }}
                   >
-                    {it.label} <span className="text-muted">({it.kind.toLowerCase()})</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                    <DomainDetail group={skillGroups[active]} index={active} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+            <div>
+              <Dial rotate={rotate} active={active} />
+              <p className="mt-6 text-center text-xs font-semibold uppercase tracking-wide text-paper/50">
+                Faites défiler pour tourner le cadran
+              </p>
+            </div>
+          </Container>
         </div>
       </div>
-    </Section>
+
+      {/* Mobile / tablette : domaines empilés */}
+      <Container className="lg:hidden py-24">
+        <Kicker tone="ink">Expertise</Kicker>
+        {title}
+        <div className="mt-12 space-y-14">
+          {skillGroups.map((g, i) => <DomainDetail key={g.category} group={g} index={i} />)}
+        </div>
+        <div className="mt-14"><Pill href="#contact" variant="light">Me contacter</Pill></div>
+      </Container>
+    </Block>
   );
 }

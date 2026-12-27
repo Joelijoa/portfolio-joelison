@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Pill from "@/components/ui/Pill";
 
 const SECTIONS = [
-  { id: "experience", label: "Parcours" },
-  { id: "skills",     label: "Expertise" },
   { id: "projects",   label: "Projets" },
+  { id: "skills",     label: "Expertise" },
+  { id: "experience", label: "Parcours" },
   { id: "education",  label: "Formation" },
   { id: "contact",    label: "Contact" },
 ];
@@ -41,56 +42,58 @@ export default function Nav() {
   };
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
-        scrolled || menuOpen ? "bg-paper/90 backdrop-blur-md border-b border-line" : "border-b border-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-5 md:px-10 h-16 flex items-center justify-between">
+    <header className="fixed top-0 inset-x-0 z-40 px-3 md:px-6 pt-3">
+      <div
+        className={`max-w-7xl mx-auto h-14 px-3 md:px-4 rounded-full flex items-center justify-between transition-all duration-300 ${
+          scrolled || menuOpen ? "bg-paper/90 backdrop-blur-md shadow-[0_10px_30px_-18px_rgba(14,23,38,0.45)]" : ""
+        }`}
+      >
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="font-semibold tracking-tight"
+          className="display text-2xl pl-2"
+          aria-label="Haut de page"
         >
-          Joanna Joelison
+          Joelison<span className="text-accent">.</span>
         </button>
 
         <nav aria-label="Sections" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-sm">
-            {SECTIONS.map(({ id, label }) => (
+          <ul className="flex items-center gap-1 text-sm font-medium">
+            {SECTIONS.slice(0, -1).map(({ id, label }) => (
               <li key={id}>
                 <button
                   onClick={() => go(id)}
-                  className={`transition-colors ${active === id ? "text-ink" : "text-muted hover:text-ink"}`}
+                  className={`rounded-full px-3.5 py-2 transition-colors ${active === id ? "bg-ink text-paper" : "hover:bg-surface"}`}
                 >
                   {label}
-                  <span
-                    aria-hidden
-                    className={`block h-0.5 mt-1 rounded-full bg-accent transition-transform origin-left ${active === id ? "scale-x-100" : "scale-x-0"}`}
-                  />
                 </button>
               </li>
             ))}
           </ul>
         </nav>
 
-        <button
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          className="md:hidden text-sm px-3 py-1.5 rounded-full border border-line"
-        >
-          {menuOpen ? "Fermer" : "Menu"}
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <Pill onClick={() => go("contact")}>Me contacter</Pill>
+          </div>
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="md:hidden text-sm font-semibold px-4 py-2 rounded-full border border-ink/20 bg-paper"
+          >
+            {menuOpen ? "Fermer" : "Menu"}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Sections" className="md:hidden border-t border-line">
-          <ul className="px-5 py-3">
+        <nav id="mobile-menu" aria-label="Sections" className="md:hidden mt-2 rounded-3xl bg-paper shadow-[0_20px_40px_-20px_rgba(14,23,38,0.45)] p-3">
+          <ul>
             {SECTIONS.map(({ id, label }) => (
               <li key={id}>
                 <button
                   onClick={() => go(id)}
-                  className={`w-full text-left py-2.5 ${active === id ? "text-accent" : "text-ink"}`}
+                  className={`w-full text-left display text-3xl px-3 py-2 ${active === id ? "text-accent" : "text-ink"}`}
                 >
                   {label}
                 </button>
