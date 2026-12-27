@@ -1,17 +1,17 @@
 ﻿"use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { contact, profile } from "@/lib/data";
 import Block from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 import { openContact } from "@/lib/focus";
 
-/* Tampons ronds posés en désordre à côté de la colonne « Ailleurs ». */
+/* Tampons rectangulaires posés en désordre à côté de la colonne « Ailleurs ». */
 const STAMPS = [
-  { text: "ISO 27001",  ring: "Conformité · Audit · Risques · ",       pos: "left-0 top-0",          rot: -12, size: "w-40 h-40" },
-  { text: "DNSSI",      ring: "Maroc · Sécurité des SI · ",            pos: "left-[8.25rem] top-[3.5rem]", rot: 9, size: "w-36 h-36" },
-  { text: "Casablanca", ring: "Joanna Joelison · Consultante GRC · ",  pos: "left-[2.5rem] top-[9rem]", rot: -5, size: "w-40 h-40" },
+  { text: "ISO 27001",  top: "Conformité",      bottom: "Audit · Risques",      pos: "left-0 top-2",               rot: -10 },
+  { text: "DNSSI",      top: "Maroc",           bottom: "Sécurité des SI",      pos: "left-[5.5rem] top-[7.75rem]", rot: 7 },
+  { text: "Casablanca", top: "Joanna Joelison", bottom: "Consultante GRC",      pos: "left-[0.5rem] top-[15rem]",  rot: -4 },
 ];
 
 const LINKS = [
@@ -55,32 +55,22 @@ function useCasablancaTime() {
   return time;
 }
 
-/* Tampon encreur blanc : double cercle, inscription sur le pourtour, libellé au centre. */
+/* Tampon encreur blanc rectangulaire : double cadre, mention en haut et en bas, libellé au centre. */
 function Stamp({ stamp, spin, className = "" }: { stamp: (typeof STAMPS)[number]; spin?: MotionValue<number>; className?: string }) {
-  const id = useId().replace(/:/g, "");
   const still = useMotionValue(0);
   const rotate = useTransform(spin ?? still, (r) => r + stamp.rot);
   return (
     <motion.div
       aria-hidden
       style={{ rotate }}
-      whileHover={{ scale: 1.08, rotate: 0 }}
-      className={`cursor-default text-paper/90 ${stamp.size} ${className || "relative"}`}
+      whileHover={{ scale: 1.06, rotate: 0 }}
+      className={`cursor-default text-paper/90 border-[3px] border-current rounded-md p-1 ${className || "relative"}`}
     >
-      <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full">
-        <defs>
-          <path id={`stamp-${id}`} d="M 100 100 m -74 0 a 74 74 0 1 1 148 0 a 74 74 0 1 1 -148 0" />
-        </defs>
-        <circle cx={100} cy={100} r={96} fill="none" stroke="currentColor" strokeWidth={4} />
-        <circle cx={100} cy={100} r={88} fill="none" stroke="currentColor" strokeWidth={1.2} />
-        <circle cx={100} cy={100} r={58} fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 4" />
-        <text fontSize={14} fontWeight={700} letterSpacing={2} fill="currentColor">
-          <textPath href={`#stamp-${id}`} textLength={460} lengthAdjust="spacing">{stamp.ring.toUpperCase()}</textPath>
-        </text>
-      </svg>
-      <span className="absolute inset-0 grid place-items-center display text-[0.8rem] lg:text-[0.9rem] text-center leading-none">
-        {stamp.text}
-      </span>
+      <div className="border border-current rounded-[0.2rem] px-5 py-2.5 text-center">
+        <p className="text-[0.6rem] font-bold uppercase tracking-[0.25em] whitespace-nowrap">{stamp.top}</p>
+        <p className="my-1.5 border-y border-dashed border-current py-1.5 display text-xl lg:text-2xl leading-none whitespace-nowrap">{stamp.text}</p>
+        <p className="text-[0.6rem] font-bold uppercase tracking-[0.25em] whitespace-nowrap">{stamp.bottom}</p>
+      </div>
     </motion.div>
   );
 }
@@ -153,11 +143,11 @@ export default function Footer() {
           </div>
 
           {/* Tampons, posés en désordre */}
-          <div className="relative hidden lg:block self-start h-[19rem] -mt-6">
+          <div className="relative hidden lg:block self-start h-[22rem] -mt-6">
             {STAMPS.map((st) => <Stamp key={st.text} stamp={st} spin={spin} className={`absolute ${st.pos}`} />)}
           </div>
-          <div className="lg:hidden md:col-span-3 flex flex-wrap justify-center gap-2 -my-2">
-            {STAMPS.map((st, i) => <Stamp key={st.text} stamp={{ ...st, size: "w-28 h-28" }} className={i === 1 ? "relative mt-6" : "relative"} />)}
+          <div className="lg:hidden md:col-span-3 flex flex-wrap justify-center gap-4 py-2">
+            {STAMPS.map((st, i) => <Stamp key={st.text} stamp={st} className={i === 1 ? "relative mt-5" : "relative"} />)}
           </div>
         </div>
 
