@@ -9,17 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palette "rapport d'audit" : papier technique, encre marine, stylo rouge d'auditeur
-        paper: "#EBEFF3",
-        sheet: "#F7F9FB",
-        ink: "#15233C",
-        "ink-soft": "#4B5B73",
-        rule: "#C5CEDA",
-        audit: "#B5301C",
+        // Bleu nuit de salle de pilotage + couleurs fonctionnelles d'une carte des risques
+        night: "#0E1726",
+        deep: "#15223A",
+        line: "#263552",
+        mist: "#E7ECF3",
+        haze: "#8C9BB3",
+        critical: "#D2453A",
+        high: "#E07B39",
+        moderate: "#E6A23C",
+        low: "#3FA672",
       },
       fontFamily: {
-        sans: ["var(--font-plex)", "system-ui", "sans-serif"],
-        condensed: ["var(--font-plex-condensed)", "var(--font-plex)", "system-ui", "sans-serif"],
+        sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
       },
     },
   },

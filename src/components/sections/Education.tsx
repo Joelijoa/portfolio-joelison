@@ -1,58 +1,51 @@
 import { education, languages } from "@/lib/data";
-import { Clause, DOC_GRID } from "@/components/doc/Clause";
+import Section from "@/components/ui/Section";
 
 export default function Education() {
   return (
-    <Clause id="education" number="5" title="Formation">
-      {education.map((item) => (
-        <article
-          key={item.id}
-          className={`${DOC_GRID} py-8 border-t border-dotted border-rule first:border-t-0 first:pt-0`}
-        >
-          <div className="mb-2 md:mb-0 text-sm text-ink-soft leading-snug">
-            <span className="block">{item.period}</span>
-            <span className={`block mt-1 ${item.status === "En cours" ? "font-semibold text-ink" : ""}`}>
-              {item.status}
-            </span>
-          </div>
-
-          <div>
-            <h3 className="font-condensed font-semibold text-ink text-[1.5rem] md:text-[1.75rem] leading-tight">
-              {item.title}
-            </h3>
-            <p className="mt-1 text-ink">{item.specialty}</p>
-            <p className="text-ink-soft">{item.school}</p>
+    <Section id="education" title="Formation">
+      <div className="grid md:grid-cols-2 gap-5">
+        {education.map((item) => (
+          <article key={item.id} className="rounded-2xl border border-line p-6 md:p-8">
+            <p className="text-sm text-haze tabular">
+              {item.period}
+              {item.status === "En cours" ? (
+                <span className="text-moderate">, en cours</span>
+              ) : (
+                <span className="text-low">, obtenu</span>
+              )}
+            </p>
+            <h3 className="mt-2 text-xl md:text-2xl font-semibold leading-tight">{item.title}</h3>
+            <p className="mt-1 text-mist/90">{item.specialty}</p>
+            <p className="text-haze">{item.school}</p>
 
             {item.progress !== undefined && (
-              <div className="mt-4 max-w-sm">
+              <div className="mt-6">
                 <div
                   role="progressbar"
                   aria-valuenow={item.progress}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label="Progression de la formation"
-                  className="h-1.5 bg-rule"
+                  className="h-1.5 rounded-full bg-line overflow-hidden"
                 >
-                  <div className="h-full bg-ink" style={{ width: `${item.progress}%` }} />
+                  <div className="h-full rounded-full bg-moderate" style={{ width: `${item.progress}%` }} />
                 </div>
-                <p className="mt-1.5 text-sm text-ink-soft">{item.progress} % réalisés</p>
+                <p className="mt-2 text-sm text-haze tabular">{item.progress} % réalisés</p>
               </div>
             )}
-          </div>
-        </article>
-      ))}
-
-      <div className={`${DOC_GRID} pt-8 border-t border-dotted border-rule`}>
-        <p className="mb-2 md:mb-0 text-sm text-ink-soft">Langues</p>
-        <ul className="flex flex-wrap gap-x-8 gap-y-1 text-ink">
-          {languages.map(([lang, lvl]) => (
-            <li key={lang}>
-              <span className="font-medium">{lang}</span>
-              <span className="text-ink-soft"> ({lvl})</span>
-            </li>
-          ))}
-        </ul>
+          </article>
+        ))}
       </div>
-    </Clause>
+
+      <p className="mt-8 text-haze">
+        Langues :{" "}
+        {languages.map(([lang, lvl], i) => (
+          <span key={lang}>
+            <span className="text-mist">{lang}</span> ({lvl}){i < languages.length - 1 ? ", " : ""}
+          </span>
+        ))}
+      </p>
+    </Section>
   );
 }

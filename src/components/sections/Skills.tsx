@@ -1,82 +1,70 @@
-import { skillGroups } from "@/lib/data";
-import { Clause, DOC_GRID } from "@/components/doc/Clause";
+"use client";
 
-const ref = (i: number) => `A.${i + 1}`;
+import { useState } from "react";
+import { skillGroups } from "@/lib/data";
+import Section, { Chip } from "@/components/ui/Section";
 
 export default function Skills() {
-  return (
-    <Clause
-      id="skills"
-      number="3"
-      title="Déclaration d'applicabilité"
-      intro="Comme dans une SoA ISO 27001 : chaque domaine de compétence est déclaré applicable et justifié par les missions où il a été mis en œuvre."
-    >
-      <div className={DOC_GRID}>
-        <div className="hidden md:block" />
+  const [open, setOpen] = useState<number | null>(0);
 
-        {/* Desktop : tableau SoA */}
-        <div className="hidden md:block xl:col-span-2 overflow-x-auto">
-          <table className="w-full min-w-[46rem] border-collapse text-left text-[0.9375rem]">
-            <thead>
-              <tr className="border-y-2 border-ink text-sm">
-                <th scope="col" className="py-3 pr-4 font-semibold w-14">Réf.</th>
-                <th scope="col" className="py-3 pr-6 font-semibold w-[30%]">Domaine</th>
-                <th scope="col" className="py-3 pr-6 font-semibold">Mesures mises en œuvre</th>
-                <th scope="col" className="py-3 pr-6 font-semibold w-24">Applicable</th>
-                <th scope="col" className="py-3 font-semibold w-[18%]">Justification</th>
-              </tr>
-            </thead>
-            <tbody>
-              {skillGroups.map((g, i) => (
-                <tr key={g.category} className="border-b border-rule align-top">
-                  <td className="py-5 pr-4 font-condensed font-semibold text-audit">{ref(i)}</td>
-                  <th scope="row" className="py-5 pr-6 font-normal">
-                    <span className="block font-semibold text-ink leading-snug">{g.category}</span>
-                    <span className="block mt-1.5 text-sm text-ink-soft leading-relaxed">
-                      {g.skills.join(", ")}
-                    </span>
-                  </th>
-                  <td className="py-5 pr-6">
-                    <ul className="space-y-2">
+  return (
+    <Section
+      id="skills"
+      title="Expertise"
+      intro="Sept domaines, chacun justifié par les missions où je l'ai mis en œuvre."
+    >
+      <ul className="border-t border-line">
+        {skillGroups.map((g, i) => {
+          const isOpen = open === i;
+          const panelId = `skill-panel-${i}`;
+          return (
+            <li key={g.category} className="border-b border-line">
+              <button
+                onClick={() => setOpen(isOpen ? null : i)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                className="w-full flex items-center gap-6 py-6 text-left group"
+              >
+                <span className="flex-1 text-xl md:text-[1.75rem] font-semibold leading-tight group-hover:text-low transition-colors">
+                  {g.category}
+                </span>
+                <span className="hidden md:block text-sm text-haze text-right max-w-[16rem]">
+                  {g.appliedIn.join(", ")}
+                </span>
+                <span
+                  aria-hidden
+                  className={`relative block w-4 h-4 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
+                >
+                  <span className="absolute inset-x-0 top-1/2 h-px bg-mist" />
+                  <span className="absolute inset-y-0 left-1/2 w-px bg-mist" />
+                </span>
+              </button>
+
+              {isOpen && (
+                <div id={panelId} className="pb-8 grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] gap-8">
+                  <div>
+                    <p className="text-haze">{g.summary}</p>
+                    <ul className="mt-4 space-y-2">
                       {g.practice.map((line) => (
-                        <li key={line} className="leading-snug text-ink">{line}</li>
+                        <li key={line} className="relative pl-6 leading-relaxed text-mist/90">
+                          <span aria-hidden className="absolute left-0 text-low">✓</span>
+                          {line}
+                        </li>
                       ))}
                     </ul>
-                  </td>
-                  <td className="py-5 pr-6 text-ink">
-                    <span aria-hidden className="mr-1">✓</span>Oui
-                  </td>
-                  <td className="py-5 text-sm text-ink-soft leading-relaxed">
-                    {g.appliedIn.join(", ")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile : une fiche par domaine */}
-        <div className="md:hidden border-t-2 border-ink">
-          {skillGroups.map((g, i) => (
-            <div key={g.category} className="py-6 border-b border-rule">
-              <div className="flex items-baseline gap-3">
-                <span className="font-condensed font-semibold text-audit">{ref(i)}</span>
-                <h3 className="font-semibold text-ink leading-snug">{g.category}</h3>
-              </div>
-              <ul className="mt-3 space-y-1.5">
-                {g.practice.map((line) => (
-                  <li key={line} className="leading-snug text-ink">{line}</li>
-                ))}
-              </ul>
-              <p className="mt-3 text-sm text-ink-soft leading-relaxed">{g.skills.join(", ")}</p>
-              <p className="mt-3 text-sm">
-                <span className="font-medium text-ink">Applicable</span>
-                <span className="text-ink-soft"> — mis en œuvre : {g.appliedIn.join(", ")}</span>
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Clause>
+                  </div>
+                  <div>
+                    <p className="text-sm text-haze mb-3 md:hidden">Mis en œuvre : {g.appliedIn.join(", ")}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {g.skills.map((s) => <Chip key={s}>{s}</Chip>)}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }

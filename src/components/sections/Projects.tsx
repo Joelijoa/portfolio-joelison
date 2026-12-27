@@ -1,6 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import { projects } from "@/lib/data";
 import type { Project } from "@/lib/data";
-import { Clause, DOC_GRID } from "@/components/doc/Clause";
+import Section, { Chip } from "@/components/ui/Section";
 
 const CATEGORY_LABEL: Record<Project["category"], string> = {
   "GRC":                "Audit et conformité",
@@ -10,51 +13,60 @@ const CATEGORY_LABEL: Record<Project["category"], string> = {
   "Development":        "Développement",
 };
 
+function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <article className={`rounded-2xl border border-line bg-deep/50 p-6 md:p-8 flex flex-col ${wide ? "md:col-span-2" : ""}`}>
+      <p className="text-sm text-haze">
+        {CATEGORY_LABEL[project.category]}
+        {project.period && <span className="tabular">, {project.period}</span>}
+      </p>
+      <h3 className={`mt-2 font-semibold leading-tight ${wide ? "text-2xl md:text-3xl" : "text-xl md:text-2xl"}`}>
+        {project.title}
+      </h3>
+      <p className="mt-1 text-haze">{project.subtitle}</p>
+      <p className={`mt-4 leading-relaxed text-mist/90 ${wide ? "max-w-3xl" : ""}`}>{project.description}</p>
+
+      {open && (
+        <ol className="mt-5 space-y-2">
+          {project.highlights.map((h, i) => (
+            <li key={i} className="grid grid-cols-[1.5rem_1fr] leading-relaxed text-mist/90">
+              <span className="text-haze tabular">{i + 1}.</span>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-auto pt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap gap-1.5 flex-1">
+          {project.stack.slice(0, wide ? 6 : 4).map((s) => <Chip key={s}>{s}</Chip>)}
+        </div>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="text-sm font-medium text-mist underline underline-offset-4 decoration-line hover:decoration-mist"
+        >
+          {open ? "Masquer la démarche" : "Voir la démarche"}
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export default function Projects() {
   return (
-    <Clause
+    <Section
       id="projects"
-      number="4"
-      title="Travaux réalisés"
+      title="Projets"
       intro="Audits, analyses et mises en œuvre techniques menés en formation et en entreprise."
     >
-      {projects.map((p, i) => (
-        <article
-          key={p.id}
-          className={`${DOC_GRID} py-10 border-t border-dotted border-rule first:border-t-0 first:pt-0`}
-        >
-          <div className="mb-3 md:mb-0 text-sm leading-snug">
-            <span className="block font-condensed font-semibold text-audit text-base">Fiche 4.{i + 1}</span>
-            {p.period && <span className="block mt-1 text-ink-soft">{p.period}</span>}
-          </div>
-
-          <div>
-            <p className="text-sm text-ink-soft mb-1">
-              {CATEGORY_LABEL[p.category]}
-              {p.company && `, ${p.company}`}
-            </p>
-            <h3 className="font-condensed font-semibold text-ink text-[1.5rem] md:text-[1.75rem] leading-tight">
-              {p.title}
-            </h3>
-            <p className="mt-4 leading-relaxed text-ink">{p.description}</p>
-
-            <h4 className="mt-6 text-sm font-semibold text-ink">Démarche</h4>
-            <ol className="mt-2 space-y-1.5">
-              {p.highlights.map((h, j) => (
-                <li key={j} className="grid grid-cols-[1.75rem_1fr] leading-relaxed text-ink">
-                  <span className="text-ink-soft tabular-nums">{j + 1}.</span>
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ol>
-
-            <p className="mt-5 text-sm text-ink-soft leading-relaxed">
-              <span className="font-medium text-ink">Outils et référentiels : </span>
-              {p.stack.join(", ")}
-            </p>
-          </div>
-        </article>
-      ))}
-    </Clause>
+      <div className="grid md:grid-cols-2 gap-5 items-start">
+        {projects.map((p, i) => (
+          <ProjectCard key={p.id} project={p} wide={i === 0} />
+        ))}
+      </div>
+    </Section>
   );
 }

@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "@/styles/globals.css";
 import { contact } from "@/lib/data";
 
 const BASE_URL = "https://portfolio-joelison-efbp.vercel.app";
 
-const plex = IBM_Plex_Sans({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-plex",
-  display: "swap",
-});
-
-const plexCondensed = IBM_Plex_Sans_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-plex-condensed",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -92,7 +84,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${plex.variable} ${plexCondensed.variable}`}>
+    <html lang="fr" className={archivo.variable}>
       <body>
         <script
           type="application/ld+json"

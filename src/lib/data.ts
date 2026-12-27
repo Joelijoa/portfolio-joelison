@@ -46,12 +46,27 @@ export interface Education {
   progress?: number;
 }
 
-export const documentMeta = {
-  reference: "JJV-PRO-2026",
-  version: "3.0",
-  date: "Décembre 2026",
-  classification: "Public",
-};
+export interface Risk {
+  id: string;
+  label: string;
+  /** Position inhérente puis résiduelle : [probabilité, impact], de 1 à 5 */
+  inherent: [number, number];
+  residual: [number, number];
+  treatment: string;
+  appliedIn: string;
+}
+
+/* Cartographie du hero : chaque risque est traité par une compétence réellement mise en œuvre. */
+export const risks: Risk[] = [
+  { id: "R1", label: "Accès non maîtrisés",        inherent: [4, 5], residual: [2, 2], treatment: "Contrôle d'accès RBAC et modèle Zero Trust",   appliedIn: "ZeroGap, lab Zero Trust" },
+  { id: "R2", label: "Non-conformité ISO 27001",   inherent: [4, 4], residual: [1, 3], treatment: "Audit de conformité et plan d'action",          appliedIn: "DATAPROTECT, ZeroGap" },
+  { id: "R3", label: "Incident non détecté",       inherent: [5, 4], residual: [2, 2], treatment: "Supervision SIEM et règles de détection",       appliedIn: "Neerelab Technology" },
+  { id: "R4", label: "Propagation latérale",       inherent: [3, 5], residual: [1, 2], treatment: "Micro-segmentation et modèle PDP/PEP",          appliedIn: "Lab Zero Trust" },
+  { id: "R5", label: "Non-conformité DNSSI",       inherent: [3, 4], residual: [1, 1], treatment: "Évaluation des 104 règles DNSSI",               appliedIn: "ZeroGap" },
+  { id: "R6", label: "Vulnérabilité exploitable",  inherent: [4, 3], residual: [2, 1], treatment: "Test d'intrusion et remédiation",               appliedIn: "Pentest MS17-010" },
+  { id: "R7", label: "Compromission non qualifiée", inherent: [2, 4], residual: [1, 3], treatment: "Analyse forensique et extraction d'IoC",       appliedIn: "DFIR et analyse de malware" },
+  { id: "R8", label: "Dérive de projet",           inherent: [3, 3], residual: [1, 2], treatment: "Pilotage Agile et suivi des risques projet",   appliedIn: "Flairie" },
+];
 
 export const profile = {
   name: "Joelison Joanna Voninjohary",

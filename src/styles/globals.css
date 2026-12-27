@@ -3,57 +3,35 @@
 @tailwind utilities;
 
 html {
-  background: #EBEFF3;
+  background: #0E1726;
   scroll-behavior: auto;
   scroll-padding-top: 4.5rem;
 }
 
 body {
-  background: #EBEFF3;
-  color: #15233C;
-  font-family: var(--font-plex), system-ui, sans-serif;
-  font-feature-settings: "tnum" 1;
+  background: #0E1726;
+  color: #E7ECF3;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: #15233C;
-  color: #F7F9FB;
+  background: #3FA672;
+  color: #0E1726;
 }
 
 :focus-visible {
-  outline: 2px solid #B5301C;
+  outline: 2px solid #E6A23C;
   outline-offset: 3px;
 }
 
-/* ─── TAMPON D'AUDITEUR ──────────────────────── */
-.stamp {
-  color: #B5301C;
-  border: 3px solid currentColor;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 2px #F7F9FB, inset 0 0 0 4px currentColor;
-  mix-blend-mode: multiply;
-  /* grain d'encrage irrégulier */
-  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 75%, #000 100%);
-  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 75%, #000 100%);
+/* Titres en Archivo élargi (axe de largeur variable) */
+.wide {
+  font-stretch: 125%;
 }
 
-/* ─── IMPRESSION / EXPORT PDF ────────────────── */
-@media print {
-  @page { margin: 16mm 14mm; }
-  html, body { background: #fff; }
-  .no-print { display: none !important; }
-  .print-sheet { box-shadow: none !important; border: 0 !important; }
-  section { break-inside: auto; }
-  article { break-inside: avoid; }
-  a { text-decoration: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
