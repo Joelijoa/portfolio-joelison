@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, MotionValue } from "framer-motion";
 import { experiences } from "@/lib/data";
 import type { Experience as Mission } from "@/lib/data";
 import { onFocusItem } from "@/lib/focus";
@@ -111,7 +111,9 @@ function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q:
     return () => ro.disconnect();
   }, []);
 
-  const angle = useTransform(progress, (p) => -angleAt(p));
+  // L'angle suit le défilement à travers un ressort : la rotation reste fluide même avec une molette crantée.
+  const target = useTransform(progress, (p) => -angleAt(p));
+  const angle  = useSpring(target, { stiffness: 90, damping: 22, mass: 0.6 });
   useMotionValueEvent(angle, "change", (a) => {
     const next = Math.round(-a / 90);
     setQ(next);
@@ -128,8 +130,8 @@ function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q:
         style={{ width: size.width * 0.8 }}
       />
       <div className="absolute inset-x-0 top-0 grid place-items-center [perspective:2200px]" style={{ height: size.height }}>
-        {/* Légère inclinaison au repos : on aperçoit l'arête et la face suivante, le bloc se lit comme un cube */}
-        <div className="relative [transform-style:preserve-3d]" style={{ width: size.width, height: size.height, transform: `rotateX(-4deg) rotateY(-14deg) translateZ(${-half}px)` }}>
+        {/* De face au repos : seule la mission en cours est visible, la 3D n'apparaît qu'en tournant */}
+        <div className="relative [transform-style:preserve-3d]" style={{ width: size.width, height: size.height, transform: `translateZ(${-half}px)` }}>
           <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: angle }}>
             {[0, 1, 2, 3].map((f) => {
               const m = missionOnFace(f, q);
