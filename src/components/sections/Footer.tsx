@@ -1,17 +1,17 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { contact, profile } from "@/lib/data";
 import Block from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 import { openContact } from "@/lib/focus";
 
-/* Pastilles autocollantes posées sur le grand prénom. */
-const STICKERS = [
-  { text: "ISO 27001", pos: "left-[1%] bottom-[4%]",  rot: -14, tone: "bg-accent text-paper" },
-  { text: "DNSSI",     pos: "left-[60%] -top-[38%]",  rot: 8,   tone: "bg-paper text-ink" },
-  { text: "Casablanca", pos: "right-[1%] bottom-[0%]", rot: 12,  tone: "bg-accent text-paper" },
+/* Tampons ronds posés en désordre à côté de la colonne « Ailleurs ». */
+const STAMPS = [
+  { text: "ISO 27001",  ring: "Conformité · Audit · Risques · ",       pos: "left-0 top-0",          rot: -12, size: "w-40 h-40" },
+  { text: "DNSSI",      ring: "Maroc · Sécurité des SI · ",            pos: "left-[8.25rem] top-[3.5rem]", rot: 9, size: "w-36 h-36" },
+  { text: "Casablanca", ring: "Joanna Joelison · Consultante GRC · ",  pos: "left-[2.5rem] top-[9rem]", rot: -5, size: "w-40 h-40" },
 ];
 
 const LINKS = [
@@ -20,8 +20,6 @@ const LINKS = [
   { id: "experience", label: "Parcours" },
   { id: "education",  label: "Formation" },
 ];
-
-const NAME = "Joanna";
 
 /* Lien du pied de page : soulignement qui se dessine et petite flèche au survol. */
 function FooterLink({ children, onClick, href }: { children: React.ReactNode; onClick?: () => void; href?: string }) {
@@ -57,18 +55,33 @@ function useCasablancaTime() {
   return time;
 }
 
-/* Pastille desktop : elle finit de tourner quand le bas de page arrive. */
-function Sticker({ sticker, spin }: { sticker: (typeof STICKERS)[number]; spin: MotionValue<number> }) {
-  const rotate = useTransform(spin, (r) => r + sticker.rot);
+/* Tampon encreur blanc : double cercle, inscription sur le pourtour, libellé au centre. */
+function Stamp({ stamp, spin, className = "" }: { stamp: (typeof STAMPS)[number]; spin?: MotionValue<number>; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const still = useMotionValue(0);
+  const rotate = useTransform(spin ?? still, (r) => r + stamp.rot);
   return (
-    <motion.span
+    <motion.div
       aria-hidden
       style={{ rotate }}
-      whileHover={{ scale: 1.12 }}
-      className={`sticker absolute hidden md:grid place-items-center w-32 h-32 lg:w-36 lg:h-36 display text-xl text-center cursor-default ${sticker.pos} ${sticker.tone}`}
+      whileHover={{ scale: 1.08, rotate: 0 }}
+      className={`cursor-default text-paper/90 ${stamp.size} ${className || "relative"}`}
     >
-      {sticker.text}
-    </motion.span>
+      <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full">
+        <defs>
+          <path id={`stamp-${id}`} d="M 100 100 m -74 0 a 74 74 0 1 1 148 0 a 74 74 0 1 1 -148 0" />
+        </defs>
+        <circle cx={100} cy={100} r={96} fill="none" stroke="currentColor" strokeWidth={4} />
+        <circle cx={100} cy={100} r={88} fill="none" stroke="currentColor" strokeWidth={1.2} />
+        <circle cx={100} cy={100} r={58} fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 4" />
+        <text fontSize={14} fontWeight={700} letterSpacing={2} fill="currentColor">
+          <textPath href={`#stamp-${id}`} textLength={460} lengthAdjust="spacing">{stamp.ring.toUpperCase()}</textPath>
+        </text>
+      </svg>
+      <span className="absolute inset-0 grid place-items-center display text-[0.8rem] lg:text-[0.9rem] text-center leading-none">
+        {stamp.text}
+      </span>
+    </motion.div>
   );
 }
 
@@ -76,15 +89,11 @@ export default function Footer() {
   const ref    = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  // Le prénom monte légèrement et les pastilles tournent pendant l'arrivée en bas de page.
-  const nameY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [80, 0]);
-  const spin  = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-40, 0]);
+  // Les tampons finissent de tourner pendant l'arrivée en bas de page.
+  const spin = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-40, 0]);
 
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   const time = useCasablancaTime();
-  // Déclenché sur le bloc du prénom : les lettres masquées ne sont pas visibles elles-mêmes.
-  const nameRef = useRef<HTMLDivElement>(null);
-  const nameInView = useInView(nameRef, { once: true, amount: 0.3 });
   const [copied, setCopied] = useState(false);
   const copyEmail = async () => {
     try {
@@ -100,7 +109,7 @@ export default function Footer() {
     <Block tone="ink" prev="accent">
       <footer ref={ref} className="max-w-7xl mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-10 overflow-hidden">
         {/* Rangée d'informations */}
-        <div className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12 pb-16 border-b border-paper/15">
+        <div className="grid md:grid-cols-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-12 pb-16 border-b border-paper/15">
           <div>
             <p className="display text-3xl md:text-4xl">Un besoin en sécurité&nbsp;?</p>
             <p className="mt-4 text-paper/70 max-w-sm">
@@ -142,38 +151,14 @@ export default function Footer() {
               {time && <span className="tabular text-paper">· {time}</span>}
             </p>
           </div>
-        </div>
 
-        {/* Grand prénom et pastilles */}
-        <div ref={nameRef} className="relative mt-16 md:mt-20">
-          <motion.p
-            aria-label={NAME}
-            style={{ y: nameY }}
-            className="display flex justify-center text-paper text-[clamp(3.5rem,13vw,11rem)] leading-[0.78] select-none"
-          >
-            {/* Les lettres montent l'une après l'autre, et bondissent au survol */}
-            {NAME.split("").map((ch, i) => (
-              <span key={i} aria-hidden className="inline-block overflow-hidden pt-[0.06em]">
-                <motion.span
-                  className="inline-block cursor-default transition-colors duration-200 hover:text-accent"
-                  initial={reduce ? false : { y: "105%" }}
-                  animate={nameInView ? { y: "0%" } : undefined}
-                  transition={{ delay: i * 0.07, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-                  whileHover={reduce ? undefined : { y: "-8%", transition: { type: "spring", stiffness: 400, damping: 12 } }}
-                >
-                  {ch}
-                </motion.span>
-              </span>
-            ))}
-          </motion.p>
-          {STICKERS.map((s) => <Sticker key={s.text} sticker={s} spin={spin} />)}
-        </div>
-        <div aria-hidden className="md:hidden mt-8 flex justify-center gap-4">
-          {STICKERS.map((s) => (
-            <span key={s.text} style={{ transform: `rotate(${s.rot}deg)` }} className={`sticker grid place-items-center w-20 h-20 display text-xs text-center ${s.tone}`}>
-              {s.text}
-            </span>
-          ))}
+          {/* Tampons, posés en désordre */}
+          <div className="relative hidden lg:block self-start h-[19rem] -mt-6">
+            {STAMPS.map((st) => <Stamp key={st.text} stamp={st} spin={spin} className={`absolute ${st.pos}`} />)}
+          </div>
+          <div className="lg:hidden md:col-span-3 flex flex-wrap justify-center gap-2 -my-2">
+            {STAMPS.map((st, i) => <Stamp key={st.text} stamp={{ ...st, size: "w-28 h-28" }} className={i === 1 ? "relative mt-6" : "relative"} />)}
+          </div>
         </div>
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-paper/60">
