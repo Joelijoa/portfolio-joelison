@@ -437,7 +437,7 @@ export const education: Education[] = [
     school: "Formation en ligne",
     period: "2026",
     status: "En cours",
-    progress: 69,
+    progress: 71,
   },
 ];
 

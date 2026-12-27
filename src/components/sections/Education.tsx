@@ -46,33 +46,105 @@ function useCountUp(target: number, active: boolean) {
   return value;
 }
 
+/* Motif guilloché (rosaces entrelacées des diplômes et billets), tracé en hypotrochoïdes. */
+function Guilloche({ className = "" }: { className?: string }) {
+  const rosette = (R: number, r: number, d: number, turns: number) => {
+    const pts: string[] = [];
+    const steps = 900;
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2 * turns;
+      const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+      const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return `M ${pts.join(" L ")}`;
+  };
+  return (
+    <svg aria-hidden viewBox="-260 -260 520 520" className={className}>
+      <g fill="none" stroke="#FFFFFF" strokeWidth={0.6}>
+        <path d={rosette(200, 37, 120, 37)} strokeOpacity={0.1} />
+        <path d={rosette(170, 29, 95, 29)} strokeOpacity={0.08} />
+        <path d={rosette(120, 23, 70, 23)} strokeOpacity={0.12} />
+        <circle r={238} strokeOpacity={0.12} />
+        <circle r={246} strokeOpacity={0.08} strokeDasharray="2 4" />
+      </g>
+    </svg>
+  );
+}
+
+/* Jauge de niveau de langue sur l'échelle européenne (A1 → C2). « Courant » est placé au niveau C1. */
+const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+function levelIndex(lvl: string) {
+  if (/courant/i.test(lvl)) return 4;
+  const found = CEFR.filter((c) => lvl.toUpperCase().includes(c));
+  return found.length ? CEFR.indexOf(found[found.length - 1]) : 0;
+}
+
+function LanguageGauge({ level, dark }: { level: string; dark: boolean }) {
+  const reached = levelIndex(level);
+  return (
+    <div className="mt-5">
+      <div className="flex gap-1.5">
+        {CEFR.map((c, i) => (
+          <span
+            key={c}
+            className={`h-1.5 flex-1 rounded-full ${
+              i <= reached ? (dark ? "bg-paper" : "bg-accent") : dark ? "bg-paper/20" : "bg-line"
+            }`}
+          />
+        ))}
+      </div>
+      <div className={`mt-1.5 flex justify-between text-[0.65rem] font-semibold tabular ${dark ? "text-paper/60" : "text-muted"}`}>
+        {CEFR.map((c) => <span key={c}>{c}</span>)}
+      </div>
+    </div>
+  );
+}
+
 function CourseCard({ item }: { item: EducationItem }) {
   const ref    = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const value  = useCountUp(item.progress ?? 0, inView);
 
   return (
-    <div ref={ref} className="rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
+    <div ref={ref} className="relative overflow-hidden rounded-[2rem] bg-paper p-8 md:p-10 flex flex-col h-full shadow-[0_30px_60px_-40px_rgba(14,23,38,0.4)]">
+      {/* Halo ambre discret, couleur de la formation en cours */}
+      <span aria-hidden className="absolute -right-24 -top-24 w-64 h-64 rounded-full bg-moderate/20 blur-3xl" />
       <p className="self-start rounded-full bg-moderate/15 text-[#8A5A00] px-3 py-1 text-sm font-semibold">En cours</p>
       <p className="mt-8 display text-[clamp(3rem,5.5vw,4.5rem)] leading-none tabular">
         {value}<span className="text-moderate">%</span>
       </p>
+      {/* Barre en 10 segments qui se remplissent l'un après l'autre */}
       <div
         role="progressbar"
         aria-valuenow={item.progress}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Progression de la formation"
-        className="mt-6 h-3 rounded-full bg-line overflow-hidden"
+        className="relative mt-6 flex gap-1.5"
       >
-        <motion.div
-          className="h-full rounded-full bg-moderate"
-          initial={{ width: 0 }}
-          animate={{ width: inView ? `${item.progress}%` : 0 }}
-          transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }}
-        />
+        {Array.from({ length: 10 }).map((_, k) => {
+          const fill = Math.max(0, Math.min(1, ((item.progress ?? 0) - k * 10) / 10));
+          return (
+            <span key={k} className="h-3 flex-1 rounded-full bg-line overflow-hidden">
+              <motion.span
+                className="block h-full rounded-full bg-moderate"
+                initial={{ width: 0 }}
+                animate={{ width: inView ? `${fill * 100}%` : 0 }}
+                transition={{ delay: k * 0.08, duration: 0.35, ease: "easeOut" }}
+              />
+            </span>
+          );
+        })}
       </div>
-      <h3 className="mt-8 display text-2xl md:text-3xl">{item.title}</h3>
+
+      {/* Mini-frise : où j'en suis */}
+      <ol className="relative mt-5 grid grid-cols-3 text-xs font-semibold">
+        <li className="text-ink">Démarrée</li>
+        <li className="text-center text-[#8A5A00]">En cours, {item.progress} %</li>
+        <li className="text-right text-muted">Certificat</li>
+      </ol>
+      <h3 className="relative mt-8 display text-2xl md:text-3xl">{item.title}</h3>
       <p className="mt-3 text-ink/80">{item.specialty}</p>
       <p className="mt-auto pt-6 text-sm text-muted">{item.school}, {item.period}</p>
     </div>
@@ -96,6 +168,7 @@ export default function Education() {
         <div className="mt-16 grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
           {/* Diplôme : grand panneau sombre */}
           <article className="relative rounded-[2rem] bg-ink text-paper p-8 md:p-12 overflow-hidden flex flex-col">
+            <Guilloche className="pointer-events-none absolute -right-28 -top-28 w-[34rem] h-[34rem] spin-slow [animation-duration:120s]" />
             <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-paper/[0.06] select-none">
               ISMAGI
             </span>
@@ -127,10 +200,13 @@ export default function Education() {
           {languages.map(([lang, lvl], i) => (
             <div
               key={lang}
-              className={`rounded-[2rem] p-7 flex items-end justify-between gap-4 ${i === 0 ? "bg-accent text-paper" : "bg-paper"}`}
+              className={`rounded-[2rem] p-7 transition-transform duration-300 hover:-translate-y-1 ${i === 0 ? "bg-accent text-paper" : "bg-paper shadow-[0_20px_40px_-35px_rgba(14,23,38,0.4)]"}`}
             >
-              <p className="display text-3xl">{lang}</p>
-              <p className={`text-sm font-semibold ${i === 0 ? "text-paper/80" : "text-muted"}`}>{lvl}</p>
+              <div className="flex items-end justify-between gap-4">
+                <p className="display text-3xl">{lang}</p>
+                <p className={`text-sm font-semibold ${i === 0 ? "text-paper/80" : "text-muted"}`}>{lvl}</p>
+              </div>
+              <LanguageGauge level={lvl} dark={i === 0} />
             </div>
           ))}
         </div>
