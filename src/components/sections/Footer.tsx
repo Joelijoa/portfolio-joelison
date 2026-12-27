@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform, MotionValue } from "
 import { contact, profile } from "@/lib/data";
 import Block from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
+import { openContact } from "@/lib/focus";
 
 /* Pastilles autocollantes posées sur le grand prénom. */
 const STICKERS = [
@@ -18,7 +19,6 @@ const LINKS = [
   { id: "skills",     label: "Expertise" },
   { id: "experience", label: "Parcours" },
   { id: "education",  label: "Formation" },
-  { id: "contact",    label: "Contact" },
 ];
 
 /* Pastille desktop : elle finit de tourner quand le bas de page arrive. */
@@ -47,7 +47,7 @@ export default function Footer() {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <Block tone="ink" prev="accent">
+    <Block tone="ink" prev="surface">
       <footer ref={ref} className="max-w-7xl mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-10 overflow-hidden">
         {/* Rangée d'informations */}
         <div className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-12 pb-16 border-b border-paper/15">
@@ -57,7 +57,7 @@ export default function Footer() {
               Audit, conformité ISO 27001 et DNSSI, analyse de risques : je réponds à chaque message.
             </p>
             <div className="mt-6">
-              <Pill href={`mailto:${contact.email}`} variant="light">Écrire un email</Pill>
+              <Pill onClick={openContact} variant="light">Me contacter</Pill>
             </div>
           </div>
           <nav aria-label="Pied de page">

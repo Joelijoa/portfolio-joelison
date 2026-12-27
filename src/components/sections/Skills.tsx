@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences, projects, skillGroups } from "@/lib/data";
 import type { SkillGroup } from "@/lib/data";
-import { focusItem } from "@/lib/focus";
+import { focusItem, openContact } from "@/lib/focus";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 
@@ -170,7 +170,7 @@ export default function Skills() {
         <div className="mt-12 space-y-14">
           {skillGroups.map((g, i) => <DomainDetail key={g.category} group={g} index={i} />)}
         </div>
-        <div className="mt-14"><Pill href="#contact" variant="light">Me contacter</Pill></div>
+        <div className="mt-14"><Pill onClick={openContact} variant="light">Me contacter</Pill></div>
       </Container>
     </Block>
   );

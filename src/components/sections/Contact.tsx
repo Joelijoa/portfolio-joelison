@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { contact } from "@/lib/data";
-import Block, { Container } from "@/components/ui/Block";
-import Waves from "@/components/ui/Waves";
+import { onOpenContact } from "@/lib/focus";
 
 const NEEDS = [
   { id: "audit",       label: "Audit de sécurité",           subject: "Demande d'audit de sécurité" },
@@ -19,8 +18,8 @@ function Step({ n, title, done }: { n: string; title: string; done: boolean }) {
   return (
     <legend className="flex items-center gap-3 font-semibold">
       <span
-        className={`grid place-items-center w-8 h-8 rounded-full text-sm tabular transition-colors duration-300 ${
-          done ? "bg-paper text-accent" : "border border-paper/40 text-paper/80"
+        className={`grid place-items-center w-7 h-7 rounded-full text-xs tabular transition-colors duration-300 ${
+          done ? "bg-accent text-paper" : "border border-line text-muted"
         }`}
       >
         {done ? "✓" : n}
@@ -30,8 +29,8 @@ function Step({ n, title, done }: { n: string; title: string; done: boolean }) {
   );
 }
 
-export default function Contact() {
-  const reduce = useReducedMotion();
+/* Contenu du panneau : formulaire en trois étapes et coordonnées directes. */
+function ContactForm() {
   const [need, setNeed]       = useState<string | null>(null);
   const [name, setName]       = useState("");
   const [org, setOrg]         = useState("");
@@ -40,8 +39,6 @@ export default function Contact() {
 
   const current = NEEDS.find((n) => n.id === need);
   const subject = current ? (org ? `${current.subject} — ${org}` : current.subject) : "";
-
-  // Progression : besoin choisi, coordonnées renseignées, message écrit.
   const steps = [!!need, name.trim().length > 1, message.trim().length > 10];
   const completed = steps.filter(Boolean).length;
 
@@ -68,136 +65,167 @@ export default function Contact() {
     }
   };
 
-  const field = "w-full rounded-2xl bg-paper text-ink px-4 py-3.5 outline-none border-2 border-transparent focus:border-ink transition-colors";
+  const field = "w-full rounded-xl bg-surface text-ink px-4 py-3 outline-none border-2 border-transparent focus:border-ink transition-colors";
 
   return (
-    <Block id="contact" tone="accent" prev="surface" className="relative overflow-hidden">
-      {/* Vagues fines qui dérivent sur le fond bordeaux */}
-      <Waves color="#FFFFFF" opacity={0.12} />
+    <>
+      <h2 className="display text-4xl md:text-5xl">Parlons-en.</h2>
+      <p className="mt-3 text-muted">Trois étapes, et votre messagerie s&apos;ouvre avec une demande déjà rédigée.</p>
 
-      <Container className="relative py-24 md:py-32 flex flex-col items-center text-center">
-        <motion.h2
-          initial={reduce ? false : { opacity: 0, scale: 0.92 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className="display text-[clamp(2.75rem,6vw,5rem)]"
-        >
-          Parlons-en.
-        </motion.h2>
-        <p className="mt-5 text-lg text-paper/80 max-w-xl">
-          Trois étapes, et votre messagerie s&apos;ouvre avec une demande déjà rédigée.
+      {/* Ligne de progression */}
+      <div className="mt-8 flex items-center gap-4">
+        <div className="relative h-1 flex-1 rounded-full bg-line overflow-hidden">
+          <motion.div
+            className="absolute inset-y-0 left-0 rounded-full bg-accent"
+            animate={{ width: `${(completed / steps.length) * 100}%` }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          />
+        </div>
+        <span className="text-sm text-muted tabular whitespace-nowrap">{completed}/{steps.length} étapes</span>
+      </div>
+
+      <form onSubmit={send} className="mt-8">
+        <fieldset>
+          <Step n="01" title="Votre besoin" done={steps[0]} />
+          <div className="mt-3 grid sm:grid-cols-2 gap-2">
+            {NEEDS.map((n) => (
+              <label
+                key={n.id}
+                className={`cursor-pointer rounded-xl border px-3.5 py-3 text-sm font-medium transition-all duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+                  need === n.id ? "bg-accent text-paper border-accent" : "border-line hover:border-ink"
+                }`}
+              >
+                <input type="radio" name="need" value={n.id} checked={need === n.id} onChange={() => setNeed(n.id)} className="sr-only" />
+                {n.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="mt-8">
+          <Step n="02" title="Vous" done={steps[1]} />
+          <div className="mt-3 grid sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="text-sm text-muted">Votre nom</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} className={`${field} mt-1`} autoComplete="name" />
+            </label>
+            <label className="block">
+              <span className="text-sm text-muted">Organisation (facultatif)</span>
+              <input value={org} onChange={(e) => setOrg(e.target.value)} className={`${field} mt-1`} autoComplete="organization" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset className="mt-8">
+          <Step n="03" title="Votre message" done={steps[2]} />
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={4}
+            placeholder="Contexte, périmètre, échéance…"
+            aria-label="Votre message"
+            className={`${field} mt-3 resize-y`}
+          />
+        </fieldset>
+
+        <p className="mt-5 text-sm text-muted min-h-[1.25rem]">
+          {current ? <>Objet : <span className="text-ink">{subject}</span></> : "Choisissez d'abord votre besoin."}
         </p>
+        <button
+          type="submit"
+          disabled={!current}
+          className="group mt-3 w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-ink text-paper px-6 py-3.5 font-semibold transition-colors hover:bg-accent disabled:opacity-40 disabled:pointer-events-none"
+        >
+          Préparer l&apos;email
+          <svg aria-hidden viewBox="0 0 12 12" className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </form>
 
-        {/* Formulaire en trois étapes, centré */}
-        <form onSubmit={send} className="mt-14 w-full max-w-3xl text-left">
-          {/* Ligne de progression */}
-          <div className="mb-10 flex items-center gap-4">
-            <div className="relative h-1 flex-1 rounded-full bg-paper/20 overflow-hidden">
-              <motion.div
-                className="absolute inset-y-0 left-0 rounded-full bg-paper"
-                animate={{ width: `${(completed / steps.length) * 100}%` }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-              />
-            </div>
-            <span className="text-sm text-paper/75 tabular whitespace-nowrap">{completed}/{steps.length} étapes</span>
+      {/* Coordonnées directes */}
+      <div className="mt-10 border-t border-line pt-6 space-y-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <div>
+            <p className="text-sm text-muted">Email</p>
+            <p className="font-semibold [overflow-wrap:anywhere]">{contact.email}</p>
           </div>
-
-          <fieldset>
-            <Step n="01" title="Votre besoin" done={steps[0]} />
-            <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {NEEDS.map((n) => (
-                <label
-                  key={n.id}
-                  className={`cursor-pointer rounded-2xl border px-4 py-3.5 font-medium transition-all duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-paper ${
-                    need === n.id ? "bg-paper text-accent border-paper -translate-y-0.5 shadow-[0_14px_30px_-18px_rgba(14,23,38,0.6)]" : "border-paper/30 hover:border-paper hover:bg-paper/[0.06]"
-                  }`}
-                >
-                  <input type="radio" name="need" value={n.id} checked={need === n.id} onChange={() => setNeed(n.id)} className="sr-only" />
-                  {n.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="mt-10">
-            <Step n="02" title="Vous" done={steps[1]} />
-            <div className="mt-4 grid sm:grid-cols-2 gap-3">
-              <label className="block">
-                <span className="text-sm text-paper/75">Votre nom</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} className={`${field} mt-1.5`} autoComplete="name" />
-              </label>
-              <label className="block">
-                <span className="text-sm text-paper/75">Organisation (facultatif)</span>
-                <input value={org} onChange={(e) => setOrg(e.target.value)} className={`${field} mt-1.5`} autoComplete="organization" />
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset className="mt-10">
-            <Step n="03" title="Votre message" done={steps[2]} />
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={4}
-              placeholder="Contexte, périmètre, échéance…"
-              aria-label="Votre message"
-              className={`${field} mt-4 resize-y`}
-            />
-          </fieldset>
-
-          <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-sm text-paper/70 min-h-[1.25rem]">
-              {current ? <>Objet : <span className="text-paper">{subject}</span></> : "Choisissez d'abord votre besoin."}
-            </p>
-            <button
-              type="submit"
-              disabled={!current}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-paper text-accent px-6 py-3.5 font-semibold transition-all hover:bg-ink hover:text-paper disabled:opacity-40 disabled:pointer-events-none"
-            >
-              Préparer l&apos;email
-              <svg aria-hidden viewBox="0 0 12 12" className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
-        </form>
-
-        {/* Coordonnées directes, en bandeau */}
-        <div className="mt-20 w-full grid sm:grid-cols-2 lg:grid-cols-4 border-t border-paper/20 text-left">
-          <div className="py-6 lg:pr-6">
-            <p className="text-sm text-paper/60">Email</p>
-            <p className="mt-1 font-semibold [overflow-wrap:anywhere]">{contact.email}</p>
-            <button onClick={copyEmail} className="mt-2 text-sm font-semibold underline underline-offset-4 decoration-paper/40 hover:decoration-paper">
-              {copied ? "Adresse copiée" : "Copier l'adresse"}
-            </button>
-          </div>
-          {[
-            { label: "LinkedIn", value: "joanna-joelison", href: contact.linkedin },
-            { label: "GitHub",   value: "Joelijoa",        href: contact.github },
-          ].map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group py-6 lg:px-6 lg:border-l border-paper/20 hover:bg-paper/[0.05] transition-colors"
-            >
-              <p className="text-sm text-paper/60">{l.label}</p>
-              <p className="mt-1 font-semibold flex items-center gap-2">
-                {l.value}
-                <svg aria-hidden viewBox="0 0 12 12" className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </p>
-            </a>
-          ))}
-          <div className="py-6 lg:pl-6 lg:border-l border-paper/20">
-            <p className="text-sm text-paper/60">Localisation</p>
-            <p className="mt-1 font-semibold">{contact.location}</p>
+          <button onClick={copyEmail} className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold hover:border-ink transition-colors">
+            {copied ? "Copiée" : "Copier"}
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-4 text-sm">
+          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+            <span className="block text-muted">LinkedIn</span>
+            <span className="font-semibold">joanna-joelison</span>
+          </a>
+          <a href={contact.github} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+            <span className="block text-muted">GitHub</span>
+            <span className="font-semibold">Joelijoa</span>
+          </a>
+          <div>
+            <span className="block text-muted">Localisation</span>
+            <span className="font-semibold">{contact.location}</span>
           </div>
         </div>
-      </Container>
-    </Block>
+      </div>
+    </>
+  );
+}
+
+/* Panneau de contact : glisse depuis la droite, comme les dossiers de projets. */
+export default function ContactPanel() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => onOpenContact(() => setOpen(true)), []);
+
+  // Lien direct vers #contact (partage, ancien lien) : on ouvre le panneau.
+  useEffect(() => {
+    if (window.location.hash === "#contact") setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    window.dispatchEvent(new Event("lenis:stop"));
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.dispatchEvent(new Event("lenis:start"));
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Me contacter"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "tween", duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+            className="absolute right-0 top-0 h-full w-full max-w-[38rem] bg-paper text-ink shadow-[-30px_0_60px_-30px_rgba(14,23,38,0.35)] flex flex-col"
+          >
+            <div className="flex items-center justify-between px-6 md:px-8 h-16 border-b border-line shrink-0">
+              <p className="text-sm text-muted">Contact</p>
+              <button
+                onClick={() => setOpen(false)}
+                className="text-sm font-semibold rounded-full border border-line px-3.5 py-1.5 hover:border-ink"
+                autoFocus
+              >
+                Fermer
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 md:px-8 py-8" data-lenis-prevent>
+              <ContactForm />
+            </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

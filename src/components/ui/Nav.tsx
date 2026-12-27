@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Pill from "@/components/ui/Pill";
 import Logo from "@/components/ui/Logo";
+import { openContact } from "@/lib/focus";
 import type { LogoTone } from "@/components/ui/Logo";
 
 const SECTIONS = [
@@ -10,7 +11,6 @@ const SECTIONS = [
   { id: "skills",     label: "Expertise" },
   { id: "experience", label: "Parcours" },
   { id: "education",  label: "Formation" },
-  { id: "contact",    label: "Contact" },
 ];
 
 const TONES: LogoTone[] = ["paper", "surface", "accent", "ink"];
@@ -42,7 +42,7 @@ export default function Nav() {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= threshold) current = id;
       }
-      // En butée de page, la dernière section (Contact) est forcément celle lue.
+      // En butée de page, la dernière section (Formation) est forcément celle lue.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4)
         current = SECTIONS[SECTIONS.length - 1].id;
       setActive(current);
@@ -78,7 +78,7 @@ export default function Nav() {
         {/* Liens dans une pilule discrète, lisible sur tous les fonds */}
         <nav aria-label="Sections" className="hidden md:block">
           <ul className="flex items-center gap-1 rounded-full bg-paper/85 backdrop-blur-md p-1 text-sm font-medium shadow-[0_10px_30px_-18px_rgba(14,23,38,0.45)]">
-            {SECTIONS.slice(0, -1).map(({ id, label }) => (
+            {SECTIONS.map(({ id, label }) => (
               <li key={id}>
                 <button
                   onClick={() => go(id)}
@@ -93,7 +93,7 @@ export default function Nav() {
 
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
-            <Pill onClick={() => go("contact")} variant={dark ? "light" : "dark"}>Me contacter</Pill>
+            <Pill onClick={openContact} variant={dark ? "light" : "dark"}>Me contacter</Pill>
           </div>
           <button
             onClick={() => setMenuOpen((v) => !v)}

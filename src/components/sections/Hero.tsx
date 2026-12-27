@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { profile } from "@/lib/data";
 import Pill from "@/components/ui/Pill";
+import { openContact } from "@/lib/focus";
 import DotSphere from "@/components/ui/DotSphere";
 import Waves from "@/components/ui/Waves";
 
@@ -101,7 +102,7 @@ export default function Hero() {
             ISO 27001 et DNSSI, avec un vrai socle technique en sécurité opérationnelle.
           </p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Pill href="#contact">Me contacter</Pill>
+            <Pill onClick={openContact}>Me contacter</Pill>
             <Pill href="#projects" variant="outline">Voir mes projets</Pill>
           </div>
         </div>

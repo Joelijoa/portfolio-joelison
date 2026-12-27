@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { projects } from "@/lib/data";
 import type { Project } from "@/lib/data";
-import { onFocusItem } from "@/lib/focus";
+import { onFocusItem, openContact } from "@/lib/focus";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import { Chip } from "@/components/ui/Section";
 import Pill from "@/components/ui/Pill";
@@ -133,7 +133,7 @@ function MoreCard() {
       <span aria-hidden className="absolute -right-6 -bottom-10 display text-[10rem] leading-none text-paper/10 select-none">?</span>
       <p className="relative display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
       <div className="relative">
-        <Pill href="#contact" variant="light">Parlons-en</Pill>
+        <Pill onClick={openContact} variant="light">Parlons-en</Pill>
       </div>
     </div>
   );
