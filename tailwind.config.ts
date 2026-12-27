@@ -12,6 +12,8 @@ const config: Config = {
         // Fond blanc, encre bleu nuit, couleurs fonctionnelles d'une carte des risques
         paper: "#FFFFFF",
         surface: "#F3F5F8",
+        // Gris moyen clair pour les sections à fond plus marqué (Formation)
+        mist: "#DDE2E9",
         line: "#E1E6ED",
         ink: "#0E1726",
         muted: "#5A6A82",

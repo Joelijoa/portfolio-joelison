@@ -46,29 +46,25 @@ function useCountUp(target: number, active: boolean) {
   return value;
 }
 
-/* Motif guilloché (rosaces entrelacées des diplômes et billets), tracé en hypotrochoïdes. */
-function Guilloche({ className = "" }: { className?: string }) {
-  const rosette = (R: number, r: number, d: number, turns: number) => {
-    const pts: string[] = [];
-    const steps = 900;
-    for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * Math.PI * 2 * turns;
-      const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
-      const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    return `M ${pts.join(" L ")}`;
-  };
+/* Bande de sécurité holographique, comme sur les diplômes et billets : micro-texte vertical
+   et reflet lumineux qui la parcourt de haut en bas. */
+function SecurityStrip() {
+  const micro = "ISMAGI · INGÉNIEUR D'ÉTAT · CYBERSÉCURITÉ · 2026 · ";
   return (
-    <svg aria-hidden viewBox="-260 -260 520 520" className={className}>
-      <g fill="none" stroke="#FFFFFF" strokeWidth={0.6}>
-        <path d={rosette(200, 37, 120, 37)} strokeOpacity={0.1} />
-        <path d={rosette(170, 29, 95, 29)} strokeOpacity={0.08} />
-        <path d={rosette(120, 23, 70, 23)} strokeOpacity={0.12} />
-        <circle r={238} strokeOpacity={0.12} />
-        <circle r={246} strokeOpacity={0.08} strokeDasharray="2 4" />
-      </g>
-    </svg>
+    <div aria-hidden className="pointer-events-none absolute right-8 md:right-12 top-0 bottom-0 w-9 overflow-hidden">
+      {/* Reflets irisés de la bande */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.10),rgba(158,31,69,0.30),rgba(255,255,255,0.14),rgba(158,31,69,0.22),rgba(255,255,255,0.10))]" />
+      <div className="absolute inset-y-0 left-0 w-px bg-paper/25" />
+      <div className="absolute inset-y-0 right-0 w-px bg-paper/25" />
+      {/* Micro-texte vertical */}
+      <p className="absolute inset-0 flex items-center justify-center">
+        <span className="whitespace-nowrap text-[0.55rem] font-bold tracking-[0.3em] text-paper/45 [writing-mode:vertical-rl]">
+          {micro.repeat(6)}
+        </span>
+      </p>
+      {/* Reflet lumineux qui balaie la bande */}
+      <span className="security-sheen absolute left-0 right-0 h-40 bg-[linear-gradient(180deg,transparent,rgba(255,255,255,0.55),transparent)]" />
+    </div>
   );
 }
 
@@ -196,7 +192,7 @@ function CourseCard({ item }: { item: EducationItem }) {
 
 export default function Education() {
   return (
-    <Block id="education" tone="surface" prev="paper">
+    <Block id="education" tone="mist" prev="paper">
       <Container className="py-24 md:py-32">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -211,7 +207,7 @@ export default function Education() {
         <div className="mt-16 grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
           {/* Diplôme : grand panneau sombre */}
           <article className="relative rounded-[2rem] bg-ink text-paper p-8 md:p-12 overflow-hidden flex flex-col">
-            <Guilloche className="pointer-events-none absolute -right-28 -top-28 w-[34rem] h-[34rem] spin-slow [animation-duration:120s]" />
+            <SecurityStrip />
             <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-paper/[0.06] select-none">
               ISMAGI
             </span>

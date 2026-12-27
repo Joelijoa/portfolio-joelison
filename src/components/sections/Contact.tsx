@@ -50,7 +50,7 @@ export default function Contact() {
   const field = "w-full rounded-2xl bg-paper text-ink px-4 py-3.5 outline-none border-2 border-transparent focus:border-ink transition-colors";
 
   return (
-    <Block id="contact" tone="accent" prev="surface">
+    <Block id="contact" tone="accent" prev="mist">
       <Container className="py-24 md:py-36">
         <motion.h2
           initial={reduce ? false : { opacity: 0, scale: 0.92 }}

@@ -1,10 +1,11 @@
 /* Bloc pleine largeur. Un bloc coloré arrive avec des coins supérieurs arrondis,
    posé sur la couleur du bloc précédent (prev) pour que les coins se détachent. */
-export type Tone = "paper" | "surface" | "accent" | "ink";
+export type Tone = "paper" | "surface" | "mist" | "accent" | "ink";
 
 const BG: Record<Tone, string> = {
   paper:   "bg-paper text-ink",
   surface: "bg-surface text-ink",
+  mist:    "bg-mist text-ink",
   accent:  "bg-accent text-paper",
   ink:     "bg-ink text-paper",
 };
