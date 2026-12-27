@@ -12,165 +12,187 @@ import Waves from "@/components/ui/Waves";
 const MISSIONS = [...experiences].reverse();
 const N = MISSIONS.length;
 const pad = (n: number) => String(n).padStart(2, "0");
-
-/* La colonne gauche d'une face fait ~26rem utiles ; une capitale grasse occupe ~0,7 em. */
-const phaseSize = (word: string) => `${Math.min(3.5, 25 / (word.length * 0.72)).toFixed(2)}rem`;
+const yearOf = (m: Mission) => m.period.match(/\d{4}/)?.[0] ?? "";
 
 /* Couleur de face par mission, comme les couleurs d'un cube : on commence par le bordeaux. */
-const FACE: { bg: string; text: string; muted: string; chip: string }[] = [
-  { bg: "bg-accent", text: "text-paper", muted: "text-paper/75", chip: "border-paper/30 text-paper/85" },
-  { bg: "bg-ink",    text: "text-paper", muted: "text-paper/65", chip: "border-paper/25 text-paper/80" },
+const FACE = [
+  { bg: "bg-accent", soft: "bg-paper/10", muted: "text-paper/70", chip: "border-paper/30 text-paper/85" },
+  { bg: "bg-ink",    soft: "bg-paper/[0.07]", muted: "text-paper/60", chip: "border-paper/25 text-paper/80" },
 ];
 const faceOf = (i: number) => FACE[i % FACE.length];
 
-/* ── Contenu d'une face : la fiche complète d'une mission ─── */
+/* ── Face du bloc : la fiche complète d'une mission ───────── */
 function MissionFace({ mission, index }: { mission: Mission; index: number }) {
   const f = faceOf(index);
   return (
-    <div className={`h-full w-full rounded-[1.75rem] ${f.bg} ${f.text} p-8 xl:p-12 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 xl:gap-14`}>
-      <div className="flex flex-col">
-        <p className={`text-sm font-semibold tabular ${f.muted}`}>
-          {pad(index + 1)} / {pad(N)}, {mission.period}
-        </p>
-        {/* Taille calculée sur la longueur du mot pour qu'il reste dans sa colonne */}
-        <p className="mt-4 display leading-[0.85] whitespace-nowrap" style={{ fontSize: phaseSize(mission.phase) }}>
-          {mission.phase}
-        </p>
-        <p className={`mt-4 text-lg ${f.muted}`}>{mission.company}, {mission.location}</p>
+    <div className={`relative h-full w-full overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-8 xl:p-10 flex flex-col`}>
+      {/* Phase en filigrane, qui habille la face */}
+      <span aria-hidden className="absolute -left-2 -bottom-6 display text-[9rem] xl:text-[11rem] leading-none text-paper/[0.07] whitespace-nowrap select-none">
+        {mission.phase}
+      </span>
+
+      {/* En-tête de face */}
+      <div className="relative flex items-center gap-3 text-sm">
+        <span className={`rounded-full ${f.soft} px-3 py-1 font-semibold tabular`}>
+          {pad(index + 1)} · {mission.phase}
+        </span>
+        <span className={f.muted}>{mission.period}</span>
         {mission.current && (
-          <p className="mt-4 self-start rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">En poste</p>
+          <span className="ml-auto rounded-full bg-paper text-accent px-3 py-1 font-semibold">En poste</span>
         )}
-        <span aria-hidden className="mt-auto display text-[5rem] leading-none opacity-15 tabular">{pad(index + 1)}</span>
       </div>
-      <div className="flex flex-col">
-        <h3 className="display text-[clamp(1.25rem,1.7vw,1.65rem)]">{mission.role}</h3>
-        <p className="mt-4 leading-snug text-paper/90">{mission.summary}</p>
-        <ul className="mt-5 space-y-2">
-          {mission.details.slice(0, 3).map((d, k) => (
-            <li key={k} className="relative pl-5 leading-snug">
-              <span aria-hidden className="absolute left-0 top-[0.45em] w-2 h-2 rounded-[2px] bg-paper" />
-              {d}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-auto pt-5 flex flex-wrap gap-1.5">
-          {mission.stack.slice(0, 6).map((s) => (
-            <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
-          ))}
+
+      {/* Corps */}
+      <div className="relative mt-7 grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 xl:gap-14 flex-1 min-h-0">
+        <div className="flex flex-col">
+          <h3 className="display text-[clamp(1.5rem,2.1vw,2.1rem)]">{mission.role}</h3>
+          <p className={`mt-3 ${f.muted}`}>
+            {mission.company}, {mission.location}
+            <span className="block">{mission.contract}</span>
+          </p>
+          {mission.note && (
+            <p className={`mt-auto rounded-2xl ${f.soft} p-4 leading-snug font-medium`}>{mission.note}</p>
+          )}
+        </div>
+        <div className="flex flex-col">
+          <p className="leading-snug text-paper/90">{mission.summary}</p>
+          <ul className="mt-4 space-y-2">
+            {mission.details.slice(0, 4).map((d, k) => (
+              <li key={k} className="relative pl-5 leading-snug text-[0.95rem]">
+                <span aria-hidden className="absolute left-0 top-[0.5em] w-2 h-2 rounded-[2px] bg-paper" />
+                {d}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </div>
-  );
-}
 
-/* ── Le cube : un bloc entier qui tourne d'un quart de tour par mission ── */
-const SLICES = 1;
-const GAP = 8;
-const SLICE_DELAY = 0.16; // décalage entre deux étages (en fraction d'une mission)
-const TURN = 0.5;         // durée d'un quart de tour (en fraction d'une mission)
-
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-/* Angle d'un étage pour une progression p (0 → N-1) : il tourne de 90° à chaque mission, avec un retard propre. */
-function sliceAngle(p: number, s: number) {
-  const t = Math.max(0, p - s * SLICE_DELAY);
-  const k = Math.floor(t);
-  const frac = Math.min(1, (t - k) / TURN);
-  return Math.min(N - 1, k + ease(frac)) * 90;
-}
-
-/* Mission affichée sur la face f quand l'étage est au quart de tour q : la plus proche parmi celles ≡ f (mod 4). */
-function missionOnFace(f: number, q: number) {
-  for (let m = q - 1; m <= q + 2; m++) if (m >= 0 && m < N && ((m % 4) + 4) % 4 === f) return m;
-  return -1;
-}
-
-function Slice({
-  s,
-  width,
-  height,
-  progress,
-}: {
-  s: number;
-  width: number;
-  height: number;
-  progress: MotionValue<number>;
-}) {
-  const sliceH = (height - GAP * (SLICES - 1)) / SLICES;
-  const angle  = useTransform(progress, (p) => -sliceAngle(p, s));
-  const [q, setQ] = useState(0);
-  useMotionValueEvent(angle, "change", (a) => setQ(Math.round(-a / 90)));
-
-  const half = width / 2;
-  return (
-    <div className="relative [transform-style:preserve-3d]" style={{ width, height: sliceH, transform: `translateZ(${-half}px)` }}>
-      <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: angle }}>
-        {[0, 1, 2, 3].map((f) => {
-          const m = missionOnFace(f, q);
-          return (
-            <div
-              key={f}
-              className="absolute inset-0 overflow-hidden [backface-visibility:hidden]"
-              style={{ transform: `rotateY(${f * 90}deg) translateZ(${half}px)` }}
-            >
-              {m >= 0 && (
-                <div style={{ height, transform: `translateY(${-s * (sliceH + GAP)}px)` }}>
-                  <MissionFace mission={MISSIONS[m]} index={m} />
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </motion.div>
-    </div>
-  );
-}
-
-function Cube({ progress }: { progress: MotionValue<number> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 1100, height: 560 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setSize({ width: el.clientWidth, height: Math.min(600, Math.max(460, window.innerHeight * 0.62)) });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    window.addEventListener("resize", measure);
-    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
-  }, []);
-
-  return (
-    <div ref={ref} className="w-full [perspective:2600px]">
-      <div className="flex flex-col [transform-style:preserve-3d]" style={{ gap: GAP }}>
-        {Array.from({ length: SLICES }).map((_, s) => (
-          <Slice key={s} s={s} width={size.width} height={size.height} progress={progress} />
+      {/* Pied de face */}
+      <div className="relative mt-5 flex flex-wrap gap-1.5">
+        {mission.stack.slice(0, 7).map((s) => (
+          <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
         ))}
       </div>
     </div>
   );
 }
 
+/* ── Le bloc 3D : il pivote d'un quart de tour par mission ── */
+const TURN = 0.55; // part du défilement d'une mission consacrée à la rotation
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* Angle pour une progression p (0 → N-1) : quart de tour à chaque mission, avec un palier entre deux. */
+function angleAt(p: number) {
+  const t = Math.max(0, p);
+  const k = Math.floor(t);
+  const frac = Math.min(1, (t - k) / TURN);
+  return Math.min(N - 1, k + ease(frac)) * 90;
+}
+
+/* Mission affichée sur la face f quand le bloc est au quart de tour q (la plus proche parmi celles ≡ f mod 4). */
+function missionOnFace(f: number, q: number) {
+  for (let m = q - 1; m <= q + 2; m++) if (m >= 0 && m < N && m % 4 === f) return m;
+  return -1;
+}
+
+function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 960, height: 500 });
+  const [q, setQ] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () =>
+      setSize({ width: el.clientWidth * 0.86, height: Math.min(520, Math.max(420, window.innerHeight * 0.56)) });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const angle = useTransform(progress, (p) => -angleAt(p));
+  useMotionValueEvent(angle, "change", (a) => {
+    const next = Math.round(-a / 90);
+    setQ(next);
+    onTurn(next);
+  });
+
+  const half = size.width / 2;
+  return (
+    <div ref={ref} className="relative w-full" style={{ height: size.height + 40 }}>
+      {/* Ombre portée au sol */}
+      <div
+        aria-hidden
+        className="absolute left-1/2 -translate-x-1/2 bottom-0 h-10 rounded-[50%] bg-ink/25 blur-2xl"
+        style={{ width: size.width * 0.8 }}
+      />
+      <div className="absolute inset-x-0 top-0 grid place-items-center [perspective:2200px]" style={{ height: size.height }}>
+        {/* Légère inclinaison au repos : on aperçoit l'arête et la face suivante, le bloc se lit comme un cube */}
+        <div className="relative [transform-style:preserve-3d]" style={{ width: size.width, height: size.height, transform: `rotateX(-4deg) rotateY(-14deg) translateZ(${-half}px)` }}>
+          <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: angle }}>
+            {[0, 1, 2, 3].map((f) => {
+              const m = missionOnFace(f, q);
+              return (
+                <div
+                  key={f}
+                  className="absolute inset-0 [backface-visibility:hidden]"
+                  style={{ transform: `rotateY(${f * 90}deg) translateZ(${half}px)` }}
+                >
+                  {m >= 0 && <MissionFace mission={MISSIONS[m]} index={m} />}
+                </div>
+              );
+            })}
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Frise sous le bloc : une case par mission, cliquable. */
+function Timeline({ active, onPick }: { active: number; onPick: (i: number) => void }) {
+  return (
+    <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
+      {MISSIONS.map((m, i) => {
+        const state = i === active ? "active" : i < active ? "past" : "future";
+        return (
+          <li key={m.id}>
+            <button onClick={() => onPick(i)} aria-current={i === active} className="group w-full text-left">
+              <span
+                className={`block h-1.5 rounded-full transition-colors duration-300 ${
+                  state === "active" ? "bg-accent" : state === "past" ? "bg-ink" : "bg-line group-hover:bg-muted"
+                }`}
+              />
+              <span className={`mt-2 block text-sm font-semibold transition-colors ${state === "active" ? "text-ink" : "text-muted"}`}>
+                {m.phase}
+              </span>
+              <span className="block text-xs text-muted tabular">{yearOf(m)}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /* ── Section ──────────────────────────────────────────────── */
+const RANGE: [number, number] = [0.05, 0.9];
+
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
-  // Progression en "missions" : 0 sur la première face, N-1 sur la dernière (avec une marge à chaque bout).
-  const progress = useTransform(scrollYProgress, [0.04, 0.92], [0, N - 1 + SLICE_DELAY * (SLICES - 1)]);
-
-  // Mission active = celle que montre la face avant du bloc.
-  useMotionValueEvent(progress, "change", (p) => setActive(Math.round(sliceAngle(p, 0) / 90)));
+  const progress = useTransform(scrollYProgress, RANGE, [0, N - 1]);
 
   const scrollToMission = (i: number) => {
     const el = containerRef.current;
     if (!el) return;
     const top   = el.getBoundingClientRect().top + window.scrollY;
     const range = el.offsetHeight - window.innerHeight;
-    const target = 0.04 + (i / (N - 1 + SLICE_DELAY * (SLICES - 1))) * 0.88 + 0.02;
-    window.scrollTo({ top: top + target * range, behavior: "smooth" });
+    const f     = RANGE[0] + ((i + TURN * 0.6) / (N - 1)) * (RANGE[1] - RANGE[0]);
+    window.scrollTo({ top: top + Math.min(RANGE[1], f) * range, behavior: "smooth" });
   };
 
   // Lien depuis le tableau de valeur ou le cadran d'expertise.
@@ -181,72 +203,70 @@ export default function Experience() {
     else document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }), []);
 
-  const title = (
-    <div>
-      <Kicker>Parcours</Kicker>
-      <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Du code à la conformité.</h2>
+  const header = (
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <Kicker>Parcours</Kicker>
+        <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Du code à la conformité.</h2>
+      </div>
+      <p className="text-muted max-w-xs md:text-right">
+        {N} missions, une face chacune. Faites défiler pour tourner le bloc.
+      </p>
     </div>
   );
 
   return (
     <Block id="experience" tone="paper" prev="ink">
-      {/* Desktop : la section entière tourne comme un Rubik's Cube, un étage après l'autre */}
-      <div ref={containerRef} style={{ height: `${N * 80 + 80}vh` }} className="relative hidden lg:block">
+      {/* Desktop : le bloc pivote d'un quart de tour à chaque mission */}
+      <div ref={containerRef} style={{ height: `${N * 60 + 60}vh` }} className="relative hidden lg:block">
         <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
           {/* Les vagues restent en place derrière le bloc pendant tout le défilement */}
           <Waves />
           <Container className="relative w-full">
-            <div className="flex items-end justify-between gap-10 mb-8">
-              {title}
-              <ol className="flex gap-1.5" aria-label="Missions">
-                {MISSIONS.map((m, i) => (
-                  <li key={m.id}>
-                    <button
-                      onClick={() => scrollToMission(i)}
-                      aria-label={`${pad(i + 1)} ${m.phase}`}
-                      aria-current={i === active}
-                      className={`h-9 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                        i === active ? "bg-accent text-paper" : i < active ? "bg-ink text-paper" : "bg-surface text-muted hover:text-ink"
-                      }`}
-                    >
-                      {i === active ? m.phase : pad(i + 1)}
-                    </button>
-                  </li>
-                ))}
-              </ol>
+            {header}
+            <div className="mt-8">
+              <Cube progress={progress} onTurn={setActive} />
             </div>
-            <Cube progress={progress} />
+            <div className="mt-6">
+              <Timeline active={active} onPick={scrollToMission} />
+            </div>
           </Container>
         </div>
       </div>
 
       {/* Mobile / tablette : les faces empilées, sans 3D */}
       <div className="lg:hidden relative overflow-hidden">
-      <Waves />
-      <Container className="relative py-24">
-        {title}
-        <p className="mt-4 text-muted">{N} missions, de mon premier stage de développement à mon poste de consultante GRC.</p>
-        <div className="mt-10 space-y-5">
-          {[...MISSIONS].reverse().map((m) => {
-            const i = MISSIONS.indexOf(m);
-            const f = faceOf(i);
-            return (
-              <article key={m.id} id={`mission-${m.id}`} className={`rounded-[1.75rem] ${f.bg} ${f.text} p-7`}>
-                <p className={`text-sm font-semibold tabular ${f.muted}`}>{pad(i + 1)} / {pad(N)}, {m.period}</p>
-                <p className="mt-3 display text-4xl">{m.phase}</p>
-                <h3 className="mt-4 display text-2xl">{m.role}</h3>
-                <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
-                <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {m.stack.slice(0, 6).map((s) => (
-                    <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
-                  ))}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </Container>
+        <Waves />
+        <Container className="relative py-24">
+          {header}
+          <div className="mt-10 space-y-5">
+            {[...MISSIONS].reverse().map((m) => {
+              const i = MISSIONS.indexOf(m);
+              const f = faceOf(i);
+              return (
+                <article key={m.id} id={`mission-${m.id}`} className={`relative overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-7`}>
+                  <span aria-hidden className="absolute -right-2 -bottom-4 display text-7xl leading-none text-paper/[0.07] whitespace-nowrap">{m.phase}</span>
+                  <div className="relative">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className={`rounded-full ${f.soft} px-3 py-1 font-semibold tabular`}>{pad(i + 1)} · {m.phase}</span>
+                      <span className={f.muted}>{m.period}</span>
+                      {m.current && <span className="rounded-full bg-paper text-accent px-3 py-1 font-semibold">En poste</span>}
+                    </div>
+                    <h3 className="mt-5 display text-2xl">{m.role}</h3>
+                    <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
+                    <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>
+                    {m.note && <p className={`mt-4 rounded-2xl ${f.soft} p-4 font-medium`}>{m.note}</p>}
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {m.stack.slice(0, 6).map((s) => (
+                        <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </Container>
       </div>
     </Block>
   );
