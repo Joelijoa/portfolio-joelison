@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } fr
 import { profile } from "@/lib/data";
 import Pill from "@/components/ui/Pill";
 import DotSphere from "@/components/ui/DotSphere";
+import Waves from "@/components/ui/Waves";
 
 /* Ce que devient le système d'information du client : le dernier mot défile. */
 const OUTCOMES = ["conforme.", "protégé.", "auditable.", "maîtrisé."];
@@ -52,21 +53,29 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={ref} data-tone="paper" className="sticky z-0 bg-paper overflow-hidden" style={{ top: stickTop }}>
-      <motion.div style={{ scale, opacity }} className="origin-top relative max-w-7xl mx-auto px-5 md:px-10 pt-28 md:pt-32 pb-12 md:pb-14 min-h-[100vh] flex flex-col">
-        {/* Le globe, en très grand derrière l'accroche : risques détectés (bordeaux) puis traités (bleu nuit) */}
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 w-[min(110vw,72rem)]">
-          <DotSphere />
-        </div>
-
+      {/* Vagues fines qui dérivent sur le fond blanc, estompées au centre pour laisser respirer l'accroche */}
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          maskImage: "radial-gradient(ellipse 55% 50% at 50% 48%, transparent 30%, black 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse 55% 50% at 50% 48%, transparent 30%, black 75%)",
+        }}
+      >
+        <Waves />
+      </div>
+      <motion.div style={{ scale, opacity }} className="origin-top relative max-w-7xl mx-auto px-5 md:px-10 pt-24 md:pt-28 pb-5 md:pb-6 min-h-[100vh] flex flex-col">
         {/* Une seule colonne, centrée, posée sur le globe */}
         <div className="relative flex-1 flex flex-col items-center justify-center text-center">
-          <div className="flex flex-wrap justify-center items-center gap-3">
-            <span className="rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
-            <span className="rounded-full bg-paper/80 backdrop-blur-sm px-3 py-1 text-muted">Consultante GRC Junior</span>
+          {/* Le globe, centré exactement sur l'accroche : risques détectés (bordeaux) puis traités (bleu nuit) */}
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(110vw,72rem)]">
+            <DotSphere />
           </div>
 
+          <span className="relative rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
+
           {/* Accroche : le dernier mot change toutes les deux secondes */}
-          <h1 className="mt-8 display text-[clamp(2.6rem,6.4vw,5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
+          <h1 className="relative mt-8 display text-[clamp(2.6rem,6.4vw,5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
             <span className="block">Votre système</span>
             <span className="block">d&apos;information,</span>
             <span className="sr-only">conforme, protégé, auditable et maîtrisé.</span>
@@ -87,18 +96,18 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mt-7 text-lg leading-snug text-ink/85 max-w-xl [text-shadow:0_0_16px_#fff,0_0_6px_#fff]">
+          <p className="relative mt-7 text-lg leading-snug text-ink/85 max-w-xl [text-shadow:0_0_16px_#fff,0_0_6px_#fff]">
             J&apos;accompagne les organisations de l&apos;analyse de risques à la mise en conformité
             ISO 27001 et DNSSI, avec un vrai socle technique en sécurité opérationnelle.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <Pill href="#contact">Me contacter</Pill>
             <Pill href="#projects" variant="outline">Voir mes projets</Pill>
           </div>
         </div>
 
         {/* Bas de page : légende du globe et informations clés */}
-        <div className="relative mt-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-line pt-5 bg-paper">
+        <div className="relative mt-16 flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-line pt-5 bg-paper">
           <dl className="grid sm:grid-cols-3 gap-y-4 flex-1">
             {FACTS.map(([label, value]) => (
               <div key={label} className="sm:pr-6 sm:[&:not(:first-child)]:pl-6 sm:[&:not(:first-child)]:border-l border-line">
