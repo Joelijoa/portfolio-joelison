@@ -15,11 +15,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /* La colonne gauche d'une face fait ~26rem utiles ; une lettre condensée occupe ~0,54 em. */
 const phaseSize = (word: string) => `${Math.min(5.5, 25 / (word.length * 0.56)).toFixed(2)}rem`;
 
-/* Couleur de face par mission, comme les couleurs d'un cube. */
+/* Couleur de face par mission, comme les couleurs d'un cube : on commence par le bordeaux. */
 const FACE: { bg: string; text: string; muted: string; chip: string }[] = [
-  { bg: "bg-paper border border-line", text: "text-ink",   muted: "text-muted",   chip: "border-line text-muted" },
-  { bg: "bg-ink",                      text: "text-paper", muted: "text-paper/65", chip: "border-paper/25 text-paper/80" },
-  { bg: "bg-accent",                   text: "text-paper", muted: "text-paper/75", chip: "border-paper/30 text-paper/85" },
+  { bg: "bg-accent", text: "text-paper", muted: "text-paper/75", chip: "border-paper/30 text-paper/85" },
+  { bg: "bg-ink",    text: "text-paper", muted: "text-paper/65", chip: "border-paper/25 text-paper/80" },
 ];
 const faceOf = (i: number) => FACE[i % FACE.length];
 
@@ -44,11 +43,11 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
       </div>
       <div className="flex flex-col">
         <h3 className="display text-[clamp(1.6rem,2.4vw,2.3rem)]">{mission.role}</h3>
-        <p className={`mt-4 leading-snug ${f.text === "text-ink" ? "text-ink/85" : "text-paper/90"}`}>{mission.summary}</p>
+        <p className="mt-4 leading-snug text-paper/90">{mission.summary}</p>
         <ul className="mt-5 space-y-2">
           {mission.details.slice(0, 3).map((d, k) => (
             <li key={k} className="relative pl-5 leading-snug">
-              <span aria-hidden className={`absolute left-0 top-[0.45em] w-2 h-2 rounded-[2px] ${f.text === "text-ink" ? "bg-accent" : "bg-paper"}`} />
+              <span aria-hidden className="absolute left-0 top-[0.45em] w-2 h-2 rounded-[2px] bg-paper" />
               {d}
             </li>
           ))}
@@ -63,8 +62,8 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
   );
 }
 
-/* ── Le cube : 3 étages qui tournent l'un après l'autre ───── */
-const SLICES = 3;
+/* ── Le cube : un bloc entier qui tourne d'un quart de tour par mission ── */
+const SLICES = 1;
 const GAP = 8;
 const SLICE_DELAY = 0.16; // décalage entre deux étages (en fraction d'une mission)
 const TURN = 0.5;         // durée d'un quart de tour (en fraction d'une mission)
@@ -161,8 +160,8 @@ export default function Experience() {
   // Progression en "missions" : 0 sur la première face, N-1 sur la dernière (avec une marge à chaque bout).
   const progress = useTransform(scrollYProgress, [0.04, 0.92], [0, N - 1 + SLICE_DELAY * (SLICES - 1)]);
 
-  // Mission active = celle que montre l'étage du milieu.
-  useMotionValueEvent(progress, "change", (p) => setActive(Math.round(sliceAngle(p, 1) / 90)));
+  // Mission active = celle que montre la face avant du bloc.
+  useMotionValueEvent(progress, "change", (p) => setActive(Math.round(sliceAngle(p, 0) / 90)));
 
   const scrollToMission = (i: number) => {
     const el = containerRef.current;
@@ -232,7 +231,7 @@ export default function Experience() {
                 <p className="mt-3 display text-5xl">{m.phase}</p>
                 <h3 className="mt-4 display text-2xl">{m.role}</h3>
                 <p className={`mt-2 ${f.muted}`}>{m.company}, {m.location}</p>
-                <p className={`mt-4 leading-snug ${f.text === "text-ink" ? "text-ink/85" : "text-paper/90"}`}>{m.summary}</p>
+                <p className="mt-4 leading-snug text-paper/90">{m.summary}</p>
                 <div className="mt-5 flex flex-wrap gap-1.5">
                   {m.stack.slice(0, 6).map((s) => (
                     <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
