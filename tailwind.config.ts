@@ -8,6 +8,12 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: {
+        // Scènes épinglées au défilement : il faut de la largeur ET assez de hauteur, sinon version empilée
+        pin: { raw: "(min-width: 1024px) and (min-height: 620px)" },
+        // Écran peu haut (portable, téléphone à l'horizontale) : espacements resserrés
+        short: { raw: "(min-width: 640px) and (max-height: 799px)" },
+      },
       colors: {
         // Fond blanc, encre bleu nuit, couleurs fonctionnelles d'une carte des risques
         paper: "#FFFFFF",

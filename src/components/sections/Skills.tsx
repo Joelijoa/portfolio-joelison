@@ -110,7 +110,7 @@ function MobileDomain({ group, index }: { group: SkillGroup; index: number }) {
 /* Cadran : graduations et noms des domaines sur le pourtour, qui tournent avec le défilement. */
 function Dial({ rotate, active }: { rotate: ReturnType<typeof useSpring>; active: number }) {
   return (
-    <div className="relative w-full max-w-[34rem] aspect-square mx-auto">
+    <div className="relative w-full max-w-[34rem] short:max-w-[min(34rem,calc(100vh-11rem))] aspect-square mx-auto">
       {/* Repère fixe en haut */}
       <span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-accent z-10" />
 
@@ -183,13 +183,13 @@ export default function Skills() {
   return (
     <Block id="skills" tone="ink" prev="paper">
       {/* Desktop : cadran épinglé qui tourne au défilement */}
-      <div ref={containerRef} style={{ height: `${N * 55 + 60}vh` }} className="relative hidden lg:block">
+      <div ref={containerRef} style={{ height: `${N * 55 + 60}vh` }} className="relative hidden pin:block">
         <div className="sticky top-0 h-screen overflow-hidden">
-          <Container className="h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-16 items-center">
+          <Container className="h-full pt-20 pb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-16 items-center">
             <div>
               <Kicker tone="ink">Expertise</Kicker>
               {title}
-              <div className="mt-10 min-h-[22rem]">
+              <div className="mt-10 short:mt-6 min-h-[22rem]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={active}
@@ -214,10 +214,10 @@ export default function Skills() {
       </div>
 
       {/* Mobile / tablette : domaines empilés */}
-      <Container className="lg:hidden py-24">
+      <Container className="pin:hidden py-24">
         <Kicker tone="ink">Expertise</Kicker>
         {title}
-        <div className="mt-12 space-y-14">
+        <div className="mt-12 grid lg:grid-cols-2 gap-x-16 gap-y-14">
           {skillGroups.map((g, i) => <MobileDomain key={g.category} group={g} index={i} />)}
         </div>
         <div className="mt-14"><Pill onClick={openContact} variant="light">Me contacter</Pill></div>

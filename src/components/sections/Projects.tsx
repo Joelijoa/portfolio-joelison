@@ -119,7 +119,7 @@ function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
   };
 
   const item = (i: number) =>
-    `w-[82%] sm:w-[60%] shrink-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+    `w-[82%] sm:w-[60%] lg:w-[30rem] shrink-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
       active === i ? "pv-on scale-100 opacity-100" : "scale-[0.94] opacity-60"
     }`;
 
@@ -164,7 +164,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
   return (
     <button onClick={onOpen} className="group text-left w-full">
       <div
-        className={`relative overflow-hidden rounded-[1.75rem] ${TINT[project.category]} p-7 pt-16 h-64 md:h-80 transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_30px_50px_-30px_rgba(14,23,38,0.5)]`}
+        className={`relative overflow-hidden rounded-[1.75rem] ${TINT[project.category]} p-7 pt-16 h-64 md:h-80 short:h-64 transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_30px_50px_-30px_rgba(14,23,38,0.5)]`}
       >
         {/* Numéro et catégorie posés sur l'illustration */}
         <span className="absolute left-6 top-5 display text-3xl text-ink/15 tabular">{String(index + 1).padStart(2, "0")}</span>
@@ -184,7 +184,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
         </span>
       </div>
 
-      <h3 className="mt-6 display text-2xl md:text-[1.75rem] leading-tight transition-colors group-hover:text-accent">{project.title}</h3>
+      <h3 className="mt-6 short:mt-5 display text-2xl md:text-[1.75rem] leading-tight transition-colors group-hover:text-accent">{project.title}</h3>
       <p className="mt-2 text-ink/75 leading-snug">{project.subtitle}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {project.stack.slice(0, 4).map((s) => (
@@ -197,7 +197,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
 
 function MoreCard() {
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] bg-accent text-paper p-8 h-64 md:h-80 flex flex-col justify-between">
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-accent text-paper p-8 h-64 md:h-80 short:h-64 flex flex-col justify-between">
       <span aria-hidden className="absolute -right-6 -bottom-10 display text-[10rem] leading-none text-paper/10 select-none">?</span>
       <p className="relative display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
       <div className="relative">
@@ -249,10 +249,10 @@ export default function Projects() {
   return (
     <Block id="projects" tone="paper" prev="accent">
       {/* Desktop : défilement horizontal épinglé */}
-      <div ref={containerRef} style={{ height: `${projects.length * 55 + 110}vh` }} className="relative hidden lg:block">
-        <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
+      <div ref={containerRef} style={{ height: `${projects.length * 55 + 110}vh` }} className="relative hidden pin:block">
+        <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-4">
           <Container className="w-full">{header}</Container>
-          <motion.div ref={trackRef} style={{ x }} className="mt-12 flex gap-8 pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] pr-10 w-max">
+          <motion.div ref={trackRef} style={{ x }} className="mt-12 short:mt-6 flex gap-8 pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] pr-10 w-max">
             {projects.map((p, i) => (
               <div key={p.id} className="w-[30rem] shrink-0">
                 <ProjectCard project={p} index={i} onOpen={() => setOpen(p)} />
@@ -260,7 +260,7 @@ export default function Projects() {
             ))}
             <div className="w-[22rem] shrink-0"><MoreCard /></div>
           </motion.div>
-          <Container className="w-full mt-12">
+          <Container className="w-full mt-12 short:mt-5">
             <div className="flex items-center gap-5">
               <span className="text-xs font-semibold uppercase tracking-wide text-muted whitespace-nowrap">Continuer à défiler</span>
               <div className="relative flex-1 h-px bg-line">
@@ -272,7 +272,7 @@ export default function Projects() {
       </div>
 
       {/* Mobile / tablette : carrousel natif */}
-      <div className="lg:hidden py-24">
+      <div className="pin:hidden py-24">
         <Container>{header}</Container>
         <MobileCarousel onOpen={setOpen} />
       </div>

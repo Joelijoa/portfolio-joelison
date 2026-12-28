@@ -25,7 +25,7 @@ const faceOf = (i: number) => FACE[i % FACE.length];
 function MissionFace({ mission, index }: { mission: Mission; index: number }) {
   const f = faceOf(index);
   return (
-    <div className={`relative h-full w-full overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-8 xl:p-10 flex flex-col`}>
+    <div className={`relative h-full w-full overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-8 xl:p-10 short:p-6 flex flex-col`}>
       {/* Phase en filigrane, qui habille la face */}
       <span aria-hidden className="absolute -left-2 -bottom-6 display text-[9rem] xl:text-[11rem] leading-none text-paper/[0.07] whitespace-nowrap select-none">
         {mission.phase}
@@ -43,7 +43,7 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
       </div>
 
       {/* Corps */}
-      <div className="relative mt-7 grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 xl:gap-14 flex-1 min-h-0">
+      <div className="relative mt-7 short:mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] short:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-10 xl:gap-14 short:gap-8 flex-1 min-h-0">
         <div className="flex flex-col">
           <h3 className="display text-[clamp(1.5rem,2.1vw,2.1rem)]">{mission.role}</h3>
           <p className={`mt-3 ${f.muted}`}>
@@ -56,7 +56,7 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
         </div>
         <div className="flex flex-col">
           <p className="leading-snug text-paper/90">{mission.summary}</p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 short:mt-3 space-y-2 short:space-y-1">
             {mission.details.slice(0, 4).map((d, k) => (
               <li key={k} className="relative pl-5 leading-snug text-[0.95rem]">
                 <span aria-hidden className="absolute left-0 top-[0.5em] w-2 h-2 rounded-[2px] bg-paper" />
@@ -68,7 +68,7 @@ function MissionFace({ mission, index }: { mission: Mission; index: number }) {
       </div>
 
       {/* Pied de face */}
-      <div className="relative mt-5 flex flex-wrap gap-1.5">
+      <div className="relative mt-5 short:mt-3 flex flex-wrap gap-1.5">
         {mission.stack.slice(0, 7).map((s) => (
           <span key={s} className={`rounded-full border px-2.5 py-0.5 text-xs ${f.chip}`}>{s}</span>
         ))}
@@ -103,12 +103,19 @@ function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q:
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () =>
-      setSize({ width: el.clientWidth * 0.86, height: Math.min(520, Math.max(420, window.innerHeight * 0.56)) });
+    // Le bloc prend la hauteur restante sous le menu, une fois retirés le titre et la frise (20,5 rem).
+    const measure = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      setSize({
+        width: el.clientWidth * (window.innerWidth < 1280 || window.innerHeight < 800 ? 0.96 : 0.86),
+        height: Math.min(32.5 * rem, window.innerHeight - 20.5 * rem),
+      });
+    };
     measure();
+    window.addEventListener("resize", measure);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
 
   // L'angle suit le défilement à travers un ressort : la rotation reste fluide même avec une molette crantée.
@@ -122,7 +129,7 @@ function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q:
 
   const half = size.width / 2;
   return (
-    <div ref={ref} className="relative w-full" style={{ height: size.height + 40 }}>
+    <div ref={ref} className="relative w-full" style={{ height: size.height + 24 }}>
       {/* Ombre portée au sol */}
       <div
         aria-hidden
@@ -257,7 +264,7 @@ export default function Experience() {
   useEffect(() => onFocusItem((id) => {
     const i = MISSIONS.findIndex((m) => m.id === id);
     if (i < 0) return;
-    if (window.matchMedia("(min-width: 1024px)").matches) scrollToMission(i);
+    if (window.matchMedia("(min-width: 1024px) and (min-height: 620px)").matches) scrollToMission(i);
     else document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }), []);
 
@@ -276,16 +283,16 @@ export default function Experience() {
   return (
     <Block id="experience" tone="paper" prev="ink">
       {/* Desktop : le bloc pivote d'un quart de tour à chaque mission */}
-      <div ref={containerRef} style={{ height: `${N * 60 + 60}vh` }} className="relative hidden lg:block">
-        <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
+      <div ref={containerRef} style={{ height: `${N * 60 + 60}vh` }} className="relative hidden pin:block">
+        <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-4">
           {/* Les vagues restent en place derrière le bloc pendant tout le défilement */}
           <Waves />
           <Container className="relative w-full">
             {header}
-            <div className="mt-8">
+            <div className="mt-8 short:mt-5">
               <Cube progress={progress} onTurn={setActive} />
             </div>
-            <div className="mt-6">
+            <div className="mt-6 short:mt-3">
               <Timeline active={active} onPick={scrollToMission} />
             </div>
           </Container>
@@ -293,7 +300,7 @@ export default function Experience() {
       </div>
 
       {/* Mobile / tablette : les faces empilées, sans 3D */}
-      <div className="lg:hidden relative overflow-clip">
+      <div className="pin:hidden relative overflow-clip">
         <Waves />
         <Container className="relative py-24">
           {header}

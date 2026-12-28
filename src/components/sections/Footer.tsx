@@ -76,7 +76,7 @@ function Stamp({ stamp, spin, hit, className = "" }: { stamp: (typeof STAMPS)[nu
     >
       <div className="border border-current rounded-[0.2rem] px-5 py-2.5 text-center">
         <p className="text-[0.6rem] font-bold uppercase tracking-[0.25em] whitespace-nowrap">{stamp.top}</p>
-        <p className="my-1.5 border-y border-dashed border-current py-1.5 display text-xl lg:text-2xl leading-none whitespace-nowrap">{stamp.text}</p>
+        <p className="my-1.5 border-y border-dashed border-current py-1.5 display text-xl xl:text-2xl leading-none whitespace-nowrap">{stamp.text}</p>
         <p className="text-[0.6rem] font-bold uppercase tracking-[0.25em] whitespace-nowrap">{stamp.bottom}</p>
       </div>
     </motion.div>
@@ -107,7 +107,7 @@ export default function Footer() {
     <Block tone="ink" prev="accent">
       <footer ref={ref} className="max-w-7xl mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-10 overflow-hidden">
         {/* Rangée d'informations */}
-        <div className="grid md:grid-cols-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.1fr)] gap-12 pb-16 border-b border-paper/15">
+        <div className="grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.6fr)_minmax(0,1.3fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,1.2fr)_minmax(0,1.1fr)] gap-12 md:gap-8 xl:gap-12 pb-16 border-b border-paper/15">
           <div>
             <p className="display text-3xl md:text-4xl">Un besoin en sécurité&nbsp;?</p>
             <p className="mt-4 text-paper/70 max-w-sm">
@@ -151,10 +151,10 @@ export default function Footer() {
           </div>
 
           {/* Tampons, posés en désordre */}
-          <div className="relative hidden lg:block self-start h-[22rem] -mt-6">
+          <div className="relative hidden xl:block self-start h-[22rem] -mt-6">
             {STAMPS.map((st) => <Stamp key={st.text} stamp={st} spin={spin} className={`absolute ${st.pos}`} />)}
           </div>
-          <div className="lg:hidden md:col-span-3 flex flex-wrap justify-center gap-4 py-2">
+          <div className="xl:hidden md:col-span-3 flex flex-wrap justify-center gap-4 py-2">
             {STAMPS.map((st, i) => <Stamp key={st.text} stamp={st} hit={i} className={i === 1 ? "relative mt-5" : "relative"} />)}
           </div>
         </div>

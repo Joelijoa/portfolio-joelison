@@ -186,7 +186,7 @@ export default function ContactPanel() {
   const header = (
     <motion.div variants={drawerItem} className="relative overflow-hidden bg-accent text-paper px-6 md:px-9 pt-20 pb-10">
       <Waves color="#FFFFFF" opacity={0.14} />
-      <h2 className="relative display text-5xl md:text-6xl">Parlons-en.</h2>
+      <h2 className="relative display text-[clamp(2.25rem,12vw,3rem)] md:text-6xl">Parlons-en.</h2>
       <p className="relative mt-4 text-paper/85 max-w-sm">
         Trois étapes, et votre messagerie s&apos;ouvre avec une demande déjà rédigée.
       </p>

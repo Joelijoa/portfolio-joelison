@@ -123,7 +123,7 @@ export default function Statement() {
           )}
         </span>
       </h2>
-      <p className="mt-4 text-base md:text-lg leading-snug text-paper/85 max-w-2xl">
+      <p className="mt-4 text-base md:text-lg leading-snug text-paper/85 max-w-2xl short:max-w-4xl">
         Consultante GRC, j&apos;accompagne les organisations de l&apos;analyse de risques à la
         mise en conformité, avec un socle technique acquis en SOC, en architecture Zero Trust
         et en développement.
@@ -134,12 +134,12 @@ export default function Statement() {
   return (
     <Block id="apport" tone="accent" overlap className="shadow-[0_-30px_60px_-30px_rgba(14,23,38,0.35)]">
       {/* Desktop : accroche, texte et cartes sur un seul écran épinglé ; le défilement retourne les cartes */}
-      <div ref={pinRef} className="relative hidden lg:block h-[230vh]">
-        <div className="sticky top-0 h-screen flex flex-col justify-center pt-16">
+      <div ref={pinRef} className="relative hidden pin:block h-[230vh]">
+        <div className="sticky top-0 h-screen flex flex-col justify-center pt-20 pb-4">
           <Container className="w-full flex flex-col items-center text-center">
             {intro(desktopHeadline, desktopProgress)}
 
-            <div className="mt-8 w-full flex items-end justify-between">
+            <div className="mt-8 short:mt-6 w-full flex items-end justify-between">
               <p className="display text-xl">Cinq risques. Cinq réponses.</p>
               <p aria-live="polite" className="text-paper/80 tabular">
                 Risques traités : <span className="font-semibold text-paper">{treated}/{N}</span>
@@ -162,10 +162,10 @@ export default function Statement() {
       </div>
 
       {/* Mobile / tablette : tuiles empilées, retournées à leur apparition */}
-      <Container className="lg:hidden pt-24 pb-24">
+      <Container className="pin:hidden pt-24 pb-24">
         <div className="flex flex-col items-center text-center">{intro(mobileHeadline, mobileProgress)}</div>
         <p className="mt-12 display text-2xl text-center">Cinq risques. Cinq réponses.</p>
-        <div className="mt-8 grid sm:grid-cols-2 gap-4">
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {pillars.map((p, k) => <MobileFlipTile key={p.id} pillar={p} index={k} />)}
         </div>
         <div className="mt-10 flex justify-center">

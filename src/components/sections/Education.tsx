@@ -90,7 +90,7 @@ function LanguageItem({ name, level, index, active }: { name: string; level: str
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={active ? { opacity: 1, y: 0 } : undefined}
       transition={{ delay: base, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
-      className="flex-1 min-w-[12rem] px-0 sm:px-6 py-3 sm:py-0 first:pl-0"
+      className="flex-1 min-w-0 px-0 lg:px-6 py-3 lg:py-0 first:pl-0"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">{name}</p>
@@ -129,9 +129,9 @@ function LanguagesStrip() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   return (
-    <div ref={ref} className="mt-6 rounded-[1.5rem] border border-paper/20 bg-paper/[0.07] backdrop-blur-sm px-6 md:px-8 py-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0">
-      <p className="sm:pr-8 sm:mr-2 sm:border-r border-paper/20 text-sm font-semibold text-paper/70 shrink-0">Langues</p>
-      <div className="flex flex-col sm:flex-row flex-1 sm:divide-x divide-paper/20">
+    <div ref={ref} className="mt-6 rounded-[1.5rem] border border-paper/20 bg-paper/[0.07] backdrop-blur-sm px-6 md:px-8 py-5 flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-0">
+      <p className="lg:pr-8 lg:mr-2 lg:border-r border-paper/20 text-sm font-semibold text-paper/70 shrink-0">Langues</p>
+      <div className="flex flex-col lg:flex-row flex-1 lg:divide-x divide-paper/20">
         {languages.map(([name, level], i) => (
           <LanguageItem key={name} name={name} level={level} index={i} active={inView} />
         ))}
@@ -176,9 +176,9 @@ function CourseCard({ item }: { item: EducationItem }) {
       </div>
 
       {/* Mini-frise : où j'en suis */}
-      <ol className="relative mt-5 grid grid-cols-3 text-xs font-semibold">
+      <ol className="relative mt-5 grid grid-cols-[1fr_auto_1fr] gap-2 text-xs font-semibold">
         <li className="text-paper">Démarrée</li>
-        <li className="text-center text-paper">En cours, {item.progress} %</li>
+        <li className="text-center text-paper whitespace-nowrap">En cours, {item.progress} %</li>
         <li className="text-right text-paper/55">Certificat</li>
       </ol>
       <h3 className="relative mt-8 display text-2xl md:text-3xl">{item.title}</h3>
@@ -211,14 +211,14 @@ export default function Education() {
             <span aria-hidden className="absolute -right-4 -bottom-10 display text-[clamp(9rem,20vw,17rem)] leading-none text-ink/[0.04] select-none">
               ISMAGI
             </span>
-            <div className="relative flex flex-col sm:flex-row sm:items-center gap-8 md:gap-10">
+            <div className="relative pr-10 flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-start xl:items-center gap-8 md:gap-10">
               <Seal item={degree} />
               <div>
                 <p className="text-sm font-semibold text-accent">Obtenu en {degree.period}</p>
-                <h3 className="mt-2 display text-3xl md:text-4xl">{degree.title}</h3>
+                <h3 className="mt-2 display text-[clamp(1.5rem,7vw,1.875rem)] md:text-4xl">{degree.title}</h3>
               </div>
             </div>
-            <dl className="relative mt-12 grid sm:grid-cols-2 gap-6 border-t border-line pt-8">
+            <dl className="relative mt-12 pr-10 grid sm:grid-cols-2 gap-6 border-t border-line pt-8">
               <div>
                 <dt className="text-sm text-muted">Spécialité</dt>
                 <dd className="mt-1 text-xl font-semibold">{degree.specialty}</dd>

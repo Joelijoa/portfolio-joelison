@@ -8,6 +8,16 @@ html {
   scroll-padding-top: 4.5rem;
 }
 
+/* Échelle globale : toutes les tailles sont en rem, elles suivent donc l'écran.
+   Portable peu haut : légère réduction pour que les scènes épinglées tiennent. */
+@media (min-width: 1024px) and (min-height: 620px) and (max-height: 799px) {
+  html { font-size: clamp(87.5%, 2vh, 100%); }
+}
+/* Grand écran (2K, 4K) : agrandissement proportionnel, limité par la plus petite dimension. */
+@media (min-width: 1921px) and (min-height: 1000px) {
+  html { font-size: clamp(100%, min(0.8333vw, 1.4815vh), 200%); }
+}
+
 body {
   background: #FFFFFF;
   color: #0E1726;
