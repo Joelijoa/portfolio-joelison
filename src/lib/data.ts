@@ -50,7 +50,8 @@ export interface Education {
   school: string;
   period: string;
   status: "Obtenu" | "En cours";
-  progress?: number;
+  /** Lien public de vérification du certificat */
+  verifyUrl?: string;
 }
 
 export interface Pillar {
@@ -433,11 +434,27 @@ export const education: Education[] = [
   {
     id: "compliance-frameworks",
     title: "Cybersecurity Compliance Framework, Standards & Regulations",
-    specialty: "Formation continue — cadres, normes et réglementations de conformité",
-    school: "Formation en ligne",
+    specialty: "Cadres, normes et réglementations de conformité",
+    school: "IBM, via Coursera",
+    period: "Décembre 2026",
+    status: "Obtenu",
+    verifyUrl: "https://coursera.org/verify/39VPH1SRMPFP",
+  },
+  {
+    id: "grc-foundations",
+    title: "Foundations of Governance, Risk, and Compliance",
+    specialty: "Fondamentaux de la gouvernance, des risques et de la conformité",
+    school: "Coursera",
     period: "2026",
     status: "En cours",
-    progress: 71,
+  },
+  {
+    id: "is-auditing",
+    title: "Information Systems Auditing, Controls and Assurance",
+    specialty: "Audit, contrôles et assurance des systèmes d'information",
+    school: "Coursera",
+    period: "2026",
+    status: "En cours",
   },
 ];
 
