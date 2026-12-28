@@ -9,8 +9,8 @@ const config: Config = {
   theme: {
     extend: {
       screens: {
-        // Scènes épinglées au défilement : il faut de la largeur ET assez de hauteur, sinon version empilée
-        pin: { raw: "(min-width: 1024px) and (min-height: 500px)" },
+        // Ordinateur (souris ou pavé tactile) : animations complètes. Téléphone et tablette : version empilée
+        pin: { raw: "(min-width: 768px) and (min-height: 400px) and (hover: hover) and (pointer: fine)" },
         // Écran peu haut (portable, téléphone à l'horizontale) : espacements resserrés
         short: { raw: "(min-width: 640px) and (max-height: 799px)" },
       },

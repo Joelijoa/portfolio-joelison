@@ -136,7 +136,7 @@ function Cube({ progress, onTurn }: { progress: MotionValue<number>; onTurn: (q:
         className="absolute left-1/2 -translate-x-1/2 bottom-0 h-10 rounded-[50%] bg-ink/25 blur-2xl"
         style={{ width: size.width * 0.8 }}
       />
-      <div className="absolute inset-x-0 top-0 grid place-items-center [perspective:2200px]" style={{ height: size.height }}>
+      <div className="absolute inset-x-0 top-0 grid place-items-center [perspective:137.5rem]" style={{ height: size.height }}>
         {/* De face au repos : seule la mission en cours est visible, la 3D n'apparaît qu'en tournant */}
         <div className="relative [transform-style:preserve-3d]" style={{ width: size.width, height: size.height, transform: `translateZ(${-half}px)` }}>
           <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: angle }}>
@@ -264,7 +264,7 @@ export default function Experience() {
   useEffect(() => onFocusItem((id) => {
     const i = MISSIONS.findIndex((m) => m.id === id);
     if (i < 0) return;
-    if (window.matchMedia("(min-width: 1024px) and (min-height: 500px)").matches) scrollToMission(i);
+    if (window.matchMedia("(min-width: 768px) and (min-height: 400px) and (hover: hover) and (pointer: fine)").matches) scrollToMission(i);
     else document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }), []);
 
@@ -275,7 +275,7 @@ export default function Experience() {
         <h2 className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)]">Du code à la conformité.</h2>
       </div>
       <p className="text-muted max-w-xs md:text-right">
-        {N} missions, une face chacune. Faites défiler pour tourner le bloc.
+        {N} missions<span className="hidden pin:inline">, une face chacune. Faites défiler pour tourner le bloc</span><span className="pin:hidden">, de la plus récente à la première</span>.
       </p>
     </div>
   );

@@ -40,6 +40,7 @@ export default function DotSphere({ className = "" }: { className?: string }) {
     const risks: Risk[] = [];
     let size = 0;
     let dpr = 1;
+    let unit = 1; // taille des points, à l'échelle de la page
     let rotY = 0;
     let tiltX = -0.35, tiltTarget = -0.35;
     let spinBoost = 0, spinTarget = 0;
@@ -51,6 +52,7 @@ export default function DotSphere({ className = "" }: { className?: string }) {
     const resize = () => {
       size = wrap.clientWidth;
       dpr = Math.min(2, window.devicePixelRatio || 1);
+      unit = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
       canvas.width = size * dpr;
       canvas.height = size * dpr;
       canvas.style.width = `${size}px`;
@@ -129,7 +131,7 @@ export default function DotSphere({ className = "" }: { className?: string }) {
         const persp = 1 / (1.9 - z2 * 0.6);
         ctx.fillStyle = `rgba(14, 23, 38, ${0.1 + depth * 0.55})`;
         ctx.beginPath();
-        ctx.arc(c + x1 * R * persp * 1.3, c + y2 * R * persp * 1.3, (0.7 + depth * 1.5), 0, Math.PI * 2);
+        ctx.arc(c + x1 * R * persp * 1.3, c + y2 * R * persp * 1.3, (0.7 + depth * 1.5) * unit, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -153,21 +155,21 @@ export default function DotSphere({ className = "" }: { className?: string }) {
           ctx.strokeStyle = `rgba(158, 31, 69, ${(1 - pulse) * 0.6 * fade})`;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(px, py, 5 + pulse * 18, 0, Math.PI * 2);
+          ctx.arc(px, py, (5 + pulse * 18) * unit, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.fillStyle = detected ? `rgba(158, 31, 69, ${fade})` : `rgba(14, 23, 38, ${0.85 * fade})`;
         ctx.beginPath();
-        ctx.arc(px, py, detected ? 5 : 4, 0, Math.PI * 2);
+        ctx.arc(px, py, (detected ? 5 : 4) * unit, 0, Math.PI * 2);
         ctx.fill();
         if (!detected) {
           // Coche discrète sur le risque traité
           ctx.strokeStyle = `rgba(255, 255, 255, ${fade})`;
           ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.moveTo(px - 2, py);
-          ctx.lineTo(px - 0.5, py + 1.6);
-          ctx.lineTo(px + 2.2, py - 1.6);
+          ctx.moveTo(px - 2 * unit, py);
+          ctx.lineTo(px - 0.5 * unit, py + 1.6 * unit);
+          ctx.lineTo(px + 2.2 * unit, py - 1.6 * unit);
           ctx.stroke();
         }
       }
