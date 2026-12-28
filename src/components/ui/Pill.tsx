@@ -33,7 +33,7 @@ export default function Pill({
   if (href) {
     const external = href.startsWith("http");
     return (
-      <a href={href} className={cls} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+      <a href={href} onClick={onClick && ((e) => { e.preventDefault(); onClick(); })} className={cls} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
         {children}
         <Arrow />
       </a>

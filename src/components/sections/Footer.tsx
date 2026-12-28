@@ -6,6 +6,7 @@ import { contact, profile } from "@/lib/data";
 import Block from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 import { openContact } from "@/lib/focus";
+import { jumpToSection, jumpToTop } from "@/lib/jump";
 
 /* Tampons rectangulaires posés en désordre à côté de la colonne « Ailleurs ». */
 const STAMPS = [
@@ -90,7 +91,6 @@ export default function Footer() {
   // Les tampons finissent de tourner pendant l'arrivée en bas de page.
   const spin = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-40, 0]);
 
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   const time = useCasablancaTime();
   const [copied, setCopied] = useState(false);
   const copyEmail = async () => {
@@ -122,7 +122,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2">
               {LINKS.map((l) => (
                 <li key={l.id}>
-                  <FooterLink onClick={() => go(l.id)}>{l.label}</FooterLink>
+                  <FooterLink onClick={() => jumpToSection(l.id)}>{l.label}</FooterLink>
                 </li>
               ))}
             </ul>
@@ -163,7 +163,7 @@ export default function Footer() {
           <span>&copy; 2026 {profile.name}</span>
           <span>{profile.headline}, {profile.location}</span>
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={jumpToTop}
             className="rounded-full border border-paper/25 px-4 py-2 font-semibold text-paper hover:bg-paper hover:text-ink transition-colors"
           >
             Retour en haut

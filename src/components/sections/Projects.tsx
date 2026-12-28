@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "fra
 import { projects } from "@/lib/data";
 import type { Project } from "@/lib/data";
 import { onFocusItem, openContact } from "@/lib/focus";
+import { jumpTo, useSettleOnJump } from "@/lib/jump";
+import { PIN } from "@/lib/useMedia";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 import ProjectVisual from "@/components/sections/ProjectVisuals";
@@ -129,7 +131,7 @@ function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
     <>
       <div ref={rowRef} className="snap-row mt-10 flex gap-4 overflow-x-auto px-5 md:px-10 pb-4">
         {projects.map((p, i) => (
-          <div key={p.id} className={item(i)}>
+          <div key={p.id} id={`projet-${p.id}`} className={item(i)}>
             <ProjectCard project={p} index={i} onOpen={() => onOpen(p)} />
           </div>
         ))}
@@ -227,6 +229,7 @@ export default function Projects() {
 
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
   const smooth   = useSpring(scrollYProgress, { stiffness: 70, damping: 22 });
+  useSettleOnJump(smooth, scrollYProgress);
   const x        = useTransform(smooth, [0, 1], [0, -maxX]);
   const progress = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
@@ -234,8 +237,22 @@ export default function Projects() {
   useEffect(() => onFocusItem((id) => {
     const p = projects.find((x) => x.id === id);
     if (!p) return;
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => setOpen(p), 500);
+    const pinned = window.matchMedia(PIN).matches;
+    // La carte du projet est au centre quand on referme sa fiche.
+    const top = () => {
+      const box = pinned ? containerRef.current : document.getElementById("projects");
+      if (!box) return window.scrollY;
+      const start = box.getBoundingClientRect().top + window.scrollY;
+      const card = trackRef.current?.children[projects.indexOf(p)] as HTMLElement | undefined;
+      if (!pinned || !card || !trackRef.current) return start;
+      const max = trackRef.current.scrollWidth - window.innerWidth;
+      const shift = card.offsetLeft + card.offsetWidth / 2 - window.innerWidth / 2;
+      return start + Math.min(1, Math.max(0, shift / Math.max(1, max))) * (box.offsetHeight - window.innerHeight);
+    };
+    const slide = document.getElementById(`projet-${id}`);
+    const row = slide?.parentElement;
+    if (!pinned && slide && row) row.scrollTo({ left: slide.offsetLeft - row.offsetLeft - (row.clientWidth - slide.offsetWidth) / 2 });
+    jumpTo(top).then((arrived) => { if (arrived) setOpen(p); });
   }), []);
 
   const header = (

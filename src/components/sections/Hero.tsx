@@ -6,6 +6,7 @@ import type { MotionValue } from "framer-motion";
 import { profile } from "@/lib/data";
 import Pill from "@/components/ui/Pill";
 import { notifyTone, openContact } from "@/lib/focus";
+import { jumpToSection } from "@/lib/jump";
 import Globe from "@/components/ui/Globe";
 import { PIN, useCalm, useMedia } from "@/lib/useMedia";
 
@@ -104,7 +105,7 @@ export default function Hero() {
             </p>
             <div className="mt-7 sm:mt-8 short:mt-6 flex flex-wrap justify-center gap-3">
               <Pill onClick={openContact}>Me contacter</Pill>
-              <Pill href="#projects" variant="outline">Voir mes projets</Pill>
+              <Pill href="#projects" onClick={() => jumpToSection("projects")} variant="outline">Voir mes projets</Pill>
             </div>
           </div>
 

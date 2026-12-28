@@ -16,6 +16,8 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     const handleStop  = () => lenis.stop();
     const handleStart = () => lenis.start();
+    const handleJump  = (e: Event) => lenis.scrollTo((e as CustomEvent<number>).detail, { immediate: true, force: true });
+    window.addEventListener("lenis:jump",  handleJump);
     window.addEventListener("lenis:stop",  handleStop);
     window.addEventListener("lenis:start", handleStart);
 
@@ -27,6 +29,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     rafId = requestAnimationFrame(raf);
 
     return () => {
+      window.removeEventListener("lenis:jump",  handleJump);
       window.removeEventListener("lenis:stop",  handleStop);
       window.removeEventListener("lenis:start", handleStart);
       cancelAnimationFrame(rafId);

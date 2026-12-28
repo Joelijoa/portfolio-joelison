@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Pill from "@/components/ui/Pill";
 import Logo from "@/components/ui/Logo";
 import { TONE_EVENT, openContact } from "@/lib/focus";
+import { jumpToSection, jumpToTop } from "@/lib/jump";
 import type { LogoTone } from "@/components/ui/Logo";
 
 const SECTIONS = [
@@ -59,7 +60,7 @@ export default function Nav() {
   }, []);
 
   const go = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    jumpToSection(id);
     setMenuOpen(false);
   };
 
@@ -70,7 +71,7 @@ export default function Nav() {
       <div className="max-w-7xl mx-auto h-12 flex items-center justify-between">
         {/* Logo seul, sans fond : ses couleurs suivent la section en dessous */}
         <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={jumpToTop}
           aria-label="Haut de page"
           className="shrink-0"
         >

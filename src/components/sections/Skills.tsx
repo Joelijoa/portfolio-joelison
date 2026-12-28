@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { experiences, projects, skillGroups } from "@/lib/data";
 import type { SkillGroup } from "@/lib/data";
 import { focusItem, openContact } from "@/lib/focus";
+import { useSettleOnJump } from "@/lib/jump";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 
@@ -172,7 +173,9 @@ export default function Skills() {
   const [active, setActive] = useState(0);
 
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
-  const rotate = useSpring(useTransform(scrollYProgress, [0.05, 0.95], [0, -(N - 1) * STEP_DEG]), { stiffness: 80, damping: 20 });
+  const turned = useTransform(scrollYProgress, [0.05, 0.95], [0, -(N - 1) * STEP_DEG]);
+  const rotate = useSpring(turned, { stiffness: 80, damping: 20 });
+  useSettleOnJump(rotate, turned);
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     setActive(Math.min(N - 1, Math.max(0, Math.round(((v - 0.05) / 0.9) * (N - 1)))));
@@ -190,17 +193,14 @@ export default function Skills() {
               <Kicker tone="ink">Expertise</Kicker>
               {title}
               <div className="mt-10 short:mt-6 min-h-[22rem]">
-                <AnimatePresence mode="wait">
                   <motion.div
                     key={active}
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.25 }}
                   >
                     <DomainDetail group={skillGroups[active]} index={active} />
                   </motion.div>
-                </AnimatePresence>
               </div>
             </div>
             <div>

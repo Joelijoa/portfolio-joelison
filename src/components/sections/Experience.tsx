@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences } from "@/lib/data";
 import type { Experience as Mission } from "@/lib/data";
 import { onFocusItem } from "@/lib/focus";
+import { jumpTo, useSettleOnJump } from "@/lib/jump";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import DotCube from "@/components/ui/DotCube";
 import { cubicInOut } from "@/lib/ease";
@@ -88,6 +89,21 @@ const RANGE: [number, number] = [0.05, 0.9];
    sous le cube qui se résout pendant qu'on descend. */
 const STACK_TOP  = 88; // sous le menu
 const STACK_STEP = 12; // haut de chaque carte précédente laissé visible
+
+/* Défilement auquel une carte vient se coller. Sa position à l'écran ne suffit pas : une carte collante se déplace. */
+function cardTop(id: string) {
+  const card = document.getElementById(id);
+  const pile = card?.parentElement;
+  if (!card || !pile) return window.scrollY;
+  let y = pile.getBoundingClientRect().top + window.scrollY;
+  for (const el of Array.from(pile.children) as HTMLElement[]) {
+    const css = getComputedStyle(el);
+    y += parseFloat(css.marginTop);
+    if (el === card) return y - parseFloat(css.top);
+    y += el.offsetHeight + parseFloat(css.marginBottom);
+  }
+  return y;
+}
 
 /* La pile : toutes les cartes prennent la hauteur de la plus grande, pour qu'aucune ne dépasse derrière. */
 function MobileStack() {
@@ -173,6 +189,7 @@ export default function Experience() {
   // Un ressort garde la rotation fluide, même avec une molette crantée.
   const target = useTransform(progress, stageAt);
   const stage = useSpring(target, { stiffness: 90, damping: 22, mass: 0.6 });
+  useSettleOnJump(stage, target);
   useMotionValueEvent(target, "change", (v) => setActive(Math.round(v)));
   const calm = useCalm();
 
@@ -181,22 +198,23 @@ export default function Experience() {
   const { scrollYProgress: crossed } = useScroll({ target: touchCube, offset: ["start 0.8", "end 0.3"] });
   const touchStage = useTransform(crossed, [0, 1], [0, N - 1]);
 
-  const scrollToMission = (i: number) => {
+  const missionTop = (i: number) => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el) return window.scrollY;
     const top   = el.getBoundingClientRect().top + window.scrollY;
     const range = el.offsetHeight - window.innerHeight;
     // Milieu du palier de lecture : la mission i est posée entre i - 1 + TURN et i.
     const f     = RANGE[0] + (Math.max(0, i - (1 - TURN) / 2) / (N - 1)) * (RANGE[1] - RANGE[0]);
-    window.scrollTo({ top: top + Math.min(RANGE[1], f) * range, behavior: "smooth" });
+    return top + Math.min(RANGE[1], f) * range;
   };
+  // Dans la section, on défile pour voir le cube tourner.
+  const scrollToMission = (i: number) => window.scrollTo({ top: missionTop(i), behavior: "smooth" });
 
   // Lien depuis le tableau de valeur ou le cadran d'expertise.
   useEffect(() => onFocusItem((id) => {
     const i = MISSIONS.findIndex((m) => m.id === id);
     if (i < 0) return;
-    if (window.matchMedia(PIN).matches) scrollToMission(i);
-    else document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    jumpTo(() => (window.matchMedia(PIN).matches ? missionTop(i) : cardTop(`mission-${id}`)));
   }), []);
 
   const title = (
@@ -222,16 +240,14 @@ export default function Experience() {
                 </div>
               </div>
               <div className="min-h-0 pt-7">
-                <AnimatePresence mode="wait" initial={false}>
+                {/* Pas de transition de sortie : en passant vite plusieurs missions, une ancienne fiche restait affichée */}
                   <motion.div
                     key={active}
                     initial={{ opacity: 0, y: calm ? 0 : 28 }}
                     animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.2, 0.8, 0.2, 1] } }}
-                    exit={{ opacity: 0, y: calm ? 0 : -20, transition: { duration: 0.16 } }}
                   >
                     <MissionSheet mission={MISSIONS[active]} index={active} />
                   </motion.div>
-                </AnimatePresence>
               </div>
             </div>
             <div className="mt-4">
