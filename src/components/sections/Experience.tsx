@@ -190,41 +190,69 @@ const RANGE: [number, number] = [0.05, 0.9];
 
 /* Mobile : les missions s'empilent les unes sur les autres en défilant (cartes collantes),
    chacune arrive en pivotant comme une face du cube. */
-function MobileMission({ mission: m, order }: { mission: (typeof MISSIONS)[number]; order: number }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const base = 88 + order * 12; // décalage pour laisser voir le haut des cartes précédentes
-  const [top, setTop] = useState(base);
+const STACK_TOP  = 88; // sous le menu
+const STACK_STEP = 12; // haut de chaque carte précédente laissé visible
 
-  // Une carte plus haute que l'écran colle plus haut, pour qu'on puisse en lire la fin.
+/* La pile : toutes les cartes prennent la hauteur de la plus grande, pour qu'aucune ne dépasse derrière. */
+function MobileStack() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+  const [top, setTop] = useState(STACK_TOP);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setTop(Math.min(base, window.innerHeight - el.offsetHeight - 16));
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    window.addEventListener("resize", update);
-    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
-  }, [base]);
+    const bodies = Array.from(el.querySelectorAll<HTMLElement>("[data-mission-body]"));
+    const measure = () => {
+      const tallest = Math.ceil(Math.max(...bodies.map((b) => b.offsetHeight)));
+      if (!tallest) return; // version ordinateur affichée
+      setHeight(tallest);
+      // Pile plus haute que l'écran : elle colle plus haut, pour qu'on puisse lire la fin des cartes.
+      // clientHeight ne varie pas quand la barre d'adresse du téléphone se replie.
+      const screen = document.documentElement.clientHeight;
+      setTop(Math.min(STACK_TOP, screen - tallest - (N - 1) * STACK_STEP - 16));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    bodies.forEach((b) => ro.observe(b));
+    window.addEventListener("resize", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
 
+  return (
+    <div ref={ref} className="mt-10 flex flex-col">
+      {[...MISSIONS].reverse().map((m, k) => (
+        <MobileMission key={m.id} mission={m} order={k} top={top + k * STACK_STEP} height={height} />
+      ))}
+    </div>
+  );
+}
+
+function MobileMission({ mission: m, order, top, height }: { mission: Mission; order: number; top: number; height: number }) {
+  const reduce = useReducedMotion();
   const i = MISSIONS.indexOf(m);
   const f = faceOf(i);
   return (
     <motion.article
-      ref={ref}
       id={`mission-${m.id}`}
-      style={{ top, transformPerspective: 900 }}
+      // La marge basse compense le décalage de chaque carte : à la fin, toute la pile se décolle au même moment.
+      style={{
+        top,
+        height: height || undefined,
+        marginTop: order === 0 ? 0 : 24,
+        marginBottom: (N - 1 - order) * STACK_STEP,
+        transformPerspective: 900,
+      }}
       initial={reduce ? false : { rotateX: -24, y: 40, opacity: 0 }}
       whileInView={{ rotateX: 0, y: 0, opacity: 1 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`sticky origin-bottom overflow-hidden rounded-[1.75rem] ${f.bg} text-paper p-7 shadow-[0_-20px_40px_-25px_rgba(14,23,38,0.55)]`}
+      className={`sticky shrink-0 origin-bottom overflow-hidden rounded-[1.75rem] ${f.bg} text-paper shadow-[0_-20px_40px_-25px_rgba(14,23,38,0.55)]`}
     >
       <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
         <span className="absolute -right-2 -bottom-4 display text-7xl leading-none text-paper/[0.07] whitespace-nowrap">{m.phase}</span>
       </span>
-      <div className="relative">
+      <div data-mission-body className="relative p-7">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className={`rounded-full ${f.soft} px-3 py-1 font-semibold tabular`}>{pad(i + 1)} · {m.phase}</span>
           <span className={f.muted}>{m.period}</span>
@@ -304,9 +332,7 @@ export default function Experience() {
         <Waves />
         <Container className="relative py-24">
           {header}
-          <div className="mt-10 space-y-6">
-            {[...MISSIONS].reverse().map((m, k) => <MobileMission key={m.id} mission={m} order={k} />)}
-          </div>
+          <MobileStack />
         </Container>
       </div>
     </Block>
