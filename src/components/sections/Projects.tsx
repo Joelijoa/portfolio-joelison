@@ -29,9 +29,9 @@ function ProjectDrawer({ project, onClose, onNavigate }: { project: Project; onC
   const next = at(1);
 
   const header = (
-    <motion.div variants={drawerItem} className={`${TINT[project.category]} px-6 md:px-9 py-7`}>
-      <div className="h-40 md:h-48 short:h-36">
-        <ProjectVisual id={project.id} />
+    <motion.div variants={drawerItem} className="bg-surface px-6 md:px-9 py-7">
+      <div className="h-40 md:h-52 short:h-40">
+        <ProjectVisual key={project.id} id={project.id} />
       </div>
     </motion.div>
   );
@@ -124,7 +124,7 @@ function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
 
   const item = (i: number) =>
     `w-[82%] sm:w-[60%] lg:w-[30rem] shrink-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
-      active === i ? "pv-on scale-100 opacity-100" : "scale-[0.94] opacity-60"
+      active === i ? "scale-100 opacity-100" : "scale-[0.94] opacity-60"
     }`;
 
   return (
@@ -132,7 +132,7 @@ function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
       <div ref={rowRef} className="snap-row mt-10 flex gap-4 overflow-x-auto px-5 md:px-10 pb-4">
         {projects.map((p, i) => (
           <div key={p.id} id={`projet-${p.id}`} className={item(i)}>
-            <ProjectCard project={p} index={i} onOpen={() => onOpen(p)} />
+            <ProjectCard project={p} index={i} onOpen={() => onOpen(p)} active={active === i} />
           </div>
         ))}
         <div className={item(projects.length)}><MoreCard /></div>
@@ -155,37 +155,25 @@ function MobileCarousel({ onOpen }: { onOpen: (p: Project) => void }) {
 }
 
 /* ── Carte projet ─────────────────────────────────────────── */
-/* Teinte de la zone d'illustration selon le type de projet. */
-const TINT: Record<Project["category"], string> = {
-  "GRC":                "bg-accent/[0.08]",
-  "Defensive Security": "bg-ink/[0.05]",
-  "Forensics":          "bg-moderate/[0.12]",
-  "Offensive Security": "bg-critical/[0.07]",
-  "Development":        "bg-surface",
-};
-
-function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+function ProjectCard({ project, index, onOpen, active }: { project: Project; index: number; onOpen: () => void; active?: boolean }) {
   return (
     <button onClick={onOpen} className="group text-left w-full">
       <div
-        className={`relative overflow-hidden rounded-[1.75rem] ${TINT[project.category]} p-7 pt-16 h-64 md:h-80 short:h-64 transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_30px_50px_-30px_rgba(14,23,38,0.5)]`}
+        className="relative overflow-hidden rounded-[1.75rem] bg-surface p-5 md:p-7 pt-16 md:pt-[4.25rem] short:pb-5 h-64 md:h-[21rem] short:h-72 transition-[transform,box-shadow] duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_30px_50px_-30px_rgba(14,23,38,0.5)]"
       >
         {/* Numéro et catégorie posés sur l'illustration */}
-        <span className="absolute left-6 top-5 display text-3xl text-ink/15 tabular">{String(index + 1).padStart(2, "0")}</span>
-        <span className="absolute right-5 top-5 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink shadow-sm">
+        <span className="absolute left-6 top-5 display text-3xl text-ink/20 tabular">{String(index + 1).padStart(2, "0")}</span>
+        <span className="absolute right-5 top-5 rounded-full inline-flex items-center gap-1.5 bg-paper px-3 py-1 text-xs font-semibold text-ink shadow-sm transition-colors group-hover:bg-accent group-hover:text-paper">
           {CATEGORY_LABEL[project.category]} · {yearOf(project)}
-        </span>
-
-        <div className="h-full transition-transform duration-500 group-hover:scale-[1.04]">
-          <ProjectVisual id={project.id} />
-        </div>
-
-        {/* Bouton rond qui apparaît au survol */}
-        <span className="absolute right-5 bottom-5 grid place-items-center w-11 h-11 rounded-full bg-ink text-paper opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-          <svg aria-hidden viewBox="0 0 12 12" className="w-3.5 h-3.5">
-            <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          <svg aria-hidden viewBox="0 0 12 12" className="w-2.5 h-2.5">
+            <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
+
+        <div className="h-full">
+          <ProjectVisual id={project.id} active={active} />
+        </div>
+
       </div>
 
       <h3 className="mt-6 short:mt-5 display text-2xl md:text-[1.75rem] leading-tight transition-colors group-hover:text-accent">{project.title}</h3>
@@ -201,7 +189,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
 
 function MoreCard() {
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] bg-accent text-paper p-8 h-64 md:h-80 short:h-64 flex flex-col justify-between">
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-accent text-paper p-8 h-64 md:h-[21rem] short:h-72 flex flex-col justify-between">
       <span aria-hidden className="absolute -right-6 -bottom-10 display text-[10rem] leading-none text-paper/10 select-none">?</span>
       <p className="relative display text-2xl md:text-3xl">Un projet de sécurité en tête&nbsp;?</p>
       <div className="relative">
