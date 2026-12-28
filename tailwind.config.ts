@@ -13,6 +13,8 @@ const config: Config = {
         pin: { raw: "(min-width: 768px) and (min-height: 400px) and (hover: hover) and (pointer: fine)" },
         // Écran assez haut pour empiler des cartes plein écran
         deck: { raw: "(min-height: 540px), ((min-width: 768px) and (min-height: 400px) and (hover: hover) and (pointer: fine))" },
+        // Très petit téléphone tenu droit : cartes de risques resserrées
+        tiny: { raw: "(max-width: 639px) and (max-height: 640px)" },
         // Écran peu haut (portable, téléphone à l'horizontale) : espacements resserrés
         short: { raw: "(min-width: 640px) and (max-height: 799px)" },
       },
