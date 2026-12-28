@@ -264,7 +264,7 @@ export default function Experience() {
   useEffect(() => onFocusItem((id) => {
     const i = MISSIONS.findIndex((m) => m.id === id);
     if (i < 0) return;
-    if (window.matchMedia("(min-width: 1024px) and (min-height: 620px)").matches) scrollToMission(i);
+    if (window.matchMedia("(min-width: 1024px) and (min-height: 500px)").matches) scrollToMission(i);
     else document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }), []);
 
