@@ -64,15 +64,42 @@ export interface Pillar {
   proof: string;
   /** Mission ou projet qui en apporte la preuve */
   target: string;
+  /** Trois étapes de la méthode, qui s'allument avec le dessin. */
+  steps: { name: string; text: string }[];
 }
 
 /* Hero : ce que j'apporte à une organisation, chaque point justifié par une mission réelle. */
 export const pillars: Pillar[] = [
-  { id: "risques", risk: "Des risques que personne ne voit", need: "Savoir où sont vos risques",            proof: "Analyse de risques EBIOS RM, cartographie des menaces et plan de traitement.",              target: "audit-ssi-iso27001" },
-  { id: "conformite", risk: "Des écarts aux normes ISO 27001 et DNSSI", need: "Être conforme à l'ISO 27001 et à la DNSSI", proof: "Audits de conformité et plateforme ZeroGap couvrant 114 contrôles ISO 27001 et 104 règles DNSSI.", target: "zerogap" },
-  { id: "detection", risk: "Des incidents détectés trop tard", need: "Détecter les incidents à temps",        proof: "Déploiement d'un SIEM Wazuh, règles de détection et mise en quarantaine automatique.",     target: "soc-blue-team" },
-  { id: "acces", risk: "Des accès trop ouverts", need: "Protéger les accès au système d'information", proof: "Architecture Zero Trust : impact d'une intrusion confiné à un seul service.",            target: "zero-trust" },
-  { id: "pilotage", risk: "Des projets sécurité qui dérivent", need: "Piloter les projets de sécurité",       proof: "Coordination d'une équipe Agile, suivi des risques et des livrables.",                       target: "flairie" },
+  { id: "risques", risk: "Des risques que personne ne voit", need: "Savoir où sont vos risques",            proof: "Analyse de risques EBIOS RM, cartographie des menaces et plan de traitement.",              target: "audit-ssi-iso27001",
+    steps: [
+      { name: "Identifier", text: "Les actifs critiques : bases de données, API, serveurs." },
+      { name: "Évaluer", text: "Les scénarios de menace et les chemins d'attaque, avec EBIOS RM." },
+      { name: "Traiter", text: "Un plan d'amélioration construit à partir des écarts." },
+    ] },
+  { id: "conformite", risk: "Des écarts aux normes ISO 27001 et DNSSI", need: "Être conforme à l'ISO 27001 et à la DNSSI", proof: "Audits de conformité et plateforme ZeroGap couvrant 114 contrôles ISO 27001 et 104 règles DNSSI.", target: "zerogap",
+    steps: [
+      { name: "Évaluer", text: "114 contrôles ISO 27001 et 104 règles DNSSI, avec la plateforme ZeroGap." },
+      { name: "Corriger", text: "Des plans d'action soumis, puis validés ou rejetés." },
+      { name: "Suivre", text: "Le radar de maturité et la conformité de chaque domaine." },
+    ] },
+  { id: "detection", risk: "Des incidents détectés trop tard", need: "Détecter les incidents à temps",        proof: "Déploiement d'un SIEM Wazuh, règles de détection et mise en quarantaine automatique.",     target: "soc-blue-team",
+    steps: [
+      { name: "Centraliser", text: "Tous les logs réunis dans un SIEM Wazuh." },
+      { name: "Détecter", text: "Des règles de détection et une analyse de chaque alerte." },
+      { name: "Isoler", text: "Une quarantaine automatique des systèmes compromis." },
+    ] },
+  { id: "acces", risk: "Des accès trop ouverts", need: "Protéger les accès au système d'information", proof: "Architecture Zero Trust : impact d'une intrusion confiné à un seul service.",            target: "zero-trust",
+    steps: [
+      { name: "Cloisonner", text: "14 services répartis dans 6 réseaux isolés." },
+      { name: "Contrôler", text: "Une architecture Zero Trust avec Nginx, Authelia et lldap." },
+      { name: "Tester", text: "Trois campagnes d'intrusion : un seul service touché." },
+    ] },
+  { id: "pilotage", risk: "Des projets sécurité qui dérivent", need: "Piloter les projets de sécurité",       proof: "Coordination d'une équipe Agile, suivi des risques et des livrables.",                       target: "flairie",
+    steps: [
+      { name: "Planifier", text: "Le backlog, les priorités et les sprints." },
+      { name: "Coordonner", text: "Les développeurs frontend, backend et les profils fonctionnels." },
+      { name: "Débloquer", text: "Les risques du projet repérés tôt, les blocages résolus." },
+    ] },
 ];
 
 export const profile = {

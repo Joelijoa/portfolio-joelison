@@ -3,6 +3,7 @@
 import { createRef, useRef } from "react";
 import type { RefObject } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { experiences, pillars } from "@/lib/data";
 import type { Pillar } from "@/lib/data";
 import { focusItem } from "@/lib/focus";
@@ -14,6 +15,30 @@ import { HEADLINE, SUBLINE } from "@/components/sections/Hero";
 
 const EXPERIENCE_IDS = new Set(experiences.map((e) => e.id));
 const N = pillars.length;
+
+/* Une étape de la méthode : elle s'allume, et son trait descend vers la suivante, au rythme du dessin. */
+function Step({ name, text, index, progress, done }: { name: string; text: string; index: number; progress: MotionValue<number>; done: boolean }) {
+  const from = 0.12 + index * 0.27;
+  const opacity = useTransform(progress, [from, from + 0.12], [0.45, 1]);
+  const dot = useTransform(progress, [from, from + 0.12], [0, 1]);
+  const line = useTransform(progress, [from + 0.08, from + 0.27], [0, 1]);
+  return (
+    <li className="relative pl-9 pb-5 lg:pb-7 short:pb-3 last:pb-0">
+      {index < 2 && (
+        <span aria-hidden className="absolute left-[0.4375rem] top-[0.75rem] -bottom-[0.25rem] w-0.5 bg-paper/20">
+          <motion.span style={done ? undefined : { scaleY: line }} className="block h-full origin-top bg-paper" />
+        </span>
+      )}
+      <span aria-hidden className="absolute left-0 top-[0.375rem] w-4 h-4 rounded-full border-2 border-paper/40 bg-[#18243C]">
+        <motion.span style={done ? undefined : { scale: dot }} className="absolute -inset-0.5 rounded-full bg-paper" />
+      </span>
+      <motion.div style={done ? undefined : { opacity }}>
+        <p className="text-xl lg:text-2xl short:text-lg font-semibold leading-snug">{name}</p>
+        <p className="mt-0.5 lg:text-lg short:text-base leading-snug text-paper/75">{text}</p>
+      </motion.div>
+    </li>
+  );
+}
 
 /* Une carte : le risque et sa réponse, avec un dessin qui avance au défilement.
    La carte suivante vient ensuite se poser dessus. */
@@ -44,17 +69,22 @@ function RiskCard({ pillar, index, mark, next, animated }: {
           animated ? "grid-rows-[minmax(0,1fr)_auto]" : "sm:grid-cols-2" /* téléphone à l'horizontale : cartes simples */
         }`}
       >
-        <div className="p-[var(--cp)] flex flex-col items-start justify-end order-2 lg:order-1">
+        <div className="p-[var(--cp)] flex flex-col items-start justify-end lg:justify-between order-2 lg:order-1">
           <div className="flex items-center gap-1.5 h-7 font-semibold text-sm sm:text-base tiny:hidden">
             {pillars.map((p, i) => (
               <span key={p.id} aria-hidden className={`w-3 h-3 rounded-full ${i <= index ? "bg-paper" : "border-2 border-paper/35"}`} />
             ))}
             <span className="ml-2">{index + 1} sur {N} {index ? "traités" : "traité"}</span>
           </div>
-          <p className="mt-4 tiny:mt-0 tiny:text-sm lg:mt-auto text-[#F58BA8] font-semibold lg:text-xl leading-snug">{pillar.risk}</p>
-          <h3 className={`mt-2 lg:mt-3 display pin:text-[min(3.4rem,4.1vw)] ${animated ? "text-[clamp(1.6rem,7vw,2.6rem)] tiny:text-[1.35rem]" : "text-[clamp(1.4rem,3.4vw,2.2rem)]"}`}>{pillar.need}</h3>
-          <p className="mt-3 tiny:mt-2 lg:mt-5 text-base tiny:text-sm lg:text-lg leading-snug text-paper/75 max-w-[32em]">{pillar.proof}</p>
-          <div className="mt-5 tiny:mt-3 lg:mt-7">
+          <div className="mt-4 tiny:mt-0 lg:mt-3">
+            <p className="tiny:text-sm text-[#F58BA8] font-semibold lg:text-xl leading-snug">{pillar.risk}</p>
+            <h3 className={`mt-2 display pin:text-[min(3.4rem,4.1vw)] ${animated ? "text-[clamp(1.6rem,7vw,2.6rem)] tiny:text-[1.35rem]" : "text-[clamp(1.4rem,3.4vw,2.2rem)]"}`}>{pillar.need}</h3>
+            <p className="roomy:hidden mt-3 tiny:mt-2 text-base tiny:text-sm leading-snug text-paper/75 max-w-[32em]">{pillar.proof}</p>
+          </div>
+          <ol className="hidden roomy:block mt-5 lg:mt-3 lg:max-w-[34rem]">
+            {pillar.steps.map((s, i) => <Step key={s.name} {...s} index={i} progress={drawn} done={!animated} />)}
+          </ol>
+          <div className="mt-5 tiny:mt-3 lg:mt-3">
             <Pill variant="light" onClick={() => focusItem(pillar.target)}>{EXPERIENCE_IDS.has(pillar.target) ? "Voir la mission" : "Voir le projet"}</Pill>
           </div>
         </div>

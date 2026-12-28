@@ -33,7 +33,7 @@ const PEAKS = [
 ];
 const place = (u: number, v: number, h: number) => {
   const p = 0.62 + 0.38 * v; // perspective : le fond est plus petit
-  return [320 + (u - 0.5) * 690 * p, 270 + v * 260 - h * p];
+  return [320 + (u - 0.5) * 626 * p, 165 + v * 385 - h * p];
 };
 const relief: Visual = {
   label: "Relief des risques : trois pics critiques s'aplatissent une fois traités",
@@ -65,7 +65,7 @@ const relief: Visual = {
       ctx.globalAlpha = 1;
     });
     text("Risques critiques", 320, 40, VIVID, step(t, 0.1, 0.12) * (1 - step(t, 0.6, 0.12)), "center");
-    text("Risques traités", 320, 40, WHITE, step(t, 0.88, 0.1), "center");
+    text("Risques traités", 320, 84, WHITE, step(t, 0.88, 0.1), "center");
   },
 };
 
@@ -107,10 +107,10 @@ const detection: Visual = {
     if (ring) {
       const [x, y] = place(cu, cv, 0);
       ctx.strokeStyle = WHITE; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(x, y, 104, 50, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ring); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y, 108, 70, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ring); ctx.stroke();
     }
     text("Alerte détectée", 320, 40, VIVID, step(t, 0.28, 0.1) * (1 - step(t, 0.66, 0.08)), "center");
-    text("Incident isolé", 320, 40, WHITE, step(t, 0.78, 0.12), "center");
+    text("Incident isolé", 320, 84, WHITE, step(t, 0.78, 0.12), "center");
   },
 };
 
