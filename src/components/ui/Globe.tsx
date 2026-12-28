@@ -38,7 +38,13 @@ function landPoints() {
   return pts;
 }
 
-export default function Globe({ zoom, wide, still }: { zoom: MotionValue<number>; wide: boolean; still: boolean }) {
+export default function Globe({ zoom, wide, still, foot = false }: {
+  zoom: MotionValue<number>;
+  wide: boolean;
+  still: boolean;
+  /** Pied de page : seul le sommet du globe dépasse, basculé pour que Casablanca soit à l'horizon. */
+  foot?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -58,7 +64,7 @@ export default function Globe({ zoom, wide, still }: { zoom: MotionValue<number>
     const draw = () => {
       const k = zoom.get();
       // Ordinateur : grand globe à droite du texte. Tactile : horizon qui se lève sous le texte.
-      const R0 = wide ? Math.min(H * 0.47, W * 0.31) : W * 0.62;
+      const R0 = wide ? Math.min(H * 0.47, W * 0.31) : foot ? Math.min(W * 0.62, 46 * rem) : W * 0.62;
       // Le texte (27 rem de large) reste toujours dégagé, quitte à couper un peu le bord droit du globe
       const textRight = Math.max(0, (W - 80 * rem) / 2) + 29.5 * rem;
       const x0 = wide ? Math.max(W * 0.7, textRight + R0 + rem) : W / 2;
@@ -80,7 +86,7 @@ export default function Globe({ zoom, wide, still }: { zoom: MotionValue<number>
       }
 
       const a = (12 - 16 * Math.sin(time * 0.16)) * RAD + yaw;
-      const b = ((wide ? 20 : 8) + tilt) * RAD;
+      const b = ((wide ? 20 : foot ? -26 : 8) + tilt) * RAD;
       const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
       const project = (p: Vec): Vec => {
         const px = p[0] * ca + p[2] * sa, pz = p[2] * ca - p[0] * sa;
@@ -186,7 +192,7 @@ export default function Globe({ zoom, wide, still }: { zoom: MotionValue<number>
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [zoom, wide, still]);
+  }, [zoom, wide, still, foot]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 w-full h-full" />;
 }

@@ -106,8 +106,8 @@ export default function Statement() {
 
   return (
     <Block id="apport" tone="ink">
-      {/* Sur ordinateur, cette phrase apparaît déjà dans le globe */}
-      <Container className={`pt-16 pb-12 text-center flex flex-col items-center ${reduce ? "" : "pin:hidden"}`}>
+      {/* Cette phrase apparaît déjà dans le globe, sauf quand les animations sont réduites */}
+      <Container className={`pt-16 pb-12 text-center flex flex-col items-center ${reduce ? "" : "hidden"}`}>
         <Kicker tone="ink">Ce que je fais</Kicker>
         <h2 className="mt-4 display text-[clamp(2rem,8vw,3.5rem)] max-w-4xl">{HEADLINE}</h2>
         <p className="mt-4 text-base md:text-lg leading-snug text-paper/80 max-w-2xl">{SUBLINE}</p>
