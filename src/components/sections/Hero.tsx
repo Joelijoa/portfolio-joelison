@@ -73,12 +73,12 @@ export default function Hero() {
             <DotSphere />
           </div>
 
-          <span className="relative rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison</span>
-
           {/* Accroche : le dernier mot change toutes les deux secondes */}
-          <h1 className="relative mt-6 sm:mt-8 short:mt-5 display text-[clamp(1.9rem,8.6vw,2.6rem)] sm:text-[clamp(2.4rem,min(6.4vw,11vh),5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
-            <span className="block">Votre système</span>
-            <span className="block">d&apos;information,</span>
+          <h1 className="relative flex flex-col items-center">
+            <span className="rounded-full bg-ink text-paper px-4 py-1.5 text-sm font-semibold">Joanna Joelison, consultante GRC</span>{" "}
+            <span className="block mt-6 sm:mt-8 short:mt-5 display text-[clamp(1.9rem,8.6vw,2.6rem)] sm:text-[clamp(2.4rem,min(6.4vw,11vh),5.75rem)] [text-shadow:0_0_24px_#fff,0_0_8px_#fff]">
+            <span className="block">Votre système</span>{" "}
+            <span className="block">d&apos;information,</span>{" "}
             <span className="sr-only">conforme, protégé, auditable et maîtrisé.</span>
             {/* Fenêtre un peu plus haute que la ligne pour laisser passer les accents (É), sans montrer le mot suivant */}
             <span aria-hidden className="relative block overflow-hidden h-[1.08em] -mt-[0.14em] -mb-[0.08em] text-accent">
@@ -95,11 +95,12 @@ export default function Hero() {
                 </motion.span>
               </AnimatePresence>
             </span>
+            </span>
           </h1>
 
           <p className="relative mt-5 sm:mt-7 short:mt-5 text-base sm:text-lg leading-snug text-ink/85 max-w-xl [text-shadow:0_0_16px_#fff,0_0_6px_#fff]">
-            J&apos;accompagne les organisations de l&apos;analyse de risques à la mise en conformité
-            ISO 27001 et DNSSI, avec un vrai socle technique en sécurité opérationnelle.
+            Gouvernance, gestion des risques, audit et conformité : j&apos;accompagne les organisations
+            pour sécuriser leur système d&apos;information, avec un vrai socle technique en sécurité opérationnelle.
           </p>
           <div className="relative mt-7 sm:mt-8 short:mt-6 flex flex-wrap justify-center gap-3">
             <Pill onClick={openContact}>Me contacter</Pill>

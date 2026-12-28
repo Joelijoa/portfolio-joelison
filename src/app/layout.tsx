@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Onest } from "next/font/google";
 import "@/styles/globals.css";
-import { contact } from "@/lib/data";
+import { contact, education, profile, skillGroups } from "@/lib/data";
 
-const BASE_URL = "https://portfolio-joelison-efbp.vercel.app";
+const TITLE = "Joanna Joelison | Consultante GRC & cybersécurité";
+const DESCRIPTION =
+  "Joanna Joelison, consultante GRC à Casablanca et ingénieure d'État en cybersécurité : gouvernance, gestion des risques, audit et conformité des systèmes d'information.";
+const BASE_URL = "https://portfolio-joelison.vercel.app";
 
 // Une seule famille, minimaliste : Onest pour les titres comme pour le texte.
 const onest = Onest({
@@ -15,11 +18,10 @@ const onest = Onest({
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Joelison Joanna Voninjohary | Consultante GRC & Sécurité de l'information",
-    template: "%s | Joelison Joanna",
+    default: TITLE,
+    template: "%s | Joanna Joelison",
   },
-  description:
-    "Portfolio de Joanna Joelison Voninjohary, consultante GRC junior chez DATAPROTECT et ingénieure d'État en cybersécurité basée à Casablanca, Maroc. Gouvernance, risques et conformité SI : ISO 27001, DNSSI, EBIOS RM, audit SSI.",
+  description: DESCRIPTION,
   keywords: [
     "Joanna Joelison",
     "cybersécurité",
@@ -36,8 +38,8 @@ export const metadata: Metadata = {
     "Zero Trust",
     "Casablanca Maroc",
   ],
-  authors: [{ name: "Joelison Joanna Voninjohary" }],
-  creator: "Joelison Joanna Voninjohary",
+  authors: [{ name: "Joanna Joelison" }],
+  creator: "Joanna Joelison",
   alternates: {
     canonical: BASE_URL,
   },
@@ -47,39 +49,53 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true },
   },
   openGraph: {
-    title: "Joelison Joanna Voninjohary | Consultante GRC & Sécurité de l'information",
-    description:
-      "Gouvernance, risques et conformité SI — ISO 27001, DNSSI, EBIOS RM, audit SSI.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: BASE_URL,
-    siteName: "Joelison Joanna | Portfolio",
+    siteName: "Joanna Joelison",
     type: "website",
     locale: "fr_MA",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Joelison Joanna Voninjohary | Consultante GRC",
-    description:
-      "Gouvernance, risques et conformité SI — ISO 27001, DNSSI, EBIOS RM, audit SSI.",
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 
+/* Fiche lue par Google : qui je suis, mon poste, mes diplômes et certificats obtenus. */
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Joelison Joanna Voninjohary",
-  jobTitle: "Consultante GRC Junior",
-  worksFor: { "@type": "Organization", name: "DATAPROTECT" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "ISMAGI" },
-  description:
-    "Consultante GRC junior — sécurité de l'information, conformité SI, audit et référentiels normatifs (ISO 27001, DNSSI, EBIOS RM).",
+  "@type": "ProfilePage",
   url: BASE_URL,
-  email: contact.email,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Casablanca",
-    addressCountry: "MA",
+  name: TITLE,
+  inLanguage: "fr",
+  mainEntity: {
+    "@type": "Person",
+    name: "Joanna Joelison",
+    alternateName: [profile.name, "Joelison Joanna"],
+    jobTitle: profile.headline,
+    worksFor: { "@type": "Organization", name: "DATAPROTECT" },
+    alumniOf: { "@type": "CollegeOrUniversity", name: "ISMAGI" },
+    description: DESCRIPTION,
+    url: BASE_URL,
+    email: contact.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Casablanca",
+      addressCountry: "MA",
+    },
+    knowsAbout: skillGroups.map((g) => g.category),
+    hasCredential: education
+      .filter((e) => e.status === "Obtenu")
+      .map((e) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: e.title,
+        credentialCategory: e.verifyUrl ? "certificate" : "degree",
+        ...(e.verifyUrl && { url: e.verifyUrl }),
+      })),
+    sameAs: [contact.linkedin, contact.github],
   },
-  sameAs: [contact.linkedin, contact.github],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

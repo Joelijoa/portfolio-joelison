@@ -6,7 +6,6 @@ import { projects } from "@/lib/data";
 import type { Project } from "@/lib/data";
 import { onFocusItem, openContact } from "@/lib/focus";
 import Block, { Container, Kicker } from "@/components/ui/Block";
-import { Chip } from "@/components/ui/Section";
 import Pill from "@/components/ui/Pill";
 import ProjectVisual from "@/components/sections/ProjectVisuals";
 import Drawer, { drawerItem } from "@/components/ui/Drawer";
@@ -24,71 +23,74 @@ const yearOf = (p: Project) => p.period?.match(/\d{4}(?!.*\d{4})/)?.[0] ?? "";
 /* ── Panneau "dossier" ────────────────────────────────────── */
 function ProjectDrawer({ project, onClose, onNavigate }: { project: Project; onClose: () => void; onNavigate: (p: Project) => void }) {
   const index = projects.findIndex((p) => p.id === project.id);
-  const prev = projects[(index - 1 + projects.length) % projects.length];
-  const next = projects[(index + 1) % projects.length];
+  const at = (d: number) => projects[(index + d + projects.length) % projects.length];
+  const next = at(1);
 
   const header = (
-    <motion.div variants={drawerItem} className={`relative ${TINT[project.category]} px-6 md:px-9 pt-20 pb-8`}>
-      <span className="absolute left-6 md:left-9 top-6 display text-4xl text-ink/15 tabular">{String(index + 1).padStart(2, "0")}</span>
-      <div className="h-52 md:h-60">
+    <motion.div variants={drawerItem} className={`${TINT[project.category]} px-6 md:px-9 py-7`}>
+      <div className="h-40 md:h-48 short:h-36">
         <ProjectVisual id={project.id} />
       </div>
-      <span className="absolute left-6 md:left-9 -bottom-3.5 rounded-full bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_6px_16px_-8px_rgba(14,23,38,0.4)]">
-        {CATEGORY_LABEL[project.category]} · {project.period}
-      </span>
     </motion.div>
   );
 
+  const arrow = "grid place-items-center w-11 h-11 rounded-full border border-line hover:bg-ink hover:text-paper hover:border-ink transition-colors";
   const footer = (
-    <nav aria-label="Autres dossiers" className="grid grid-cols-2 divide-x divide-line">
-      {[{ p: prev, dir: "Précédent" }, { p: next, dir: "Suivant" }].map(({ p, dir }) => (
-        <button
-          key={dir}
-          onClick={() => onNavigate(p)}
-          className={`group px-6 md:px-9 py-4 hover:bg-surface transition-colors ${dir === "Suivant" ? "text-right" : "text-left"}`}
-        >
-          <span className={`flex items-center gap-1.5 text-xs font-semibold text-muted ${dir === "Suivant" ? "justify-end" : ""}`}>
-            {dir === "Précédent" && <span className="transition-transform group-hover:-translate-x-0.5">←</span>}
-            Dossier {dir.toLowerCase()}
-            {dir === "Suivant" && <span className="transition-transform group-hover:translate-x-0.5">→</span>}
-          </span>
-          <span className="mt-1 block font-semibold leading-snug line-clamp-1 group-hover:text-accent transition-colors">{p.title}</span>
-        </button>
-      ))}
+    <nav aria-label="Autres dossiers" className="flex items-center gap-2 px-6 md:px-9 py-3">
+      <button onClick={() => onNavigate(at(-1))} aria-label={`Dossier précédent : ${at(-1).title}`} className={arrow}>
+        <span aria-hidden>←</span>
+      </button>
+      <button onClick={() => onNavigate(next)} className="group flex-1 min-w-0 px-3 text-right">
+        <span className="block text-xs text-muted">Dossier suivant</span>
+        <span className="block truncate text-sm font-semibold group-hover:text-accent transition-colors">{next.title}</span>
+      </button>
+      <button onClick={() => onNavigate(next)} tabIndex={-1} aria-hidden className={arrow}>→</button>
     </nav>
   );
 
   return (
-    <Drawer label={project.title} onClose={onClose} header={header} footer={footer} resetKey={project.id}>
-      <motion.h3 variants={drawerItem} className="mt-10 display text-3xl md:text-4xl leading-[0.95]">{project.title}</motion.h3>
-      <motion.p variants={drawerItem} className="mt-3 text-muted">
-        {project.subtitle}
-        {project.company && <>, {project.company}</>}
+    <Drawer
+      label={project.title}
+      bar={<>Dossier <span className="tabular">{index + 1}</span><span className="text-muted tabular"> / {projects.length}</span></>}
+      onClose={onClose}
+      onArrow={(d) => onNavigate(at(d))}
+      header={header}
+      footer={footer}
+      resetKey={project.id}
+    >
+      <motion.p variants={drawerItem} className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <span className="rounded-full bg-accent text-paper px-3 py-1 font-semibold">{CATEGORY_LABEL[project.category]}</span>
+        <span className="text-muted">{project.period}{project.company && ` · ${project.company}`}</span>
       </motion.p>
-      <motion.p variants={drawerItem} className="mt-6 text-lg leading-relaxed text-ink/85">{project.description}</motion.p>
+      <motion.h3 variants={drawerItem} className="mt-4 display text-[1.7rem] md:text-4xl leading-[0.98] text-balance">{project.title}</motion.h3>
+      <motion.p variants={drawerItem} className="mt-5 text-base md:text-lg leading-relaxed text-ink/85">{project.description}</motion.p>
 
-      <motion.h4 variants={drawerItem} className="mt-10 font-semibold">Démarche</motion.h4>
-      {/* Frise verticale : étapes reliées par un filet */}
-      <ol className="relative mt-5">
-        <span aria-hidden className="absolute left-[0.6875rem] top-2 bottom-2 w-px bg-line" />
-        {project.highlights.map((h, i) => (
-          <motion.li key={i} variants={drawerItem} className="relative grid grid-cols-[2.25rem_1fr] items-baseline pb-5 last:pb-0">
-            <span className="relative grid place-items-center w-6 h-6 rounded-full bg-accent text-paper text-xs font-bold tabular ring-4 ring-paper">{i + 1}</span>
-            <span className="leading-relaxed">{h}</span>
-          </motion.li>
+      <motion.div variants={drawerItem} className="mt-6 flex flex-wrap gap-1.5" aria-label="Outils et référentiels">
+        {project.stack.map((s) => (
+          <span key={s} className="rounded-full bg-surface px-3 py-1 text-sm font-medium">{s}</span>
         ))}
-      </ol>
-
-      <motion.div variants={drawerItem} className="mt-10 rounded-2xl bg-surface p-5">
-        <h4 className="text-sm font-semibold text-muted">Outils et référentiels</h4>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {project.stack.map((s) => <Chip key={s}>{s}</Chip>)}
-        </div>
       </motion.div>
 
-      <motion.div variants={drawerItem} className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted">Un besoin similaire&nbsp;?</p>
-        <Pill onClick={() => { onClose(); setTimeout(openContact, 350); }}>Me contacter</Pill>
+      <motion.h4 variants={drawerItem} className="mt-10 display text-xl">Ma démarche</motion.h4>
+      <ol className="mt-4 border-t border-line">
+        {project.highlights.map((h, i) => {
+          // « Intitulé — détail » ou « Intitulé : détail » : l'intitulé passe en gras.
+          const [, head, tail] = h.match(/^(.+?)(?: — | : )(.+)$/) ?? [null, h, ""];
+          return (
+            <motion.li key={i} variants={drawerItem} className="grid grid-cols-[2.75rem_1fr] border-b border-line py-4">
+              <span className="display text-xl leading-tight text-accent tabular">{String(i + 1).padStart(2, "0")}</span>
+              <span className="leading-snug">
+                <span className="font-semibold">{head}</span>
+                {tail && <span className="mt-1 block text-ink/75">{tail.charAt(0).toUpperCase() + tail.slice(1)}</span>}
+              </span>
+            </motion.li>
+          );
+        })}
+      </ol>
+
+      <motion.div variants={drawerItem} className="mt-10 rounded-[1.5rem] bg-accent text-paper p-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="display text-xl">Un besoin similaire&nbsp;?</p>
+        <Pill variant="light" onClick={() => { onClose(); setTimeout(openContact, 350); }}>Me contacter</Pill>
       </motion.div>
     </Drawer>
   );
