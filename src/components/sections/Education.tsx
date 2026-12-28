@@ -1,38 +1,67 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { education, languages } from "@/lib/data";
 import type { Education as EducationItem } from "@/lib/data";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
+import { cubicInOut } from "@/lib/ease";
+import { PIN, useCalm, useMedia } from "@/lib/useMedia";
 
-/* Devant : le diplôme et le dernier certificat obtenu. Derrière : les formations en cours. */
 const [degree, certificate] = education.filter((e) => e.status === "Obtenu");
 const ongoing = education.filter((e) => e.status === "En cours");
 
-/* Sceau du diplôme, texte sur le pourtour, en rotation lente. */
-function Seal({ item }: { item: EducationItem }) {
-  const ringId = useId(); // le sceau est rendu deux fois (ordinateur et mobile)
-  const ring = `${item.title} · ${item.school} · ${item.period} · `;
+/* Un sceau se pose sur la carte comme un coup de tampon. */
+function Stamp({ className, children }: { className: string; children: React.ReactNode }) {
+  const reduce = useCalm();
   return (
-    <div className="relative w-44 h-44 md:w-56 md:h-56 short:w-44 short:h-44 shrink-0">
-      <svg viewBox="0 0 200 200" className="spin-slow absolute inset-0 w-full h-full" aria-hidden>
+    <motion.div
+      key={String(reduce)}
+      initial={reduce ? false : { scale: 1.7, opacity: 0, rotate: -25 }}
+      whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
+      viewport={{ once: true, amount: 0.4, margin: "0px 0px -12% 0px" }}
+      transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+      className={`relative shrink-0 ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* Titre obtenu : texte sur le pourtour, en rotation lente. */
+function Seal({ ring, big, small, light = false, className }: { ring: string; big: string; small: string; light?: boolean; className: string }) {
+  const ringId = useId();
+  return (
+    <Stamp className={className}>
+      <svg viewBox="0 0 200 200" className="block w-full" aria-hidden>
         <defs>
           <path id={ringId} d="M 100 100 m -82 0 a 82 82 0 1 1 164 0 a 82 82 0 1 1 -164 0" />
         </defs>
-        <circle cx={100} cy={100} r={98} fill="none" stroke="rgba(14,23,38,0.25)" />
-        <text fontSize={11.5} fontWeight={700} letterSpacing={1.4} fill="#0E1726">
-          <textPath href={`#${ringId}`} textLength={510} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
-        </text>
+        <g className="spin-slow origin-center">
+          <circle cx={100} cy={100} r={98} fill="none" stroke={light ? "rgba(255,255,255,0.3)" : "rgba(14,23,38,0.25)"} />
+          <text fontSize={11.5} fontWeight={700} letterSpacing={1.4} fill={light ? "#FFFFFF" : "#0E1726"}>
+            <textPath href={`#${ringId}`} textLength={510} lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
+          </text>
+        </g>
+        <circle cx={100} cy={100} r={57} fill="#9E1F45" />
+        <text x={100} y={106} textAnchor="middle" fill="#FFFFFF" fontSize={36} fontWeight={800} letterSpacing={-1}>{big}</text>
+        <text x={100} y={125} textAnchor="middle" fill="#FFFFFF" fontSize={11} fontWeight={600}>{small}</text>
       </svg>
-      <div className="absolute inset-[22%] rounded-full bg-accent grid place-items-center text-center text-paper">
-        <div>
-          <p className="display text-3xl md:text-4xl leading-none">{item.period}</p>
-          <p className="mt-1 text-[0.65rem] md:text-xs font-semibold uppercase tracking-wide text-paper/80">Diplômée</p>
-        </div>
-      </div>
-    </div>
+    </Stamp>
+  );
+}
+
+/* Titre en préparation : sceau encore vide, en pointillé. */
+function PendingSeal({ text }: { text: string }) {
+  return (
+    <Stamp className="w-20 lg:w-24">
+      <svg viewBox="0 0 160 160" className="block w-full" aria-hidden>
+        <circle className="spin-slow origin-center" cx={80} cy={80} r={72} fill="none" stroke="#9E1F45" strokeWidth={3} strokeDasharray="2 11.08" strokeLinecap="round" />
+        <text x={80} y={89} textAnchor="middle" fill="#9E1F45" fontSize={27} fontWeight={800}>{text}</text>
+      </svg>
+    </Stamp>
   );
 }
 
@@ -68,7 +97,7 @@ function levelIndex(lvl: string) {
 
 /* Une langue du bandeau : arrive en glissant, puis sa jauge se remplit cran par cran. */
 function LanguageItem({ name, level, index, active }: { name: string; level: string; index: number; active: boolean }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const reached = levelIndex(level);
   const [hover, setHover] = useState(false);
   const base = 0.25 + index * 0.35; // chaque langue démarre après la précédente
@@ -141,7 +170,7 @@ function DegreeCard({ item }: { item: EducationItem }) {
         ISMAGI
       </span>
       <div className="relative pr-10 lg:pr-16 flex flex-col sm:flex-row sm:items-center gap-8 md:gap-10 lg:gap-8">
-        <Seal item={item} />
+        <Seal ring={`${item.title} · ${item.school} · ${item.period} · `} big={item.period} small="Diplômée" className="w-40 md:w-48" />
         <div>
           <p className="text-sm font-semibold text-accent">Obtenu en {item.period}</p>
           <h3 className="mt-2 display text-[clamp(1.5rem,7vw,1.875rem)] md:text-4xl lg:text-[clamp(1.6rem,2.6vw,2.25rem)]">{item.title}</h3>
@@ -167,7 +196,8 @@ function CertificateCard({ item }: { item: EducationItem }) {
     <article className="relative h-full overflow-hidden rounded-[2rem] bg-ink text-paper p-8 md:p-10 short:p-8 flex flex-col shadow-[0_40px_80px_-40px_rgba(14,23,38,0.55)]">
       <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.5rem] border border-paper/15" />
       <span aria-hidden className="absolute -right-3 -bottom-8 display text-[10rem] leading-none text-paper/[0.05] select-none">IBM</span>
-      <p className="relative self-start flex items-center gap-2 rounded-full bg-paper text-ink pl-1.5 pr-3 py-1 text-sm font-semibold">
+      <div className="relative flex items-start justify-between gap-4">
+      <p className="flex items-center gap-2 whitespace-nowrap rounded-full bg-paper text-ink pl-1.5 pr-3 py-1 text-sm font-semibold">
         <span className="grid place-items-center w-5 h-5 rounded-full bg-accent text-paper">
           <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" aria-hidden>
             <path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
@@ -175,7 +205,9 @@ function CertificateCard({ item }: { item: EducationItem }) {
         </span>
         Certificat obtenu
       </p>
-      <h3 className="relative mt-7 short:mt-5 display text-[clamp(1.4rem,6.6vw,1.75rem)] lg:text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.02]">{item.title}</h3>
+        <Seal ring="Cybersecurity compliance · IBM · 2026 · " big="IBM" small="Certifiée" light className="w-24 sm:w-28 lg:w-32" />
+      </div>
+      <h3 className="relative mt-5 display text-[clamp(1.4rem,6.6vw,1.75rem)] lg:text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.02]">{item.title}</h3>
       <p className="relative mt-3 text-paper/75 leading-snug">{item.specialty}</p>
       <div className="relative mt-auto pt-6 flex flex-wrap items-end justify-between gap-4">
         <p className="text-sm text-paper/60">
@@ -188,113 +220,83 @@ function CertificateCard({ item }: { item: EducationItem }) {
   );
 }
 
-/* Formation en cours : contour pointillé, pas encore de certificat. */
+/* Formation en cours : carte claire, sceau pas encore apposé. */
 function OngoingCard({ item }: { item: EducationItem }) {
   return (
-    <article className="relative h-full overflow-hidden rounded-[2rem] border-2 border-dashed border-paper/35 bg-paper/[0.07] p-8 md:p-10 short:p-8 flex flex-col">
-      <p className="self-start flex items-center gap-2.5 rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">
-        <span aria-hidden className="relative flex w-2 h-2">
-          <span className="absolute inset-0 rounded-full bg-accent/70 animate-ping" />
-          <span className="relative w-2 h-2 rounded-full bg-accent" />
-        </span>
-        En cours
-      </p>
-      <h3 className="mt-7 short:mt-5 display text-[clamp(1.4rem,6.6vw,1.75rem)] lg:text-[clamp(1.4rem,2.4vw,2.1rem)] leading-[1.02]">{item.title}</h3>
-      <p className="mt-3 text-paper/80 leading-snug">{item.specialty}</p>
-      <p className="mt-auto pt-6 text-sm text-paper/65">{item.school}, certificat à venir</p>
+    <article className="relative h-full overflow-hidden rounded-[2rem] bg-[#F6E4EA] text-ink p-8 md:p-10 short:p-8 flex flex-col">
+      <div className="flex items-start justify-between gap-4">
+        <p className="flex items-center gap-2.5 rounded-full bg-paper text-accent px-3 py-1 text-sm font-semibold">
+          <span aria-hidden className="relative flex w-2 h-2">
+            <span className="absolute inset-0 rounded-full bg-accent/70 animate-ping" />
+            <span className="relative w-2 h-2 rounded-full bg-accent" />
+          </span>
+          En cours
+        </p>
+        <PendingSeal text={item.id === "is-auditing" ? "Audit" : "GRC"} />
+      </div>
+      <h3 className="mt-6 display text-[clamp(1.4rem,6.6vw,1.75rem)] leading-[1.02]">{item.title}</h3>
+      <p className="mt-3 text-ink/75 leading-snug">{item.specialty}</p>
+      <p className="mt-auto pt-5 text-sm text-ink/65">{item.school}, certificat à venir</p>
     </article>
   );
 }
 
-/* Ordinateur : les deux cartes de devant sont les battants d'une porte. Le défilement les ouvre
-   vers l'extérieur et découvre les formations en cours, placées derrière. */
-const OPENING: [number, number] = [0.2, 0.75];
+const CARDS = [
+  { key: "degree",      span: "lg:col-span-7", tilt: -9, card: <DegreeCard item={degree} /> },
+  { key: "certificate", span: "lg:col-span-5", tilt: 6,  card: <CertificateCard item={certificate} /> },
+  ...ongoing.map((e, i) => ({ key: e.id, span: i % 2 ? "lg:col-span-7" : "lg:col-span-5", tilt: i % 2 ? 10 : -4, card: <OngoingCard item={e} /> })),
+];
 
-function Doors({ header }: { header: React.ReactNode }) {
-  const reduce = useReducedMotion();
+/* Ordinateur : la carte part d'un tas au centre et rejoint sa place au défilement. */
+function DealtCard({ index, progress, children }: { index: number; progress: MotionValue<number>; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const open = useSpring(useTransform(scrollYProgress, OPENING, [0, 1]), { stiffness: 110, damping: 26 });
-
-  const left       = useTransform(open, [0, 1], reduce ? [0, 0] : [0, -105]);
-  const right      = useTransform(open, [0, 1], reduce ? [0, 0] : [0, 105]);
-  const doorFade   = useTransform(open, reduce ? [0, 0.5] : [0.6, 0.92], [1, 0]);
-  const behindFade = useTransform(open, reduce ? [0.5, 1] : [0.08, 0.6], [0, 1]);
-  const behindZoom = useTransform(open, [0.08, 0.95], reduce ? [1, 1] : [0.9, 1]);
-
-  // Les cartes invisibles sortent aussi de la navigation au clavier.
-  const [stage, setStage] = useState<"closed" | "moving" | "open">("closed");
-  useMotionValueEvent(open, "change", (v) => setStage(v < 0.05 ? "closed" : v > 0.93 ? "open" : "moving"));
-  const isOpen = stage === "open";
-
-  const toggle = () => {
-    const el = ref.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const range = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (isOpen ? 0 : 0.9 * range), behavior: "smooth" });
-  };
-
-  const doorVisibility = isOpen ? ("hidden" as const) : ("visible" as const);
+  const [from, setFrom] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    const el = ref.current, table = el?.offsetParent as HTMLElement | null;
+    if (!el || !table) return;
+    const measure = () => setFrom({
+      x: table.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) + index * 14,
+      y: table.offsetHeight * 0.36 - (el.offsetTop + el.offsetHeight / 2) + index * 10,
+    });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(table);
+    return () => ro.disconnect();
+  }, [index]);
+  const left = useTransform(progress, (v) => 1 - cubicInOut(v)); // chemin restant
+  const x = useTransform(left, (v) => v * from.x);
+  const y = useTransform(left, (v) => v * from.y);
+  const rotate = useTransform(left, (v) => v * CARDS[index].tilt);
+  const scale = useTransform(left, (v) => 1 - v * 0.2);
   return (
-    <div ref={ref} className="relative hidden pin:block h-[240vh]">
-      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-4">
-        <Container className="w-full">
-          {header}
-          <div className="relative mt-10 short:mt-6 [perspective:112rem]">
-            {/* Derrière : formations en cours */}
-            <motion.div
-              style={{ opacity: behindFade, scale: behindZoom, visibility: stage === "closed" ? "hidden" : "visible" }}
-              className="absolute inset-0 grid grid-cols-2 gap-6"
-            >
-              {ongoing.map((e) => <OngoingCard key={e.id} item={e} />)}
-            </motion.div>
-            {/* Devant : les deux battants, charnières sur les bords extérieurs */}
-            <div className={`relative grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 min-h-[22rem] ${isOpen ? "pointer-events-none" : ""}`}>
-              <motion.div style={{ rotateY: left, opacity: doorFade, visibility: doorVisibility, transformPerspective: 1800 }} className="origin-left [backface-visibility:hidden]">
-                <DegreeCard item={degree} />
-              </motion.div>
-              <motion.div style={{ rotateY: right, opacity: doorFade, visibility: doorVisibility, transformPerspective: 1800 }} className="origin-right [backface-visibility:hidden]">
-                <CertificateCard item={certificate} />
-              </motion.div>
-            </div>
-          </div>
-          <div className="mt-6 short:mt-4 flex items-center gap-5 text-sm font-semibold">
-            <button onClick={toggle} className="shrink-0 underline underline-offset-4 decoration-paper/40 hover:decoration-paper">
-              {isOpen ? "Revenir aux diplômes obtenus" : `Ouvrir : ${ongoing.length} formations en cours`}
-            </button>
-            <div aria-hidden className="relative h-px flex-1 bg-paper/20">
-              <motion.div style={{ scaleX: open }} className="absolute inset-0 origin-left bg-paper" />
-            </div>
-          </div>
-        </Container>
-      </div>
-    </div>
+    <motion.div ref={ref} style={{ x, y, rotate, scale }} className={CARDS[index].span}>{children}</motion.div>
   );
 }
 
-/* Téléphone et tablette : cartes empilées ; celles en cours s'ouvrent à leur apparition. */
-function StackedCards() {
-  const reduce = useReducedMotion();
+function Cards() {
+  const reduce = useCalm();
+  const desktop = useMedia(PIN, true);
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.88", "start 0.24"] });
   return (
-    <div className="mt-14 grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
-      <DegreeCard item={degree} />
-      <CertificateCard item={certificate} />
-      <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
-        {ongoing.map((e, i) => (
+    <div ref={ref} className="relative mt-14 grid lg:grid-cols-12 gap-5">
+      {CARDS.map(({ key, span, tilt, card }, i) =>
+        desktop && !reduce ? (
+          <DealtCard key={key} index={i} progress={scrollYProgress}>{card}</DealtCard>
+        ) : (
+          /* Téléphone et tablette : chaque carte est posée à son apparition */
           <motion.div
-            key={e.id}
-            initial={reduce ? false : { rotateX: -50, opacity: 0 }}
-            whileInView={{ rotateX: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ delay: i * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-            style={{ transformPerspective: 900 }}
-            className="origin-top"
+            key={`${key}-${reduce}`}
+            initial={reduce ? false : { y: 70, rotate: tilt / 2, scale: 0.94 }}
+            whileInView={{ y: 0, rotate: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+            className={span}
           >
-            <OngoingCard item={e} />
+            {card}
           </motion.div>
-        ))}
-      </div>
+        )
+      )}
     </div>
   );
 }
@@ -314,10 +316,9 @@ export default function Education() {
 
   return (
     <Block id="education" tone="accent" prev="paper">
-      <Doors header={header} />
-      <Container className="pin:hidden pt-24 md:pt-32">
+      <Container className="pt-24 md:pt-32">
         {header}
-        <StackedCards />
+        <Cards />
       </Container>
       {/* Langues : bandeau compact animé */}
       <Container className="pb-24 md:pb-32">

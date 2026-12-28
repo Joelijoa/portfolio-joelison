@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Pill from "@/components/ui/Pill";
 import Logo from "@/components/ui/Logo";
-import { openContact } from "@/lib/focus";
+import { TONE_EVENT, openContact } from "@/lib/focus";
 import type { LogoTone } from "@/components/ui/Logo";
 
 const SECTIONS = [
@@ -50,9 +50,11 @@ export default function Nav() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener(TONE_EVENT, onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener(TONE_EVENT, onScroll);
     };
   }, []);
 

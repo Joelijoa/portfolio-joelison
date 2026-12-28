@@ -249,7 +249,7 @@ export default function Projects() {
   );
 
   return (
-    <Block id="projects" tone="paper" prev="accent">
+    <Block id="projects" tone="paper" prev="ink">
       {/* Desktop : défilement horizontal épinglé */}
       <div ref={containerRef} style={{ height: `${projects.length * 55 + 110}vh` }} className="relative hidden pin:block">
         <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-20 pb-4">

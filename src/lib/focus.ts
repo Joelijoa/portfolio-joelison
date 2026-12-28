@@ -23,3 +23,10 @@ export function onOpenContact(handler: () => void) {
   window.addEventListener(CONTACT_EVENT, handler);
   return () => window.removeEventListener(CONTACT_EVENT, handler);
 }
+
+/* Une section change de fond sans défilement : la navigation doit relire sa couleur. */
+export const TONE_EVENT = "portfolio:tone";
+
+export function notifyTone() {
+  window.dispatchEvent(new Event(TONE_EVENT));
+}

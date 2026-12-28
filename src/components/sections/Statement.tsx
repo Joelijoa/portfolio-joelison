@@ -1,177 +1,119 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { createRef, useRef } from "react";
+import type { RefObject } from "react";
+import { cubicIn } from "@/lib/ease";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { experiences, pillars } from "@/lib/data";
 import type { Pillar } from "@/lib/data";
 import { focusItem } from "@/lib/focus";
+import { DECK, useCalm, useMedia } from "@/lib/useMedia";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
+import RiskVisual from "@/components/sections/RiskVisuals";
+import { HEADLINE, SUBLINE } from "@/components/sections/Hero";
 
-const HEADLINE = "Je rends vos risques visibles, puis je les traite.";
-const WORDS = HEADLINE.split(" ");
 const EXPERIENCE_IDS = new Set(experiences.map((e) => e.id));
 const N = pillars.length;
-const SCAN: [number, number] = [0.12, 0.82]; // portion du défilement épinglé où la ligne de scan balaie les tuiles
-const pad = (n: number) => String(n).padStart(2, "0");
 
-/* Un mot de l'accroche : pâle au départ, il devient plein à mesure qu'on fait défiler. */
-function Word({ word, index, progress }: { word: string; index: number; progress: MotionValue<number> }) {
-  const start = index / WORDS.length;
-  const opacity = useTransform(progress, [start, start + 1 / WORDS.length], [0.18, 1]);
+/* Une carte : le risque occupe tout (bordeaux), puis un cercle s'ouvre depuis sa pastille et découvre la réponse.
+   La carte suivante vient ensuite se poser dessus. */
+function RiskCard({ pillar, index, mark, next, animated }: {
+  pillar: Pillar;
+  index: number;
+  mark: RefObject<HTMLDivElement>;
+  next: RefObject<HTMLDivElement>;
+  animated: boolean;
+}) {
+  const { scrollYProgress: open } = useScroll({ target: mark, offset: ["start 0.26", "start -0.36"] });
+  // Le repère suivant est rendu après cette carte : on attend qu'il existe avant de le mesurer.
+  const { scrollYProgress: covered } = useScroll({ target: next, offset: ["start 1", "start 0.1"], layoutEffect: false });
+  const last = index === N - 1;
+
+  const clipPath = useTransform(open, (v) =>
+    `circle(${150 * cubicIn(Math.min(1, v / 0.42))}% at calc(var(--cp) + 0.5625rem) calc(var(--cp) + 0.875rem))`);
+  const riskX = useTransform(open, [0, 0.42], [0, 80]);
+  const drawn = useTransform(open, [0.34, 1], [0, 1]);
+  const scale = useTransform(covered, [0, 1], last ? [1, 1] : [1, 0.94]);
+  const shade = useTransform(covered, [0, 1], last ? [0, 0] : [0, 0.5]);
+
   return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.25em]">
-      {word}
-    </motion.span>
-  );
-}
-
-/* Tuile à deux faces : recto = le risque, verso = ce que j'apporte. Elle se retourne en 3D. */
-function FlipTile({ pillar, index, flipped, onToggle }: { pillar: Pillar; index: number; flipped: boolean; onToggle?: () => void }) {
-  return (
-    <div className="[perspective:1200px] h-[13rem] sm:h-[16.5rem]">
-      <div
-        className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
-        style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
-      >
-        {/* Recto : le risque */}
-        <button
-          type="button"
-          onClick={onToggle}
-          tabIndex={flipped ? -1 : 0}
-          className="absolute inset-0 rounded-[1.5rem] border border-paper/25 bg-paper/[0.06] p-5 flex flex-col text-left [backface-visibility:hidden]"
-        >
-          <div className="flex items-center justify-between text-sm font-semibold text-paper/60">
-            <span className="tabular">Risque {pad(index + 1)}</span>
-            <span className="relative flex w-3 h-3">
-              <span className="absolute inset-0 rounded-full bg-paper/70 animate-ping" />
-              <span className="relative w-3 h-3 rounded-full bg-paper" />
-            </span>
-          </div>
-          <p className="mt-auto display text-lg xl:text-xl leading-[1.05] text-paper">{pillar.risk}</p>
-        </button>
-
-        {/* Verso : traité */}
-        <div className="absolute inset-0 rounded-[1.5rem] bg-paper text-ink p-5 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <div className="flex items-center justify-between text-sm font-semibold">
-            <span className="text-muted tabular">Traité {pad(index + 1)}</span>
-            <span className="grid place-items-center w-6 h-6 rounded-full bg-accent text-paper">
-              <svg viewBox="0 0 16 16" className="w-3 h-3" aria-hidden>
-                <path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </div>
-          <p className="mt-4 display text-base xl:text-lg leading-[1.08]">{pillar.need}</p>
-          <p className="mt-2 text-[0.8rem] leading-snug text-ink/75">{pillar.proof}</p>
-          <button
-            onClick={() => focusItem(pillar.target)}
-            tabIndex={flipped ? 0 : -1}
-            className="mt-auto pt-3 self-start text-sm font-semibold underline underline-offset-4 decoration-line hover:decoration-accent"
-          >
-            {EXPERIENCE_IDS.has(pillar.target) ? "Voir la mission" : "Voir le projet"}
-          </button>
+    <motion.article
+      data-tone="paper"
+      style={animated ? { scale } : undefined}
+      className="[--cp:1.5rem] md:[--cp:2.5rem] relative deck:sticky deck:top-[5rem] deck:h-[calc(100svh-6.25rem)] deck:max-h-[56rem] origin-top overflow-hidden rounded-[2rem] bg-paper text-ink"
+    >
+      {animated && (
+        <div aria-hidden className="absolute inset-0 bg-accent text-paper p-[var(--cp)]">
+          <p className="flex items-center gap-3.5 h-7 text-lg font-semibold">
+            <span className="w-[1.125rem] h-[1.125rem] rounded-full bg-paper" />
+            Risque {index + 1} sur {N}
+          </p>
+          <motion.p style={{ x: riskX }} className="mt-8 display text-[clamp(2.4rem,11.5vw,4.5rem)] pin:text-[7rem] max-w-[9.5em] [text-wrap:balance]">
+            {pillar.risk}
+          </motion.p>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* Mobile : la tuile se retourne quand elle apparaît, et d'un toucher ensuite. */
-function MobileFlipTile({ pillar, index }: { pillar: Pillar; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.7 });
-  const [flipped, setFlipped] = useState(false);
-  useEffect(() => {
-    if (!inView) return;
-    const t = setTimeout(() => setFlipped(true), 600);
-    return () => clearTimeout(t);
-  }, [inView]);
-  return (
-    <div ref={ref}>
-      <FlipTile pillar={pillar} index={index} flipped={flipped} onToggle={() => setFlipped((v) => !v)} />
-    </div>
+      )}
+      <motion.div
+        style={animated ? { clipPath } : undefined}
+        className={`relative h-full bg-paper grid lg:grid-rows-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] ${
+          animated ? "grid-rows-[minmax(0,1fr)_auto]" : "sm:grid-cols-2" /* téléphone à l'horizontale : cartes simples */
+        }`}
+      >
+        <div className="p-[var(--cp)] flex flex-col items-start justify-end order-2 lg:order-1">
+          <div className="flex items-center gap-1.5 h-7 font-semibold text-sm sm:text-base">
+            {pillars.map((p, i) => (
+              <span key={p.id} aria-hidden className={`w-3 h-3 rounded-full ${i <= index ? "bg-accent" : "border-2 border-ink/25"}`} />
+            ))}
+            <span className="ml-2">{index + 1} sur {N} {index ? "traités" : "traité"}</span>
+          </div>
+          {!animated && <p className="mt-4 text-accent font-semibold">{pillar.risk}</p>}
+          <h3 className={`mt-4 lg:mt-auto display pin:text-[min(3.4rem,4.1vw)] ${animated ? "text-[clamp(1.6rem,7vw,2.6rem)]" : "text-[clamp(1.4rem,3.4vw,2.2rem)]"}`}>{pillar.need}</h3>
+          <p className="mt-3 lg:mt-5 text-base lg:text-lg leading-snug text-muted max-w-[32em]">{pillar.proof}</p>
+          <div className="mt-5 lg:mt-7">
+            <Pill onClick={() => focusItem(pillar.target)}>{EXPERIENCE_IDS.has(pillar.target) ? "Voir la mission" : "Voir le projet"}</Pill>
+          </div>
+        </div>
+        <div className="order-1 lg:order-2 min-h-[15rem] deck:min-h-0 bg-surface p-4 lg:p-8 grid place-items-center overflow-hidden">
+          <RiskVisual index={index} progress={drawn} done={!animated} />
+        </div>
+      </motion.div>
+      {animated && <motion.div aria-hidden style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-ink" />}
+    </motion.article>
   );
 }
 
 export default function Statement() {
-  const reduce = useReducedMotion();
-  const pinRef = useRef<HTMLDivElement>(null);
-  // L'accroche existe en version desktop et mobile : chacune suit son propre défilement.
-  const desktopHeadline = useRef<HTMLHeadingElement>(null);
-  const mobileHeadline  = useRef<HTMLHeadingElement>(null);
-  const { scrollYProgress: desktopProgress } = useScroll({ target: desktopHeadline, offset: ["start 0.9", "end 0.45"] });
-  const { scrollYProgress: mobileProgress }  = useScroll({ target: mobileHeadline,  offset: ["start 0.9", "end 0.45"] });
-
-  // Balayage : la ligne de scan traverse la rangée de tuiles, chaque tuile se retourne à son passage.
-  const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] });
-  const scan = useTransform(scrollYProgress, SCAN, [0, 1], { clamp: true });
-  const scanLeft = useTransform(scan, (v) => `${v * 100}%`);
-  const scanOpacity = useTransform(scrollYProgress, [SCAN[0] - 0.05, SCAN[0], SCAN[1], SCAN[1] + 0.05], [0, 1, 1, 0]);
-  const [treated, setTreated] = useState(reduce ? N : 0);
-  useMotionValueEvent(scan, "change", (v) => {
-    if (!reduce) setTreated(Math.min(N, Math.floor(v * N + 0.5)));
-  });
-
-  const intro = (headlineRef: React.RefObject<HTMLHeadingElement>, headlineProgress: MotionValue<number>) => (
-    <>
-      <Kicker tone="accent">Ce que je fais</Kicker>
-      <h2 ref={headlineRef} className="mt-4 display text-[clamp(2rem,3.6vw,3.25rem)] max-w-4xl">
-        <span className="sr-only">{HEADLINE}</span>
-        <span aria-hidden>
-          {WORDS.map((w, i) =>
-            reduce ? <span key={i} className="inline-block mr-[0.25em]">{w}</span> : <Word key={i} word={w} index={i} progress={headlineProgress} />
-          )}
-        </span>
-      </h2>
-      <p className="mt-4 text-base md:text-lg leading-snug text-paper/85 max-w-2xl short:max-w-4xl">
-        Consultante GRC, j&apos;accompagne les organisations de l&apos;analyse de risques à la
-        mise en conformité, avec un socle technique acquis en SOC, en architecture Zero Trust
-        et en développement.
-      </p>
-    </>
-  );
+  const reduce = useCalm();
+  const tall = useMedia(DECK, true);
+  const animated = tall && !reduce;
+  // Un repère fixe avant chaque carte (et un après la dernière) : une carte épinglée ne peut pas mesurer son propre défilement.
+  const marks = useRef(Array.from({ length: N + 1 }, () => createRef<HTMLDivElement>())).current;
 
   return (
-    <Block id="apport" tone="accent" overlap className="shadow-[0_-30px_60px_-30px_rgba(14,23,38,0.35)]">
-      {/* Desktop : accroche, texte et cartes sur un seul écran épinglé ; le défilement retourne les cartes */}
-      <div ref={pinRef} className="relative hidden pin:block h-[230vh]">
-        <div className="sticky top-0 h-screen flex flex-col justify-center pt-20 pb-4">
-          <Container className="w-full flex flex-col items-center text-center">
-            {intro(desktopHeadline, desktopProgress)}
+    <Block id="apport" tone="ink">
+      {/* Sur ordinateur, cette phrase apparaît déjà dans le globe */}
+      <Container className={`pt-16 pb-12 text-center flex flex-col items-center ${reduce ? "" : "pin:hidden"}`}>
+        <Kicker tone="ink">Ce que je fais</Kicker>
+        <h2 className="mt-4 display text-[clamp(2rem,8vw,3.5rem)] max-w-4xl">{HEADLINE}</h2>
+        <p className="mt-4 text-base md:text-lg leading-snug text-paper/80 max-w-2xl">{SUBLINE}</p>
+      </Container>
 
-            <div className="mt-8 short:mt-6 w-full flex items-end justify-between">
-              <p className="display text-xl">Cinq risques. Cinq réponses.</p>
-              <p aria-live="polite" className="text-paper/80 tabular">
-                Risques traités : <span className="font-semibold text-paper">{treated}/{N}</span>
-              </p>
+      <div className="max-w-[88rem] mx-auto px-3 md:px-8 pb-24 md:pb-32">
+        {/* L'écart est porté par le repère, pas par une marge : toutes les cartes se libèrent ainsi en même temps */}
+        <div>
+          {pillars.map((p, i) => (
+            <div key={p.id} className="contents">
+              <div aria-hidden className={i ? (animated ? "h-[45svh]" : "h-5") : ""} />
+              <div ref={marks[i]} aria-hidden className="h-px" />
+              <RiskCard key={String(animated)} pillar={p} index={i} mark={marks[i]} next={marks[i + 1]} animated={animated} />
             </div>
-
-            <div className="relative mt-4 w-full text-left">
-              <div className="grid grid-cols-5 gap-4">
-                {pillars.map((p, k) => <FlipTile key={p.id} pillar={p} index={k} flipped={k < treated} />)}
-              </div>
-              {/* Ligne de scan */}
-              <motion.div
-                aria-hidden
-                style={{ left: scanLeft, opacity: scanOpacity }}
-                className="pointer-events-none absolute -top-4 -bottom-4 w-px -translate-x-1/2 bg-paper shadow-[0_0_24px_6px_rgba(255,255,255,0.55)]"
-              />
-            </div>
-          </Container>
+          ))}
+          {/* Laisse le temps à la dernière réponse de se dessiner avant que la pile reparte */}
+          {animated && <div aria-hidden className="h-[45svh]" />}
+          <div ref={marks[N]} aria-hidden className="h-px" />
         </div>
       </div>
-
-      {/* Mobile / tablette : tuiles empilées, retournées à leur apparition */}
-      <Container className="pin:hidden pt-24 pb-24">
-        <div className="flex flex-col items-center text-center">{intro(mobileHeadline, mobileProgress)}</div>
-        <p className="mt-12 display text-2xl text-center">Cinq risques. Cinq réponses.</p>
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {pillars.map((p, k) => <MobileFlipTile key={p.id} pillar={p} index={k} />)}
-        </div>
-        <div className="mt-10 flex justify-center">
-          <Pill href="#experience" variant="light">Mon parcours</Pill>
-        </div>
-      </Container>
     </Block>
   );
 }
