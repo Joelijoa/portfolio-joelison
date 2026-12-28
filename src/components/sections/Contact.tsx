@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Drawer, { drawerItem } from "@/components/ui/Drawer";
-import Waves from "@/components/ui/Waves";
+import { Envelope, Plane, Signal } from "@/components/sections/ContactVisuals";
 import { contact } from "@/lib/data";
 import { onOpenContact } from "@/lib/focus";
+import { useCalm } from "@/lib/useMedia";
 
 const NEEDS = [
   { id: "audit",       label: "Audit de sécurité",           subject: "Demande d'audit de sécurité" },
@@ -36,7 +37,7 @@ function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
     <legend className="flex items-center gap-3 text-lg font-semibold">
       <span
         className={`grid place-items-center w-7 h-7 rounded-full text-xs font-bold tabular transition-colors duration-300 ${
-          done ? "bg-accent text-paper" : "bg-surface text-muted"
+          done ? "bg-accent text-paper motion-safe:animate-[step-pop_0.45s_ease-out]" : "bg-surface text-muted"
         }`}
       >
         {done ? "✓" : n}
@@ -56,6 +57,11 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
   const [sent, setSent]       = useState(false);
   const { copied, copy } = useCopy();
   const needRef = useRef<HTMLFieldSetElement>(null);
+  const sentRef = useRef<HTMLDivElement>(null);
+  const calm = useCalm();
+  useEffect(() => {
+    if (sent) sentRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "end" });
+  }, [sent, calm]);
 
   const current = NEEDS.find((n) => n.id === need);
   const subject = current ? (org ? `${current.subject} — ${org}` : current.subject) : "";
@@ -86,12 +92,14 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
 
   const header = (
     <motion.div variants={drawerItem} className="relative overflow-hidden bg-accent text-paper px-6 md:px-9 py-9 short:py-7">
-      <Waves color="#FFFFFF" opacity={0.14} />
+      <Signal />
+      {/* Au-dessus du titre sur téléphone, à droite du texte ailleurs */}
+      <Envelope steps={steps} className="relative tiny:hidden mx-auto -mt-4 mb-2 w-44 h-40 sm:absolute sm:m-0 sm:right-6 sm:bottom-3 sm:w-[12.5rem] sm:h-[12rem]" />
       <h2 className="relative display text-[clamp(2.25rem,11vw,3rem)] md:text-6xl short:text-5xl">Parlons-en.</h2>
-      <p className="relative mt-3 text-paper/85 max-w-md leading-snug">
+      <p className="relative mt-3 text-paper/85 max-w-md sm:max-w-[22rem] leading-snug">
         Écrivez-moi directement, ou remplissez les trois étapes : votre messagerie s&apos;ouvrira avec un message déjà rédigé.
       </p>
-      <div className="relative mt-6 flex flex-wrap gap-2">
+      <div className="relative mt-6 flex flex-wrap gap-2 sm:max-w-[23rem]">
         <button onClick={() => copy("email", contact.email)} className={direct} aria-live="polite">
           {copied === "email" ? "Adresse copiée ✓" : "Copier mon e-mail"}
         </button>
@@ -107,7 +115,16 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
       <div className="min-w-0">
         <div className="flex gap-1.5" role="img" aria-label={`${completed} étapes sur ${steps.length}`}>
           {steps.map((done, i) => (
-            <span key={i} className={`h-1.5 w-7 rounded-full transition-colors duration-300 ${done ? "bg-accent" : "bg-line"}`} />
+            // Une rangée de points par étape, qui s'allume de gauche à droite
+            <span key={i} className="flex gap-[3px] pr-1">
+              {[0, 1, 2, 3, 4].map((d) => (
+                <span
+                  key={d}
+                  style={{ transitionDelay: `${d * 60}ms` }}
+                  className={`w-1.5 h-1.5 rounded-full transition-[background-color,transform] duration-300 ${done ? "bg-accent" : "bg-ink/20 scale-[0.7]"}`}
+                />
+              ))}
+            </span>
           ))}
         </div>
         <p className="mt-1.5 truncate text-sm text-muted">{current ? subject : `${completed}/3 étapes`}</p>
@@ -134,7 +151,7 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
             {NEEDS.map((n) => (
               <label
                 key={n.id}
-                className={`cursor-pointer rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                className={`relative cursor-pointer rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
                   need === n.id ? "bg-accent text-paper border-accent" : missing && !need ? "border-critical" : "border-ink/20 hover:border-ink"
                 }`}
               >
@@ -175,7 +192,8 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
 
       {/* Secours si aucune messagerie n'est configurée sur l'appareil */}
       {sent && (
-        <div role="status" className="mt-6 rounded-2xl bg-surface p-5 text-sm">
+        <div ref={sentRef} role="status" className="mt-6 overflow-hidden rounded-2xl bg-surface p-5 text-sm">
+          <Plane className="-mx-5 -mt-5 mb-3 w-[calc(100%+2.5rem)] h-28" />
           <p className="font-semibold">Votre messagerie ne s&apos;est pas ouverte&nbsp;?</p>
           <p className="mt-1 text-muted">Copiez le message et envoyez-le à <span className="text-ink [overflow-wrap:anywhere]">{contact.email}</span></p>
           <button onClick={() => copy("message", `${subject}\n\n${body}`)} className="mt-3 rounded-full border border-ink/20 bg-paper px-4 py-2 font-semibold hover:border-ink transition-colors">

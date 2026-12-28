@@ -94,3 +94,10 @@ body {
   100% { transform: translateY(620px); }
 }
 .security-sheen { top: 0; animation: security-sheen 5.5s ease-in-out infinite; }
+
+/* Pastille d'une étape du formulaire quand elle est remplie */
+@keyframes step-pop {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}

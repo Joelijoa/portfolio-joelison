@@ -120,7 +120,7 @@ export default function Drawer({
           </span>
         </div>
 
-        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y" data-lenis-prevent>
+        <div ref={scrollRef} className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y" data-lenis-prevent>
           <motion.div key={resetKey} initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } } }}>
             {header}
             <div className="px-6 md:px-9 pb-10">{children}</div>
