@@ -196,7 +196,7 @@ function CertificateCard({ item }: { item: EducationItem }) {
     <article className="relative h-full overflow-hidden rounded-[2rem] bg-ink text-paper p-8 md:p-10 short:p-8 flex flex-col shadow-[0_40px_80px_-40px_rgba(14,23,38,0.55)]">
       <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[1.5rem] border border-paper/15" />
       <span aria-hidden className="absolute -right-3 -bottom-8 display text-[10rem] leading-none text-paper/[0.05] select-none">IBM</span>
-      <div className="relative flex items-start justify-between gap-4">
+      <div className="relative flex flex-wrap items-start justify-between gap-4">
       <p className="flex items-center gap-2 whitespace-nowrap rounded-full bg-paper text-ink pl-1.5 pr-3 py-1 text-sm font-semibold">
         <span className="grid place-items-center w-5 h-5 rounded-full bg-accent text-paper">
           <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" aria-hidden>
@@ -205,7 +205,7 @@ function CertificateCard({ item }: { item: EducationItem }) {
         </span>
         Certificat obtenu
       </p>
-        <Seal ring="Cybersecurity compliance · IBM · 2026 · " big="IBM" small="Certifiée" light className="w-24 sm:w-28 lg:w-32" />
+        <Seal ring="Cybersecurity compliance · IBM · 2026 · " big="IBM" small="Certifiée" light className="w-[clamp(5rem,22vw,6rem)] sm:w-28 lg:w-32" />
       </div>
       <h3 className="relative mt-5 display text-[clamp(1.4rem,6.6vw,1.75rem)] lg:text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.02]">{item.title}</h3>
       <p className="relative mt-3 text-paper/75 leading-snug">{item.specialty}</p>
@@ -279,7 +279,7 @@ function Cards() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.88", "start 0.24"] });
   return (
-    <div ref={ref} className="relative mt-14 grid lg:grid-cols-12 gap-5">
+    <div ref={ref} className="relative mt-14 grid grid-cols-1 lg:grid-cols-12 gap-5">
       {CARDS.map(({ key, span, tilt, card }, i) =>
         desktop && !reduce ? (
           <DealtCard key={key} index={i} progress={scrollYProgress}>{card}</DealtCard>
