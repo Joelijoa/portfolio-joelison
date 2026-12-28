@@ -6,7 +6,7 @@ import { contact, education, profile, skillGroups } from "@/lib/data";
 const TITLE = "Joanna Joelison | Consultante GRC & cybersécurité";
 const DESCRIPTION =
   "Joanna Joelison, consultante GRC à Casablanca et ingénieure d'État en cybersécurité : gouvernance, gestion des risques, audit et conformité des systèmes d'information.";
-const BASE_URL = "https://portfolio-joelison.vercel.app";
+const BASE_URL = "https://portfolio-joelison-efbp.vercel.app";
 
 // Une seule famille, minimaliste : Onest pour les titres comme pour le texte.
 const onest = Onest({
