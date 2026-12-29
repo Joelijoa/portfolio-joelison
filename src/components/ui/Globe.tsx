@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import type { MotionValue } from "framer-motion";
 import { LAND, LAND_POINTS } from "@/lib/land";
 
@@ -38,12 +39,12 @@ function landPoints() {
   return pts;
 }
 
-export default function Globe({ zoom, wide, still, foot = false }: {
+export default function Globe({ zoom, wide, still, slot }: {
   zoom: MotionValue<number>;
   wide: boolean;
   still: boolean;
-  /** Pied de page : seul le sommet du globe dépasse, basculé pour que Casablanca soit à l'horizon. */
-  foot?: boolean;
+  /** Emplacement où le globe se pose une fois dézoomé (pied de page). Sans lui : position de l'accueil. */
+  slot?: RefObject<HTMLElement>;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -57,18 +58,19 @@ export default function Globe({ zoom, wide, still, foot = false }: {
     const font = getComputedStyle(document.body).fontFamily;
     let W = 0, H = 0, dpr = 1, rem = 16;
     let raf = 0, last = 0, time = 0, visible = true;
-    let rise = still ? 1 : 0;
+    let rise = still || slot ? 1 : 0;
+    let rest: { x: number; y: number; R: number } | null = null;
     let yaw = 0, yawTo = 0, tilt = 0, tiltTo = 0;
     let mx = -999, my = -999;
 
     const draw = () => {
       const k = zoom.get();
       // Ordinateur : grand globe à droite du texte. Tactile : horizon qui se lève sous le texte.
-      const R0 = wide ? Math.min(H * 0.47, W * 0.31) : foot ? Math.min(W * 0.62, 46 * rem) : W * 0.62;
+      const R0 = rest ? rest.R : wide ? Math.min(H * 0.47, W * 0.31) : W * 0.62;
       // Le texte (27 rem de large) reste toujours dégagé, quitte à couper un peu le bord droit du globe
       const textRight = Math.max(0, (W - 80 * rem) / 2) + 29.5 * rem;
-      const x0 = wide ? Math.max(W * 0.7, textRight + R0 + rem) : W / 2;
-      const y0 = (wide ? H * 0.62 : R0 + 6) + (1 - rise) * H * 0.5;
+      const x0 = rest ? rest.x : wide ? Math.max(W * 0.7, textRight + R0 + rem) : W / 2;
+      const y0 = (rest ? rest.y : wide ? H * 0.62 : R0 + 6) + (1 - rise) * H * 0.5;
       const pull = Math.min(1, k * 1.4);
       const R = R0 * Math.pow((Math.hypot(W, H) * 0.72) / R0, k);
       const x = x0 + (W / 2 - x0) * pull;
@@ -84,9 +86,12 @@ export default function Globe({ zoom, wide, still, foot = false }: {
         g.addColorStop(1, "rgba(14,23,38,0)");
         ctx.fillStyle = g; ctx.fill();
       }
+      if (rest) { // globe sombre sur fond sombre : un fin contour le détache
+        ctx.strokeStyle = `rgba(255,255,255,${0.22 * (1 - k)})`; ctx.lineWidth = 1.5; ctx.stroke();
+      }
 
       const a = (12 - 16 * Math.sin(time * 0.16)) * RAD + yaw;
-      const b = ((wide ? 20 : foot ? -26 : 8) + tilt) * RAD;
+      const b = ((wide ? 20 : 8) + tilt) * RAD;
       const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
       const project = (p: Vec): Vec => {
         const px = p[0] * ca + p[2] * sa, pz = p[2] * ca - p[0] * sa;
@@ -99,9 +104,11 @@ export default function Globe({ zoom, wide, still, foot = false }: {
         const q = project(p);
         if (q[2] > 0.04 && q[0] > -9 && q[0] < W + 9 && q[1] > -9 && q[1] < H + 9) layers[q[2] > 0.6 ? 2 : q[2] > 0.3 ? 1 : 0].push(q);
       }
-      const s = Math.max(1, R * 0.0046 * (1 - k * 0.45));
+      const s = Math.max(rest ? 0.7 : 1, R * 0.0046 * (1 - k * 0.45));
+      // Pied de page : les points traversent le texte, ils restent donc discrets jusqu'à la fin du dézoom
+      const glow = rest ? Math.max(0.16, 1 - k * 2.4) : 1 - k * 0.8;
       layers.forEach((layer, i) => {
-        ctx.fillStyle = `rgba(255,255,255,${[0.3, 0.6, 0.92][i] * (1 - k * 0.8)})`;
+        ctx.fillStyle = `rgba(255,255,255,${[0.3, 0.6, 0.92][i] * glow})`;
         ctx.beginPath();
         for (const q of layer) {
           const r = s * (0.55 + 0.45 * q[2]);
@@ -112,7 +119,7 @@ export default function Globe({ zoom, wide, still, foot = false }: {
 
       if (k >= 0.5) return;
       ctx.globalAlpha = 1 - k * 2;
-      const u = Math.max(4.5, R * 0.016);
+      const u = Math.max(rest ? 3 : 4.5, R * 0.016);
       for (const r of risks) {
         const q = project(r.p);
         if (q[2] < 0.12) continue;
@@ -154,6 +161,10 @@ export default function Globe({ zoom, wide, still, foot = false }: {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       W = canvas.clientWidth; H = canvas.clientHeight;
+      if (slot?.current) {
+        const box = canvas.getBoundingClientRect(), s = slot.current.getBoundingClientRect();
+        rest = { x: s.left - box.left + s.width / 2, y: s.top - box.top + s.height / 2, R: Math.min(s.width, s.height) / 2 };
+      }
       canvas.width = W * dpr; canvas.height = H * dpr;
       draw();
     };
@@ -192,7 +203,7 @@ export default function Globe({ zoom, wide, still, foot = false }: {
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [zoom, wide, still, foot]);
+  }, [zoom, wide, still, slot]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 w-full h-full" />;
 }
