@@ -6,15 +6,8 @@ import Drawer, { drawerItem } from "@/components/ui/Drawer";
 import { Envelope, Plane, Signal } from "@/components/sections/ContactVisuals";
 import { contact } from "@/lib/data";
 import { onOpenContact } from "@/lib/focus";
+import { LIMITS, NEEDS, bodyOf, checkDraft, isEmail, subjectOf, type Draft, type DraftErrors } from "@/lib/contact";
 import { useCalm } from "@/lib/useMedia";
-
-const NEEDS = [
-  { id: "audit",       label: "Audit de sécurité",           subject: "Demande d'audit de sécurité" },
-  { id: "conformite",  label: "Mise en conformité",          subject: "Projet de mise en conformité" },
-  { id: "risques",     label: "Analyse de risques",          subject: "Demande d'analyse de risques" },
-  { id: "recrutement", label: "Opportunité professionnelle", subject: "Opportunité professionnelle" },
-  { id: "autre",       label: "Autre sujet",                 subject: "Prise de contact" },
-];
 
 /* Copie dans le presse-papiers, avec confirmation pendant deux secondes. */
 function useCopy() {
@@ -47,47 +40,69 @@ function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
   );
 }
 
-/* Panneau de contact : coordonnées directes, puis formulaire en trois étapes qui prépare l'e-mail. */
+/* Message sous un champ mal rempli. */
+function FieldError({ id, text }: { id: string; text?: string }) {
+  return text ? <span id={id} role="alert" className="mt-1.5 block text-sm font-semibold text-critical">{text}</span> : null;
+}
+
+const EMPTY: Draft = { need: "", name: "", email: "", org: "", message: "" };
+
+/* Panneau de contact : coordonnées directes, puis formulaire en trois étapes, envoyé par le serveur. */
 function ContactDrawer({ onClose }: { onClose: () => void }) {
-  const [need, setNeed]       = useState<string | null>(null);
-  const [name, setName]       = useState("");
-  const [org, setOrg]         = useState("");
-  const [message, setMessage] = useState("");
-  const [missing, setMissing] = useState(false); // envoi demandé sans avoir choisi de besoin
-  const [sent, setSent]       = useState(false);
+  const [draft, setDraft]   = useState<Draft>(EMPTY);
+  const [website, setWebsite] = useState(""); // piège à robots, invisible
+  const [errors, setErrors] = useState<DraftErrors>({});
+  const [state, setState]   = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const { copied, copy } = useCopy();
-  const needRef = useRef<HTMLFieldSetElement>(null);
-  const sentRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const calm = useCalm();
   useEffect(() => {
-    if (sent) sentRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "end" });
-  }, [sent, calm]);
+    if (state === "sent" || state === "failed") resultRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "end" });
+  }, [state, calm]);
 
-  const current = NEEDS.find((n) => n.id === need);
-  const subject = current ? (org ? `${current.subject} — ${org}` : current.subject) : "";
-  const steps = [!!need, name.trim().length > 1, message.trim().length > 10];
+  const set = (key: keyof Draft) => (value: string) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+  const subject = subjectOf(draft);
+  const steps = [!!draft.need, draft.name.trim().length > 1 && isEmail(draft.email), draft.message.trim().length >= 10];
   const completed = steps.filter(Boolean).length;
-  const body = [
-    "Bonjour Joanna,",
-    "",
-    message || "[Décrivez votre besoin]",
-    "",
-    name ? `${name}${org ? `, ${org}` : ""}` : "",
-  ].join("\n");
+  const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyOf(draft))}`;
 
-  const send = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!current) {
-      setMissing(true);
-      needRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      needRef.current?.querySelector("input")?.focus({ preventScroll: true });
-      return;
-    }
-    setSent(true);
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // Le premier champ à corriger vient à l'écran et prend le focus
+  const show = (found: DraftErrors) => {
+    setErrors(found);
+    const first = (["need", "name", "email", "org", "message"] as const).find((k) => found[k]);
+    const el = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
+    el?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    el?.focus({ preventScroll: true });
   };
 
-  const field = "mt-1.5 w-full rounded-xl bg-surface text-ink text-base px-4 py-3 outline-none border-2 border-transparent focus:border-ink focus:bg-paper transition-colors";
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (state === "sending") return;
+    const found = checkDraft(draft);
+    if (Object.keys(found).length) return show(found);
+    setState("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...draft, website }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (res.ok) return setState("sent");
+      const answer = await res.json().catch(() => null);
+      if (answer?.errors) { setState("idle"); return show(answer.errors); }
+      setState("failed");
+    } catch {
+      setState("failed");
+    }
+  };
+
+  const field = "mt-1.5 w-full rounded-xl bg-surface text-ink text-base px-4 py-3 outline-none border-2 border-transparent focus:border-ink focus:bg-paper aria-[invalid=true]:border-critical transition-colors";
+  const small = "inline-flex items-center rounded-full border border-ink/20 bg-paper px-4 py-2 font-semibold hover:border-ink transition-colors";
   const direct = "inline-flex items-center rounded-full border border-paper/35 px-4 py-2 text-sm font-semibold hover:bg-paper hover:text-accent transition-colors";
 
   const header = (
@@ -97,7 +112,7 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
       <Envelope steps={steps} className="relative tiny:hidden mx-auto -mt-4 mb-2 w-44 h-40 sm:absolute sm:m-0 sm:right-6 sm:bottom-3 sm:w-[12.5rem] sm:h-[12rem]" />
       <h2 className="relative display text-[clamp(2.25rem,11vw,3rem)] md:text-6xl short:text-5xl">Parlons-en.</h2>
       <p className="relative mt-3 text-paper/85 max-w-md sm:max-w-[22rem] leading-snug">
-        Écrivez-moi directement, ou remplissez les trois étapes : votre messagerie s&apos;ouvrira avec un message déjà rédigé.
+        Écrivez-moi directement, ou remplissez les trois étapes : votre message arrive dans ma boîte mail.
       </p>
       <div className="relative mt-6 flex flex-wrap gap-2 sm:max-w-[23rem]">
         <button onClick={() => copy("email", contact.email)} className={direct} aria-live="polite">
@@ -127,40 +142,43 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
             </span>
           ))}
         </div>
-        <p className="mt-1.5 truncate text-sm text-muted">{current ? subject : `${completed}/3 étapes`}</p>
+        <p className="mt-1.5 truncate text-sm text-muted">{state === "sent" ? "Message envoyé" : subject || `${completed}/3 étapes`}</p>
       </div>
-      <button
-        type="submit"
-        form="contact-form"
-        className="group shrink-0 inline-flex items-center gap-2.5 rounded-full bg-ink text-paper px-6 py-3 text-sm font-semibold hover:bg-accent transition-colors"
-      >
-        Préparer l&apos;e-mail
-        <svg aria-hidden viewBox="0 0 12 12" className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-          <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      {state !== "sent" && (
+        <button
+          type="submit"
+          form="contact-form"
+          aria-disabled={state === "sending"}
+          className={`group shrink-0 inline-flex items-center gap-2.5 rounded-full bg-ink text-paper px-6 py-3 text-sm font-semibold transition-colors ${state === "sending" ? "opacity-60 cursor-wait" : "hover:bg-accent"}`}
+        >
+          {state === "sending" ? "Envoi en cours…" : "Envoyer"}
+          <svg aria-hidden viewBox="0 0 12 12" className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 
   return (
     <Drawer label="Me contacter" bar="Me contacter" onClose={onClose} header={header} footer={footer}>
-      <form id="contact-form" onSubmit={send}>
-        <motion.fieldset ref={needRef} variants={drawerItem} className="mt-8">
+      {state !== "sent" && <form id="contact-form" ref={formRef} onSubmit={send} noValidate>
+        <motion.fieldset variants={drawerItem} className="mt-8">
           <Step n={1} title="Votre besoin" done={steps[0]} />
           <div className="mt-4 flex flex-wrap gap-2">
             {NEEDS.map((n) => (
               <label
                 key={n.id}
                 className={`relative cursor-pointer rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-                  need === n.id ? "bg-accent text-paper border-accent" : missing && !need ? "border-critical" : "border-ink/20 hover:border-ink"
+                  draft.need === n.id ? "bg-accent text-paper border-accent" : errors.need ? "border-critical" : "border-ink/20 hover:border-ink"
                 }`}
               >
-                <input type="radio" name="need" value={n.id} checked={need === n.id} onChange={() => setNeed(n.id)} className="sr-only" />
+                <input type="radio" name="need" value={n.id} checked={draft.need === n.id} onChange={() => set("need")(n.id)} className="sr-only" />
                 {n.label}
               </label>
             ))}
           </div>
-          {missing && !need && <p role="alert" className="mt-3 text-sm font-semibold text-critical">Choisissez un besoin pour préparer l&apos;e-mail.</p>}
+          <FieldError id="err-need" text={errors.need} />
         </motion.fieldset>
 
         <motion.fieldset variants={drawerItem} className="mt-9">
@@ -168,11 +186,18 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
           <div className="mt-4 grid sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-medium">Nom</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} className={field} autoComplete="name" />
+              <input name="name" value={draft.name} onChange={(e) => set("name")(e.target.value)} maxLength={LIMITS.name} aria-invalid={!!errors.name} aria-describedby={errors.name ? "err-name" : undefined} className={field} autoComplete="name" />
+              <FieldError id="err-name" text={errors.name} />
             </label>
             <label className="block">
+              <span className="text-sm font-medium">Votre e-mail</span>
+              <input name="email" type="email" inputMode="email" value={draft.email} onChange={(e) => set("email")(e.target.value)} maxLength={LIMITS.email} aria-invalid={!!errors.email} aria-describedby={errors.email ? "err-email" : undefined} className={field} autoComplete="email" />
+              <FieldError id="err-email" text={errors.email} />
+            </label>
+            <label className="block sm:col-span-2">
               <span className="text-sm font-medium">Organisation <span className="text-muted font-normal">(facultatif)</span></span>
-              <input value={org} onChange={(e) => setOrg(e.target.value)} className={field} autoComplete="organization" />
+              <input name="org" value={draft.org} onChange={(e) => set("org")(e.target.value)} maxLength={LIMITS.org} aria-invalid={!!errors.org} aria-describedby={errors.org ? "err-org" : undefined} className={field} autoComplete="organization" />
+              <FieldError id="err-org" text={errors.org} />
             </label>
           </div>
         </motion.fieldset>
@@ -180,25 +205,44 @@ function ContactDrawer({ onClose }: { onClose: () => void }) {
         <motion.fieldset variants={drawerItem} className="mt-9">
           <Step n={3} title="Votre message" done={steps[2]} />
           <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            name="message"
+            value={draft.message}
+            onChange={(e) => set("message")(e.target.value)}
+            maxLength={LIMITS.message}
+            aria-invalid={!!errors.message}
+            aria-describedby={errors.message ? "err-message" : undefined}
             rows={5}
             placeholder="Contexte, périmètre, échéance…"
             aria-label="Votre message"
             className={`${field} mt-4 resize-y`}
           />
+          <FieldError id="err-message" text={errors.message} />
+          <p className="mt-3 text-sm text-muted">Votre adresse sert uniquement à vous répondre. Le message m&apos;est transmis par Resend, un service d&apos;envoi d&apos;e-mails.</p>
         </motion.fieldset>
-      </form>
+        <input name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+      </form>}
 
-      {/* Secours si aucune messagerie n'est configurée sur l'appareil */}
-      {sent && (
-        <div ref={sentRef} role="status" className="mt-6 overflow-hidden rounded-2xl bg-surface p-5 text-sm">
-          <Plane className="-mx-5 -mt-5 mb-3 w-[calc(100%+2.5rem)] h-28" />
-          <p className="font-semibold">Votre messagerie ne s&apos;est pas ouverte&nbsp;?</p>
-          <p className="mt-1 text-muted">Copiez le message et envoyez-le à <span className="text-ink [overflow-wrap:anywhere]">{contact.email}</span></p>
-          <button onClick={() => copy("message", `${subject}\n\n${body}`)} className="mt-3 rounded-full border border-ink/20 bg-paper px-4 py-2 font-semibold hover:border-ink transition-colors">
-            {copied === "message" ? "Message copié ✓" : "Copier le message"}
-          </button>
+      {state === "sent" && (
+        <div ref={resultRef} role="status" className="mt-8 overflow-hidden rounded-2xl bg-surface p-6">
+          <Plane className="-mx-6 -mt-6 mb-4 w-[calc(100%+3rem)] h-28" />
+          <p className="display text-2xl">Message envoyé.</p>
+          <p className="mt-2 text-ink/80">Merci {draft.name.trim()}. Je vous répondrai à <span className="font-semibold text-ink [overflow-wrap:anywhere]">{draft.email.trim()}</span>.</p>
+          <p className="mt-1 text-sm text-muted">Une faute dans l&apos;adresse&nbsp;? Corrigez-la et renvoyez votre message.</p>
+          <button onClick={() => setState("idle")} className={`${small} mt-4 text-sm`}>Modifier et renvoyer</button>
+        </div>
+      )}
+
+      {/* Secours : aucun message n'est perdu si l'envoi échoue */}
+      {state === "failed" && (
+        <div ref={resultRef} role="alert" className="mt-6 rounded-2xl bg-surface p-5 text-sm">
+          <p className="font-semibold">Le message n&apos;est pas parti.</p>
+          <p className="mt-1 text-muted">Il est toujours là : réessayez, ou envoyez-le depuis votre messagerie à <span className="text-ink [overflow-wrap:anywhere]">{contact.email}</span></p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={mailto} className={small}>Ouvrir ma messagerie</a>
+            <button onClick={() => copy("message", `${subject}\n\n${bodyOf(draft)}`)} className={small}>
+              {copied === "message" ? "Message copié ✓" : "Copier le message"}
+            </button>
+          </div>
         </div>
       )}
     </Drawer>

@@ -45,8 +45,8 @@ function Step({ name, text, index, progress, done }: { name: string; text: strin
 function RiskCard({ pillar, index, mark, next, animated }: {
   pillar: Pillar;
   index: number;
-  mark: RefObject<HTMLDivElement>;
-  next: RefObject<HTMLDivElement>;
+  mark: RefObject<HTMLDivElement | null>;
+  next: RefObject<HTMLDivElement | null>;
   animated: boolean;
 }) {
   // Le dessin commence quand la carte arrive ; le risque est à son maximum quand elle se fixe.

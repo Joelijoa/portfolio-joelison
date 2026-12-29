@@ -44,7 +44,7 @@ export default function Globe({ zoom, wide, still, slot }: {
   wide: boolean;
   still: boolean;
   /** Emplacement où le globe se pose une fois dézoomé (pied de page). Sans lui : position de l'accueil. */
-  slot?: RefObject<HTMLElement>;
+  slot?: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
