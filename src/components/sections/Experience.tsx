@@ -158,7 +158,7 @@ function MobileMission({ mission: m, order, top, height }: { mission: Mission; o
       whileInView={{ rotateX: 0, y: 0, opacity: 1 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      className="sticky shrink-0 origin-bottom overflow-hidden rounded-[1.75rem] border border-paper/20 bg-[#18243C] text-paper shadow-[0_-20px_40px_-25px_rgba(14,23,38,0.55)]"
+      className="sticky shrink-0 origin-bottom overflow-hidden rounded-[1.75rem] border border-paper/20 bg-ink text-paper shadow-[0_-20px_40px_-25px_rgba(14,23,38,0.55)]"
     >
       <div data-mission-body className="relative p-7">
         <div className="flex flex-wrap items-center gap-2 text-sm">

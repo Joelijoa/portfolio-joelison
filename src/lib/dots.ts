@@ -1,5 +1,5 @@
 /* Outils de dessin communs aux illustrations en points (cartes de risques et projets). */
-export const VIVID = "#F0527D", WHITE = "#FFFFFF", CARD = "#18243C";
+export const VIVID = "#F0527D", WHITE = "#FFFFFF", CARD = "#0E1726";
 export const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 type Align = "left" | "center" | "right";
