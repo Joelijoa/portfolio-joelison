@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences } from "@/lib/data";
 import type { Experience as Mission } from "@/lib/data";
 import { onFocusItem } from "@/lib/focus";
 import { jumpTo, useSettleOnJump } from "@/lib/jump";
 import Block, { Container, Kicker } from "@/components/ui/Block";
+import Drawer, { DrawerPager, drawerItem } from "@/components/ui/Drawer";
+import Pill from "@/components/ui/Pill";
 import DotCube from "@/components/ui/DotCube";
 import { cubicInOut } from "@/lib/ease";
 import { PIN, useCalm } from "@/lib/useMedia";
@@ -79,6 +81,83 @@ function Timeline({ active, onPick }: { active: number; onPick: (i: number) => v
         );
       })}
     </ol>
+  );
+}
+
+/* Fiche ouverte depuis une carte de risque ou l'expertise, sans quitter l'endroit de la page où l'on se trouve. */
+function MissionDrawer({ index, onClose, onNavigate, onShow }: {
+  index: number;
+  onClose: () => void;
+  onNavigate: (i: number) => void;
+  /** Aller voir la mission dans la section Parcours. */
+  onShow: () => void;
+}) {
+  const m = MISSIONS[index];
+  const around = (d: number) => (index + d + N) % N;
+  const calm = useCalm();
+  // Le cube fait le dernier mouvement qui mène à cette mission
+  const stage = useMotionValue(Math.max(0, index - 1));
+  useEffect(() => {
+    if (calm) { stage.set(index); return; }
+    const run = animate(stage, index, { duration: 1.1, delay: 0.25, ease: [0.4, 0, 0.2, 1] });
+    return () => run.stop();
+  }, [index, calm, stage]);
+
+  return (
+    <Drawer
+      label={m.role}
+      bar={<>Mission <span className="tabular">{index + 1}</span><span className="text-muted tabular"> / {N}</span></>}
+      onClose={onClose}
+      onArrow={(d) => onNavigate(around(d))}
+      header={
+        <motion.div variants={drawerItem} className="bg-surface py-5">
+          <div className="mx-auto h-44 md:h-56 short:h-40 aspect-square">
+            <DotCube stage={stage} still={calm} className="w-full h-full" />
+          </div>
+        </motion.div>
+      }
+      footer={
+        <DrawerPager
+          label="Autres missions"
+          kind="Mission suivante"
+          previous={MISSIONS[around(-1)].role}
+          next={MISSIONS[around(1)].role}
+          onMove={(d) => onNavigate(around(d))}
+        />
+      }
+      resetKey={m.id}
+    >
+      <motion.p variants={drawerItem} className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <span className="rounded-full bg-accent text-paper px-3 py-1 font-semibold">{m.phase}</span>
+        <span className="text-muted">{m.period}</span>
+        {m.current && <span className="rounded-full bg-ink text-paper px-3 py-1 font-semibold">En poste</span>}
+      </motion.p>
+      <motion.h3 variants={drawerItem} className="mt-4 display text-[1.7rem] md:text-4xl leading-[0.98] text-balance">{m.role}</motion.h3>
+      <motion.p variants={drawerItem} className="mt-3 text-muted">{m.company}, {m.location} · {m.contract}</motion.p>
+      <motion.p variants={drawerItem} className="mt-5 text-base md:text-lg leading-relaxed text-ink/85">{m.summary}</motion.p>
+      {m.note && <motion.p variants={drawerItem} className="mt-5 rounded-2xl bg-surface px-5 py-4 leading-snug font-medium">{m.note}</motion.p>}
+
+      <motion.div variants={drawerItem} className="mt-6 flex flex-wrap gap-1.5" aria-label="Outils et référentiels">
+        {m.stack.map((s) => (
+          <span key={s} className="rounded-full bg-surface px-3 py-1 text-sm font-medium">{s}</span>
+        ))}
+      </motion.div>
+
+      <motion.h4 variants={drawerItem} className="mt-10 display text-xl">Ce que j&apos;ai fait</motion.h4>
+      <ol className="mt-4 border-t border-line">
+        {m.details.map((d, i) => (
+          <motion.li key={d} variants={drawerItem} className="grid grid-cols-[2.75rem_1fr] border-b border-line py-4">
+            <span className="display text-xl leading-tight text-accent tabular">{pad(i + 1)}</span>
+            <span className="leading-snug">{d}</span>
+          </motion.li>
+        ))}
+      </ol>
+
+      <motion.div variants={drawerItem} className="mt-10 rounded-[1.5rem] bg-accent text-paper p-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="display text-xl">Tout mon parcours</p>
+        <Pill variant="light" onClick={onShow}>Y aller</Pill>
+      </motion.div>
+    </Drawer>
   );
 }
 
@@ -210,12 +289,17 @@ export default function Experience() {
   // Dans la section, on défile pour voir le cube tourner.
   const scrollToMission = (i: number) => window.scrollTo({ top: missionTop(i), behavior: "smooth" });
 
-  // Lien depuis le tableau de valeur ou le cadran d'expertise.
+  // Lien depuis une carte de risque ou l'expertise : la fiche s'ouvre par-dessus, la page ne bouge pas.
+  const [open, setOpen] = useState<number | null>(null);
   useEffect(() => onFocusItem((id) => {
     const i = MISSIONS.findIndex((m) => m.id === id);
-    if (i < 0) return;
-    jumpTo(() => (window.matchMedia(PIN).matches ? missionTop(i) : cardTop(`mission-${id}`)));
+    if (i >= 0) setOpen(i);
   }), []);
+  const showInPage = (i: number) => {
+    setOpen(null);
+    // Une fois le panneau refermé, pour que la page puisse de nouveau défiler
+    setTimeout(() => jumpTo(() => (window.matchMedia(PIN).matches ? missionTop(i) : cardTop(`mission-${MISSIONS[i].id}`))), 350);
+  };
 
   const title = (
     <>
@@ -269,6 +353,12 @@ export default function Experience() {
           <MobileStack />
         </Container>
       </div>
+
+      <AnimatePresence>
+        {open !== null && (
+          <MissionDrawer index={open} onClose={() => setOpen(null)} onNavigate={setOpen} onShow={() => showInPage(open)} />
+        )}
+      </AnimatePresence>
     </Block>
   );
 }

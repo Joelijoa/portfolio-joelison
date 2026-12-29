@@ -5,12 +5,11 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "fra
 import { projects } from "@/lib/data";
 import type { Project } from "@/lib/data";
 import { onFocusItem, openContact } from "@/lib/focus";
-import { jumpTo, useSettleOnJump } from "@/lib/jump";
-import { PIN } from "@/lib/useMedia";
+import { useSettleOnJump } from "@/lib/jump";
 import Block, { Container, Kicker } from "@/components/ui/Block";
 import Pill from "@/components/ui/Pill";
 import ProjectVisual from "@/components/sections/ProjectVisuals";
-import Drawer, { drawerItem } from "@/components/ui/Drawer";
+import Drawer, { DrawerPager, drawerItem } from "@/components/ui/Drawer";
 
 const CATEGORY_LABEL: Record<Project["category"], string> = {
   "GRC":                "Audit",
@@ -36,18 +35,8 @@ function ProjectDrawer({ project, onClose, onNavigate }: { project: Project; onC
     </motion.div>
   );
 
-  const arrow = "grid place-items-center w-11 h-11 rounded-full border border-line hover:bg-ink hover:text-paper hover:border-ink transition-colors";
   const footer = (
-    <nav aria-label="Autres dossiers" className="flex items-center gap-2 px-6 md:px-9 py-3">
-      <button onClick={() => onNavigate(at(-1))} aria-label={`Dossier précédent : ${at(-1).title}`} className={arrow}>
-        <span aria-hidden>←</span>
-      </button>
-      <button onClick={() => onNavigate(next)} className="group flex-1 min-w-0 px-3 text-right">
-        <span className="block text-xs text-muted">Dossier suivant</span>
-        <span className="block truncate text-sm font-semibold group-hover:text-accent transition-colors">{next.title}</span>
-      </button>
-      <button onClick={() => onNavigate(next)} tabIndex={-1} aria-hidden className={arrow}>→</button>
-    </nav>
+    <DrawerPager label="Autres dossiers" kind="Dossier suivant" previous={at(-1).title} next={next.title} onMove={(d) => onNavigate(at(d))} />
   );
 
   return (
@@ -221,26 +210,10 @@ export default function Projects() {
   const x        = useTransform(smooth, [0, 1], [0, -maxX]);
   const progress = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
-  // Lien depuis le tableau de valeur ou une mission.
+  // Lien depuis une carte de risque ou l'expertise : le dossier s'ouvre par-dessus, la page ne bouge pas.
   useEffect(() => onFocusItem((id) => {
     const p = projects.find((x) => x.id === id);
-    if (!p) return;
-    const pinned = window.matchMedia(PIN).matches;
-    // La carte du projet est au centre quand on referme sa fiche.
-    const top = () => {
-      const box = pinned ? containerRef.current : document.getElementById("projects");
-      if (!box) return window.scrollY;
-      const start = box.getBoundingClientRect().top + window.scrollY;
-      const card = trackRef.current?.children[projects.indexOf(p)] as HTMLElement | undefined;
-      if (!pinned || !card || !trackRef.current) return start;
-      const max = trackRef.current.scrollWidth - window.innerWidth;
-      const shift = card.offsetLeft + card.offsetWidth / 2 - window.innerWidth / 2;
-      return start + Math.min(1, Math.max(0, shift / Math.max(1, max))) * (box.offsetHeight - window.innerHeight);
-    };
-    const slide = document.getElementById(`projet-${id}`);
-    const row = slide?.parentElement;
-    if (!pinned && slide && row) row.scrollTo({ left: slide.offsetLeft - row.offsetLeft - (row.clientWidth - slide.offsetWidth) / 2 });
-    jumpTo(top).then((arrived) => { if (arrived) setOpen(p); });
+    if (p) setOpen(p);
   }), []);
 
   const header = (

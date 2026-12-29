@@ -11,6 +11,30 @@ export const drawerItem = {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled])';
 
+/* Pied de panneau : élément précédent et suivant. */
+export function DrawerPager({ label, kind, previous, next, onMove }: {
+  label: string;
+  /** Intitulé au-dessus du suivant : « Dossier suivant », « Mission suivante ». */
+  kind: string;
+  previous: string;
+  next: string;
+  onMove: (dir: -1 | 1) => void;
+}) {
+  const arrow = "grid place-items-center w-11 h-11 rounded-full border border-line hover:bg-ink hover:text-paper hover:border-ink transition-colors";
+  return (
+    <nav aria-label={label} className="flex items-center gap-2 px-6 md:px-9 py-3">
+      <button onClick={() => onMove(-1)} aria-label={`Précédent : ${previous}`} className={arrow}>
+        <span aria-hidden>←</span>
+      </button>
+      <button onClick={() => onMove(1)} className="group flex-1 min-w-0 px-3 text-right">
+        <span className="block text-xs text-muted">{kind}</span>
+        <span className="block truncate text-sm font-semibold group-hover:text-accent transition-colors">{next}</span>
+      </button>
+      <button onClick={() => onMove(1)} tabIndex={-1} aria-hidden className={arrow}>→</button>
+    </nav>
+  );
+}
+
 /* Panneau latéral flottant commun (dossiers de projets, contact).
    Barre du haut fixe, contenu qui défile, pied de panneau fixe.
    À placer dans un <AnimatePresence> chez l'appelant. */
@@ -56,9 +80,10 @@ export default function Drawer({
     scrollRef.current?.scrollTo({ top: 0 });
   }, [resetKey]);
 
+  // Bouton d'origine, lu avant que « Fermer » ne prenne le focus : il le récupère à la fermeture, sans faire défiler la page.
+  const [previous] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
+
   useEffect(() => {
-    // Le focus revient au bouton d'origine à la fermeture.
-    const previous = document.activeElement as HTMLElement | null;
     window.dispatchEvent(new Event("lenis:stop"));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return closeRef.current();
@@ -78,9 +103,9 @@ export default function Drawer({
     return () => {
       window.dispatchEvent(new Event("lenis:start"));
       window.removeEventListener("keydown", onKey);
-      previous?.focus?.();
+      previous?.focus?.({ preventScroll: true });
     };
-  }, []);
+  }, [previous]);
 
   return (
     <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
